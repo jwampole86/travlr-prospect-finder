@@ -33,6 +33,7 @@ export default function DualPathStrip({ counts, loading, regulationBreakdown }: 
   const strip = buildPathStrip(counts?.byPath ?? {});
   const eligibility = groupEligibility(regulationBreakdown.map(r => ({ status: r.status, count: r.count })));
   const awaiting = counts?.awaitingReview ?? 0;
+  const screened: Partial<Record<DualPath, number>> = counts?.screened ?? {};
   const top = strip.items.reduce((a, b) => (b.count > a.count ? b : a), strip.items[0]);
 
   return (
@@ -60,6 +61,9 @@ export default function DualPathStrip({ counts, loading, regulationBreakdown }: 
                 {loading ? <span className="inline-block h-7 w-12 rounded bg-muted animate-pulse" /> : item.count.toLocaleString()}
                 {!loading && strip.total > 0 && <span className="ml-2 text-sm font-medium text-muted-foreground">{pct(item.share)}</span>}
               </p>
+              {!loading && (screened[item.path] ?? 0) > 0 && (
+                <p className="text-[11px] font-medium text-foreground/80 mt-1">+ {(screened[item.path] ?? 0).toLocaleString()} screened</p>
+              )}
               <p className="text-[10px] text-muted-foreground mt-1">{item.hint}</p>
             </div>
           </Link>
@@ -67,8 +71,17 @@ export default function DualPathStrip({ counts, loading, regulationBreakdown }: 
       </div>
 
       {!loading && strip.total === 0 && (
-        <p className="px-1 text-xs text-muted-foreground">
-          No paths confirmed yet. Each lead gets a suggested path from its sale and rental analyses; once a person reviews it, it is counted here.
+        <p className="px-1 text-xs text-muted-foreground leading-relaxed">
+          No paths are confirmed yet, so the counts above are 0. A first screen of your existing data finds
+          {(screened.sell_only ?? 0) > 0 && (
+            <> <Link href="/lead-management?regulation=Prohibited" className="font-medium text-foreground hover:underline">{(screened.sell_only ?? 0).toLocaleString()} leads where short-term rental is not allowed</Link> (Sell only)</>
+          )}
+          {(screened.sell_only ?? 0) > 0 && (screened.sell_earn ?? 0) > 0 && <> and</>}
+          {(screened.sell_earn ?? 0) > 0 && (
+            <> <Link href="/lead-management?regulation=Allowed" className="font-medium text-foreground hover:underline">{(screened.sell_earn ?? 0).toLocaleString()} where it is allowed and an income is estimated</Link> (Sell + Earn candidates)</>
+          )}
+          {(screened.sell_only ?? 0) + (screened.sell_earn ?? 0) === 0 && <> nothing to screen yet</>}
+          . These are starting points, not recommendations: a lead is counted in a tile once its analysis is reviewed and confirmed by a person.
           <Link href="/welcome#dual-analysis" className="ml-1 text-primary hover:underline">How the analysis works</Link>
         </p>
       )}

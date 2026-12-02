@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 const MODULES = [
   { icon: Sparkles, name: 'AVA', outcome: 'Ask, and she shows you.', body: 'AVA is the assistant built into every screen. She answers how-to questions, opens the page you need, walks you through the menu and handles routine steps once you approve them.', points: ['Answers from your own help center and your team\'s notes', 'Searches your leads, follow-ups and counts', 'Speaks, listens and says "Hey AVA"'] },
   { icon: Search, name: 'Prospect', outcome: 'Know who to call first.', body: 'Discover homeowner opportunities, verify owner and contact data, and score every lead.', points: ['Property discovery & lead generation', 'Owner/contact intelligence, skip tracing & enrichment', 'Verification, duplicate matching & lead scoring'] },
-  { icon: Database, name: 'Intelligence', outcome: 'Walk into every call prepared.', body: 'Revenue estimates, market intelligence, and STR regulations at your fingertips.', points: ['Property & revenue intelligence', 'Market intelligence & opportunity scoring', 'STR regulation lookups by city/state'] },
+  { icon: Database, name: 'Intelligence', outcome: 'Walk into every call prepared.', body: 'Revenue estimates, market intelligence, and STR regulations at your fingertips.', points: ['Property & revenue intelligence', 'Sale vs. temporary-rental comparison with a person-confirmed path, shown on your dashboard', 'STR regulation lookups by city/state, with rental eligibility across your leads'] },
   { icon: Users, name: 'Pipeline', outcome: 'See every lead move.', body: 'A live board and map built on your real campaign stages, with assignments, notes, and follow-up in one place.', points: ['Drag-and-drop pipeline board & map view', 'Quick views and overview tiles in Lead Management', 'Notes, assignments & activity history'] },
   { icon: Zap, name: 'Engage', outcome: 'Turn research into conversations.', body: 'Text campaigns, email, and calling with AI-assisted guidance, plus seller and owner services for homeowners who may sell.', points: ['Text campaigns with carrier checks, quiet hours & opt-outs', 'Voice, email & a live call teleprompter', 'Seller & owner services for homeowners who may sell'] },
   { icon: Home, name: 'Co-Host', outcome: 'Turn listings into owners.', body: 'Match Airbnb and Vrbo listings to verified owners through public license records.', points: ['Owner matching & verification', 'Audit offers by email and text', 'Numbered pages and market filters'] },
@@ -77,7 +77,7 @@ export default function WelcomePage() {
               AVYRO AI helps you find high-value homeowners, match them to the right outcome (management, sale, or both), and run the workflows that follow, all in one system of record.
             </p>
             <p className="mt-3 text-sm sm:text-base text-foreground/80 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-              Independent sale and temporary rental analysis on every property, so you see both paths clearly before deciding.{' '}
+              A sale analysis and a temporary rental analysis, run separately and compared side by side, so you see both paths clearly before deciding.{' '}
               <a href="#dual-analysis" className="font-medium text-primary hover:underline">See the methodology</a>.
             </p>
             <p className="mt-3 text-sm text-muted-foreground max-w-2xl mx-auto lg:mx-0">

@@ -77,7 +77,7 @@ const FAQS: Array<{ q: string; a: string }> = [
 const DUAL_ANALYSIS_FAQS: Array<{ q: string; a: string }> = [
   {
     q: 'How does the dual analysis work?',
-    a: 'AVYRO AI runs two independent assessments on every property: a sales analysis (value range, comps, time-to-offer and net proceeds after typical selling costs) and a temporary rental / management analysis (eligibility, projected revenue, operating costs and net temporary income). Neither assumes the other is correct. The two are then compared against local rules and the owner\'s timeline to recommend a path: sell only, sell + earn, rent while preparing to list, or investor exit.',
+    a: 'AVYRO AI runs two independent assessments for a property: a sales analysis (value range, comps, time-to-offer and net proceeds after typical selling costs) and a temporary rental / management analysis (eligibility, projected revenue, operating costs and net temporary income). Neither assumes the other is correct. The two are then compared against local rules and the owner\'s timeline to recommend a path: sell only, sell + earn, rent while preparing to list, or investor exit.',
   },
   {
     q: 'How reliable are the estimates?',

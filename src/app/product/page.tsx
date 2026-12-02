@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Search, ShieldCheck, MessageSquare, Home, FileSignature, Map, Brain, ClipboardList, Bell, BarChart2, Users, Sparkles, Compass, Mic, MessageCircle } from 'lucide-react';
+import { Scale, Search, ShieldCheck, MessageSquare, Home, FileSignature, Map, Brain, ClipboardList, Bell, BarChart2, Users, Sparkles, Compass, Mic, MessageCircle } from 'lucide-react';
 import MarketingHeader from '@/app/prospect-finder/components/MarketingHeader';
 import MarketingFooter from '@/app/prospect-finder/components/MarketingFooter';
 
@@ -24,6 +24,7 @@ const PILLARS = [
     icon: Brain, name: 'Intelligence', tagline: 'Walk into every conversation prepared.',
     items: [
       { icon: BarChart2, title: 'Revenue estimates', body: 'A property-level estimate of what a home could earn as a managed vacation rental, using market data for its area.' },
+      { icon: Scale, title: 'Dual-path analysis', body: 'Compare a sale with a temporary rental for a property, with short-term rental eligibility checked first. A person confirms the recommended path: Sell + Earn, Rent while preparing to list, Sell only or Investor exit. Your dashboard shows the outcomes and rental eligibility across your leads. All figures are illustrative estimates, not offers or guarantees.' },
       { icon: ClipboardList, title: 'Regulation research', body: 'City-level short-term rental rules, kept current, so you know whether a home is worth pursuing before you call.' },
       { icon: Sparkles, title: 'Property reports', body: 'Listing quality scoring and property reports that give an owner conversation something concrete to start from.' },
     ],

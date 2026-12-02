@@ -11,13 +11,13 @@ export const metadata: Metadata = {
 
 const STEPS = [
   { icon: Search, step: '1', name: 'Find', body: 'AVYRO builds your owner pipeline from property and listing data, then enriches and scores every lead. Owner and phone data is verified, bad numbers are screened out, and the leads worth a call float to the top.',
-    points: ['Lead scoring and prioritization', 'Verified owner and phone data', 'Co-Host matching from public license records'] },
+    points: ['Lead scoring and prioritization', 'Verified owner and phone data', 'Sale vs. temporary-rental analysis, with rental eligibility checked first', 'Co-Host matching from public license records'] },
   { icon: FileSignature, step: '2', name: 'Onboard', body: 'Compliant text and email outreach opens the conversation, replies are read and routed, and calls are scheduled by text. When an owner says yes, checklists, agreements and DocuSign take them to signed.',
     points: ['Campaigns with quiet hours, opt-outs and a no-repeat window', 'Call scheduling by text', 'Onboarding checklists and e-signature'] },
   { icon: Settings2, step: '3', name: 'Operate', body: 'Once a property is live, tasks, alerts and coordination tools keep the work moving, and owners follow their progress in a portal.',
     points: ['Follow-up tasks and personal alerts', 'Cleaner and job coordination', 'Owner portal for progress and documents'] },
   { icon: TrendingUp, step: '4', name: 'Grow', body: 'See what is actually converting: the acquisition funnel, agent performance and market data, with every number tied back to the people behind it.',
-    points: ['Acquisition funnel and campaign results', 'Agent performance and coaching', 'Market and regulation intelligence'] },
+    points: ['Acquisition funnel and campaign results', 'Dual-path outcomes and rental eligibility on your dashboard', 'Agent performance and coaching', 'Market and regulation intelligence'] },
   { icon: Sparkles, step: '+', name: 'Ask AVA', body: 'At every step, AVA is there. She is the assistant built into each screen: she answers how-to questions, opens the page you need, walks you through the menu, finds leads and follow-ups, and can speak and listen. When something should change she asks you first, and only reports it done once it really is.',
     points: ['Answers from your help center and your team\'s own notes', 'Opens pages, points at them and runs guided tours', 'Available to admins, owners and agents, within their role'] },
 ];
