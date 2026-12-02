@@ -19,11 +19,15 @@ describe('DualPathStrip', () => {
 
   it('explains the empty state instead of showing percentages', () => {
     const html = renderToStaticMarkup(<DualPathStrip loading={false} regulationBreakdown={[]} counts={{ byPath: {}, awaitingReview: 0, screened: { sell_only: 7925, sell_earn: 72656 } }} />);
-    expect(html).toContain('No paths are confirmed yet');
+    expect(html).toContain('Nothing is confirmed yet');
     expect(html).toContain('7,925 leads where short-term rental is not allowed');
     expect(html).toContain('72,656 where it is allowed');
-    expect(html).toContain('+ 72,656 screened');
     expect(html).toContain('not recommendations');
-    expect(html).not.toMatch(/\d+%<\/span>/);
+    // The headline is confirmed + screened, with the two parts spelled out.
+    expect(html).toMatch(/72,656<span[^>]*>\s*(<!-- -->)?\d+%/);
+    expect(html).toContain('0 confirmed');
+    expect(html).toContain('72,656 screened');
+    expect(html).toContain('href="/lead-management?regulation=Allowed"');
+    expect(html).toContain("Needs the owner&#x27;s timeline before it can be screened");
   });
 });

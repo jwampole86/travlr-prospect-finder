@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { buildPathStrip, eligibilityHref, groupEligibility, pathHref, type EligibilityGroup } from '@/lib/dualAnalysis/dashboardSummary';
+import { buildPathStrip, eligibilityHref, groupEligibility, tileHref, type EligibilityGroup } from '@/lib/dualAnalysis/dashboardSummary';
 import type { DualPath } from '@/lib/dualAnalysis/pathRecommendation';
 import type { DualPathCounts } from '@/lib/dualAnalysis/dualPathCounts';
 import type { RegulationCount } from '@/lib/hooks/useDashboardLeads';
@@ -26,15 +26,21 @@ const ELIGIBILITY_DOT: Record<EligibilityGroup, string> = {
   unknown: 'bg-neutral',
 };
 
+/** Paths with no first screen: they depend on facts a lead record does not hold. */
+const NEEDS_MORE: Partial<Record<DualPath, string>> = {
+  rent_then_list: "Needs the owner's timeline before it can be screened",
+  investor_exit: 'Needs income history before it can be screened',
+};
+
 const pct = (share: number) => `${Math.round(share * 100)}%`;
 
 /** The dual-path outcome of each reviewed lead, and how many leads can be rented short-term at all. Every tile opens the matching lead list. */
 export default function DualPathStrip({ counts, loading, regulationBreakdown }: Props) {
-  const strip = buildPathStrip(counts?.byPath ?? {});
+  const screened: Partial<Record<DualPath, number>> = counts?.screened ?? {};
+  const strip = buildPathStrip(counts?.byPath ?? {}, screened);
   const eligibility = groupEligibility(regulationBreakdown.map(r => ({ status: r.status, count: r.count })));
   const awaiting = counts?.awaitingReview ?? 0;
-  const screened: Partial<Record<DualPath, number>> = counts?.screened ?? {};
-  const top = strip.items.reduce((a, b) => (b.count > a.count ? b : a), strip.items[0]);
+  const top = strip.items.reduce((a, b) => (b.total > a.total ? b : a), strip.items[0]);
 
   return (
     <div className="space-y-3">
@@ -52,27 +58,29 @@ export default function DualPathStrip({ counts, loading, regulationBreakdown }: 
         {strip.items.map(item => (
           <Link
             key={item.path}
-            href={pathHref(item.path)}
+            href={tileHref(item)}
             className={`rounded-xl border p-4 sm:p-5 min-h-[104px] flex flex-col justify-between transition-all active:scale-[0.98] ${PATH_STYLE[item.path]} ${strip.total > 0 && item === top ? 'ring-1 ring-primary/30' : ''}`}
           >
             <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-muted-foreground">{item.label}</span>
             <div>
               <p className="font-mono-data text-2xl sm:text-3xl font-bold text-foreground leading-none">
-                {loading ? <span className="inline-block h-7 w-12 rounded bg-muted animate-pulse" /> : item.count.toLocaleString()}
-                {!loading && strip.total > 0 && <span className="ml-2 text-sm font-medium text-muted-foreground">{pct(item.share)}</span>}
+                {loading ? <span className="inline-block h-7 w-12 rounded bg-muted animate-pulse" /> : item.total.toLocaleString()}
+                {!loading && item.total > 0 && <span className="ml-2 text-sm font-medium text-muted-foreground">{pct(item.share)}</span>}
               </p>
-              {!loading && (screened[item.path] ?? 0) > 0 && (
-                <p className="text-[11px] font-medium text-foreground/80 mt-1">+ {(screened[item.path] ?? 0).toLocaleString()} screened</p>
+              {!loading && item.total > 0 && (
+                <p className="text-[11px] font-medium text-foreground/80 mt-1">
+                  {item.count.toLocaleString()} confirmed{item.screened > 0 && <> · {item.screened.toLocaleString()} screened</>}
+                </p>
               )}
-              <p className="text-[10px] text-muted-foreground mt-1">{item.hint}</p>
+              <p className="text-[10px] text-muted-foreground mt-1">{!loading && item.total === 0 ? (NEEDS_MORE[item.path] ?? item.hint) : item.hint}</p>
             </div>
           </Link>
         ))}
       </div>
 
-      {!loading && strip.total === 0 && (
+      {!loading && strip.confirmedTotal === 0 && (
         <p className="px-1 text-xs text-muted-foreground leading-relaxed">
-          No paths are confirmed yet, so the counts above are 0. A first screen of your existing data finds
+          Nothing is confirmed yet, so the numbers above come from a first screen of your existing data, which finds
           {(screened.sell_only ?? 0) > 0 && (
             <> <Link href="/lead-management?regulation=Prohibited" className="font-medium text-foreground hover:underline">{(screened.sell_only ?? 0).toLocaleString()} leads where short-term rental is not allowed</Link> (Sell only)</>
           )}

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-02-25517b8e",
+  "version": "2026-12-02-605a8a77",
   "generatedFrom": [
     "src/app/help-center/page.tsx",
     "src/components/OnboardingTourEngine.tsx",
@@ -1550,7 +1550,7 @@
         "confirmed path",
         "dual_path"
       ],
-      "answer": "The Dual-Path Outcomes strip is the first thing on the dashboard. It shows four tiles, Sell + Earn, Rent while preparing, Sell only and Investor exit, each with how many leads have that path and its share of the leads whose path has been confirmed. Only paths a person has reviewed and confirmed are counted; a note above the tiles shows how many analyses are saved but still awaiting review. Every tile opens the lead list filtered to that path. It follows the portfolio you have selected. Until the first analyses are reviewed the tiles read 0. To avoid an empty strip, a first screen of data every lead already has is shown as \"+ N screened\" on two tiles: leads where short-term rental is Prohibited (Sell only) and leads where it is Allowed with an estimated net income (Sell + Earn candidates). A line under the tiles links to both lists. These are starting points, not recommendations, and they are not added to the confirmed counts. Rent while preparing and Investor exit have no screen because they depend on the owner's timeline and income history. The KPI Monitor (admins and owners) checks these same numbers: the four confirmed paths, analyses awaiting review, and the two screened counts, each against a fresh count from the database, and reports a data error rather than a 0 if a count cannot be read.",
+      "answer": "The Dual-Path Outcomes strip is the first thing on the dashboard. It shows four tiles, Sell + Earn, Rent while preparing, Sell only and Investor exit. The large number on a tile is the leads placed on that path, and under it the tile says how many of them a person has confirmed and how many are only screened. Confirmed means a person reviewed the sale and rental analyses and confirmed the path. Screened is a first pass over data every lead already has, for leads with no confirmed path: leads where short-term rental is Prohibited count toward Sell only, and leads where it is Allowed with an estimated net income count toward Sell + Earn candidates. Screened leads are starting points, not recommendations. Rent while preparing and Investor exit have no screen, because they depend on the owner's timeline and income history, so they read 0 until a person confirms one. A note above the tiles shows how many analyses are saved but still awaiting review. Each tile opens the matching lead list (the confirmed leads once there are any, otherwise the screened ones), and the strip follows the portfolio you have selected. The KPI Monitor (admins and owners) checks the confirmed paths, analyses awaiting review and the two screened counts, each against a fresh count from the database, and reports a data error rather than a 0 if a count cannot be read.",
       "source": "Dashboard",
       "kind": "guide"
     },

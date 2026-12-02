@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPathStrip, eligibilityHref, groupEligibility, pathHref } from './dashboardSummary';
+import { buildPathStrip, eligibilityHref, groupEligibility, pathHref, tileHref } from './dashboardSummary';
 
 describe('buildPathStrip', () => {
   it('lists all four paths with counts and shares of the reviewed total', () => {
@@ -8,6 +8,24 @@ describe('buildPathStrip', () => {
     expect(items.map(i => i.path)).toEqual(['sell_earn', 'rent_then_list', 'sell_only', 'investor_exit']);
     expect(items.find(i => i.path === 'sell_earn')).toMatchObject({ label: 'Sell + Earn', count: 6, share: 0.6 });
     expect(items.find(i => i.path === 'rent_then_list')).toMatchObject({ count: 0, share: 0 });
+  });
+
+  it('adds screened leads to the headline total and keeps the parts apart', () => {
+    const { total, confirmedTotal, items } = buildPathStrip({ sell_earn: 2 }, { sell_earn: 8, sell_only: 10 });
+    expect(total).toBe(20);
+    expect(confirmedTotal).toBe(2);
+    expect(items.find(i => i.path === 'sell_earn')).toMatchObject({ count: 2, screened: 8, total: 10, share: 0.5 });
+    expect(items.find(i => i.path === 'sell_only')).toMatchObject({ count: 0, screened: 10, total: 10 });
+    expect(items.find(i => i.path === 'investor_exit')).toMatchObject({ total: 0, share: 0 });
+  });
+
+  it('opens the screened list while nothing is confirmed, then the confirmed list', () => {
+    const only = buildPathStrip({}, { sell_only: 5, sell_earn: 5 }).items;
+    expect(tileHref(only.find(i => i.path === 'sell_only')!)).toBe('/lead-management?regulation=Prohibited');
+    expect(tileHref(only.find(i => i.path === 'sell_earn')!)).toBe('/lead-management?regulation=Allowed');
+    expect(tileHref(only.find(i => i.path === 'investor_exit')!)).toBe('/lead-management?dualPath=investor_exit');
+    const confirmed = buildPathStrip({ sell_only: 1 }, { sell_only: 5 }).items.find(i => i.path === 'sell_only')!;
+    expect(tileHref(confirmed)).toBe('/lead-management?dualPath=sell_only');
   });
 
   it('has zero shares when nothing is reviewed', () => {

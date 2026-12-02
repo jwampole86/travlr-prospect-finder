@@ -11,16 +11,36 @@ export const PATH_HINTS: Record<DualPath, string> = {
   investor_exit: 'Sell as an income-producing property',
 };
 
-export interface PathItem { path: DualPath; label: string; hint: string; count: number; share: number }
+export interface PathItem {
+  path: DualPath; label: string; hint: string;
+  /** Leads whose path a person confirmed. */
+  count: number;
+  /** Leads with no confirmed path that a first screen of existing data places here. */
+  screened: number;
+  /** count + screened: the number shown large on the tile. */
+  total: number;
+  /** Share of all leads placed on a path, confirmed or screened. */
+  share: number;
+}
 
-/** Counts and shares of the leads whose path a person has confirmed. Share is 0 when there are none. */
-export function buildPathStrip(counts: Partial<Record<DualPath, number>>): { total: number; items: PathItem[] } {
-  const total = PATH_ORDER.reduce((sum, p) => sum + (counts[p] ?? 0), 0);
+/**
+ * The four paths with confirmed counts and screened counts side by side. The headline number is confirmed + screened, so the strip is not empty
+ * before anything is reviewed; the two parts are kept apart so the tile can say how many a person has actually confirmed.
+ * `total` on the result is the confirmed total only. Share is of everything placed on a path. Screened leads are not counted twice.
+ */
+export function buildPathStrip(
+  counts: Partial<Record<DualPath, number>>,
+  screened: Partial<Record<DualPath, number>> = {}
+): { total: number; confirmedTotal: number; items: PathItem[] } {
+  const confirmedTotal = PATH_ORDER.reduce((sum, p) => sum + (counts[p] ?? 0), 0);
+  const total = PATH_ORDER.reduce((sum, p) => sum + (counts[p] ?? 0) + (screened[p] ?? 0), 0);
   return {
     total,
+    confirmedTotal,
     items: PATH_ORDER.map(path => {
       const count = counts[path] ?? 0;
-      return { path, label: PATH_LABELS[path], hint: PATH_HINTS[path], count, share: total > 0 ? count / total : 0 };
+      const s = screened[path] ?? 0;
+      return { path, label: PATH_LABELS[path], hint: PATH_HINTS[path], count, screened: s, total: count + s, share: total > 0 ? (count + s) / total : 0 };
     }),
   };
 }
@@ -82,3 +102,12 @@ export function eligibilityHref(item: EligibilityItem): string {
 }
 
 export const pathHref = (path: DualPath) => `/lead-management?dualPath=${path}`;
+
+/** Where a tile opens: the confirmed leads once there are any, otherwise the screened leads that put the number there. */
+export function tileHref(item: PathItem): string {
+  if (item.count === 0 && item.screened > 0) {
+    if (item.path === 'sell_only') return '/lead-management?regulation=Prohibited';
+    if (item.path === 'sell_earn') return '/lead-management?regulation=Allowed';
+  }
+  return pathHref(item.path);
+}
