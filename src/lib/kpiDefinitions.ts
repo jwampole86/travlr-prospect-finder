@@ -19,6 +19,7 @@
  */
 
 import { createClient } from '@/lib/supabase/client';
+import { dualKpiValues, parseDualPathCounts } from '@/lib/dualAnalysis/dualPathCounts';
 
 // ─── Metric IDs ───────────────────────────────────────────────────────────────
 
@@ -33,6 +34,13 @@ export const METRIC_IDS = {
   ASSIGNED: 'ASSIGNED',
   ACTIVE_PIPELINE: 'ACTIVE_PIPELINE',
   STR_ELIGIBLE: 'STR_ELIGIBLE',
+  DUAL_SELL_EARN: 'DUAL_SELL_EARN',
+  DUAL_RENT_THEN_LIST: 'DUAL_RENT_THEN_LIST',
+  DUAL_SELL_ONLY: 'DUAL_SELL_ONLY',
+  DUAL_INVESTOR_EXIT: 'DUAL_INVESTOR_EXIT',
+  DUAL_AWAITING_REVIEW: 'DUAL_AWAITING_REVIEW',
+  SCREENED_SELL_ONLY: 'SCREENED_SELL_ONLY',
+  SCREENED_SELL_EARN: 'SCREENED_SELL_EARN',
 } as const;
 
 export type MetricId = (typeof METRIC_IDS)[keyof typeof METRIC_IDS];
@@ -163,6 +171,63 @@ export const KPI_METRIC_DEFINITIONS: Record<MetricId, KpiMetricDefinition> = {
     tolerance: 250,
     clickThroughFilter: '/lead-management?regulation=Allowed&regulation=Restricted',
   },
+  DUAL_SELL_EARN: {
+    metricId: 'DUAL_SELL_EARN',
+    label: 'Dual Path: Sell + Earn',
+    description: 'Leads whose Sell + Earn path a person has reviewed and confirmed',
+    canonicalDefinition: "dual_path = 'sell_earn' (set only when a person confirms the analysis) — get_dual_path_counts RPC",
+    tolerance: 1,
+    clickThroughFilter: '/lead-management?dualPath=sell_earn',
+  },
+  DUAL_RENT_THEN_LIST: {
+    metricId: 'DUAL_RENT_THEN_LIST',
+    label: 'Dual Path: Rent while preparing',
+    description: 'Leads whose Rent while preparing to list path a person has reviewed and confirmed',
+    canonicalDefinition: "dual_path = 'rent_then_list' — get_dual_path_counts RPC",
+    tolerance: 1,
+    clickThroughFilter: '/lead-management?dualPath=rent_then_list',
+  },
+  DUAL_SELL_ONLY: {
+    metricId: 'DUAL_SELL_ONLY',
+    label: 'Dual Path: Sell only',
+    description: 'Leads whose Sell only path a person has reviewed and confirmed',
+    canonicalDefinition: "dual_path = 'sell_only' — get_dual_path_counts RPC",
+    tolerance: 1,
+    clickThroughFilter: '/lead-management?dualPath=sell_only',
+  },
+  DUAL_INVESTOR_EXIT: {
+    metricId: 'DUAL_INVESTOR_EXIT',
+    label: 'Dual Path: Investor exit',
+    description: 'Leads whose Investor exit path a person has reviewed and confirmed',
+    canonicalDefinition: "dual_path = 'investor_exit' — get_dual_path_counts RPC",
+    tolerance: 1,
+    clickThroughFilter: '/lead-management?dualPath=investor_exit',
+  },
+  DUAL_AWAITING_REVIEW: {
+    metricId: 'DUAL_AWAITING_REVIEW',
+    label: 'Dual Analyses Awaiting Review',
+    description: 'Leads with a saved dual analysis that no person has confirmed yet',
+    canonicalDefinition: 'dual_analysis IS NOT NULL AND dual_path IS NULL — get_dual_path_counts RPC',
+    tolerance: 2,
+    clickThroughFilter: '/lead-management',
+  },
+  SCREENED_SELL_ONLY: {
+    metricId: 'SCREENED_SELL_ONLY',
+    label: 'Screened: Sell only',
+    description: 'Leads with no confirmed path where short-term rental is Prohibited (a first screen, not a recommendation)',
+    canonicalDefinition: "dual_path IS NULL AND regulation_status = 'Prohibited' — get_dual_path_counts RPC",
+    // Sized like STR-Eligible: regulation research reclassifies large batches of leads between checks.
+    tolerance: 250,
+    clickThroughFilter: '/lead-management?regulation=Prohibited',
+  },
+  SCREENED_SELL_EARN: {
+    metricId: 'SCREENED_SELL_EARN',
+    label: 'Screened: Sell + Earn candidates',
+    description: 'Leads with no confirmed path where short-term rental is Allowed and a net income is estimated (a first screen, not a recommendation)',
+    canonicalDefinition: "dual_path IS NULL AND regulation_status = 'Allowed' AND estimated_net_monthly > 0 — get_dual_path_counts RPC",
+    tolerance: 250,
+    clickThroughFilter: '/lead-management?regulation=Allowed',
+  },
 };
 
 // ─── Canonical DB Query Functions ─────────────────────────────────────────────
@@ -265,6 +330,8 @@ export async function fetchCanonicalKpiCounts(
   const ps = pState && pState !== 'all' ? pState : 'all';
 
   try {
+    // The dual-path counts are fetched separately: if that RPC is missing, only those metrics report a failure.
+    const dualPromise = supabase.rpc('get_dual_path_counts', { p_state: ps }).then(r => (r.error ? null : parseDualPathCounts(r.data)), () => null);
     const [countsRes, avgScoreRes] = await withRetry(async () => {
       const responses = await Promise.all([
         supabase.rpc('get_canonical_kpi_counts', { p_state: ps }),
@@ -274,6 +341,8 @@ export async function fetchCanonicalKpiCounts(
       if (failedResponse?.error) throw failedResponse.error;
       return responses;
     });
+    const dual = await dualPromise;
+    const dualValues = dual ? dualKpiValues(dual) : null;
 
     const counts = (countsRes.data ?? {}) as Record<string, number>;
     const avgScoreBody = (avgScoreRes.data ?? {}) as Record<string, number>;
@@ -301,6 +370,13 @@ export async function fetchCanonicalKpiCounts(
       ASSIGNED: safeCount(counts.assigned, 'ASSIGNED'),
       ACTIVE_PIPELINE: safeCount(counts.active_pipeline, 'ACTIVE_PIPELINE'),
       STR_ELIGIBLE: safeCount(counts.str_eligible, 'STR_ELIGIBLE'),
+      DUAL_SELL_EARN: dualValues?.dualSellEarn ?? -1,
+      DUAL_RENT_THEN_LIST: dualValues?.dualRentThenList ?? -1,
+      DUAL_SELL_ONLY: dualValues?.dualSellOnly ?? -1,
+      DUAL_INVESTOR_EXIT: dualValues?.dualInvestorExit ?? -1,
+      DUAL_AWAITING_REVIEW: dualValues?.dualAwaitingReview ?? -1,
+      SCREENED_SELL_ONLY: dualValues?.screenedSellOnly ?? -1,
+      SCREENED_SELL_EARN: dualValues?.screenedSellEarn ?? -1,
     };
   } catch (err) {
     const msg = describeError(err);
@@ -316,6 +392,13 @@ export async function fetchCanonicalKpiCounts(
       ASSIGNED: -1,
       ACTIVE_PIPELINE: -1,
       STR_ELIGIBLE: -1,
+      DUAL_SELL_EARN: -1,
+      DUAL_RENT_THEN_LIST: -1,
+      DUAL_SELL_ONLY: -1,
+      DUAL_INVESTOR_EXIT: -1,
+      DUAL_AWAITING_REVIEW: -1,
+      SCREENED_SELL_ONLY: -1,
+      SCREENED_SELL_EARN: -1,
       error: msg,
     };
   }

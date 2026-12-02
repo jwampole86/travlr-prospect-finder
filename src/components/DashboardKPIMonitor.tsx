@@ -158,6 +158,14 @@ interface DashboardKPIMonitorProps {
     activeLeads: number;
     /** STR Eligible = Allowed + Restricted (same as Dashboard card). Not regulationFriendly, a stricter metric. */
     strEligible: number;
+    /** Dual-path counts shown in the Dual-Path Outcomes strip. Missing while they load or fail; the monitor reports that, not 0. */
+    dualSellEarn?: number;
+    dualRentThenList?: number;
+    dualSellOnly?: number;
+    dualInvestorExit?: number;
+    dualAwaitingReview?: number;
+    screenedSellOnly?: number;
+    screenedSellEarn?: number;
   };
   portfolioState?: string;
   /** Only show to admin/owner roles */
@@ -176,6 +184,13 @@ const DISPLAYED_STAT_MAP: Record<MetricId, keyof DashboardKPIMonitorProps['displ
   ASSIGNED: 'assignedLeads',
   ACTIVE_PIPELINE: 'activeLeads',
   STR_ELIGIBLE: 'strEligible',
+  DUAL_SELL_EARN: 'dualSellEarn',
+  DUAL_RENT_THEN_LIST: 'dualRentThenList',
+  DUAL_SELL_ONLY: 'dualSellOnly',
+  DUAL_INVESTOR_EXIT: 'dualInvestorExit',
+  DUAL_AWAITING_REVIEW: 'dualAwaitingReview',
+  SCREENED_SELL_ONLY: 'screenedSellOnly',
+  SCREENED_SELL_EARN: 'screenedSellEarn',
 };
 
 // ─── Component ────────────────────────────────────────────────────────────────

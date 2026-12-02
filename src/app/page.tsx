@@ -12,6 +12,7 @@ import { useDashboardLeads } from '@/lib/hooks/useDashboardLeads';
 import type { DashboardLead } from '@/lib/hooks/useDashboardLeads';
 import { useLiveRevenue } from '@/lib/hooks/useLiveRevenue';
 import { useDualPathCounts } from '@/lib/hooks/useDualPathCounts';
+import { dualKpiValues } from '@/lib/dualAnalysis/dualPathCounts';
 import { useRealtime } from '@/components/RealtimeProvider';
 import { ChevronDown, ChevronUp, AlertTriangle, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -444,6 +445,7 @@ export default function DashboardPage() {
               assignedLeads: stats.assignedLeads,
               activeLeads: stats.activeLeads,
               strEligible: stats.strEligible ?? 0,
+              ...(dualPathCounts ? dualKpiValues(dualPathCounts) : {}),
             }}
             portfolioState={portfolioState}
             isAdmin={isAdmin}

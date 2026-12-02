@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { buildPathStrip, eligibilityHref, groupEligibility, pathHref, type EligibilityGroup } from '@/lib/dualAnalysis/dashboardSummary';
 import type { DualPath } from '@/lib/dualAnalysis/pathRecommendation';
-import type { DualPathCounts } from '@/lib/hooks/useDualPathCounts';
+import type { DualPathCounts } from '@/lib/dualAnalysis/dualPathCounts';
 import type { RegulationCount } from '@/lib/hooks/useDashboardLeads';
 
 interface Props {
