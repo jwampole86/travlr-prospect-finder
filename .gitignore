@@ -45,3 +45,4 @@ turbo/.env
 supabase/.temp/
 .next-prod/
 scripts/.template-backup-*.json
+outreach-launch/
