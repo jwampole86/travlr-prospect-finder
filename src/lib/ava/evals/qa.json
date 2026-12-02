@@ -1,6 +1,8 @@
 {
   "kb": "travlr-help",
   "supported": [
+    { "q": "Does the site choose my language automatically based on where I am?", "entry": "site-languages-spanish" },
+    { "q": "Is there a light mode for the public pages?", "entry": "site-light-dark-toggle" },
     { "q": "How long does the first data sync usually take?", "entry": "faq-how-long-does-initial-data-sync-take" },
     { "q": "Is it possible to bring in leads from a CSV?", "entry": "faq-can-i-import-leads-from-a-csv-file" },
     { "q": "What's the difference between agents and managers?", "entry": "faq-what-is-the-difference-between-an-agent-and-a-ma" },

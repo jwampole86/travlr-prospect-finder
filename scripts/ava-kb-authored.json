@@ -1234,18 +1234,39 @@
       "title": "Is the site available in Spanish, and how do I change the language?",
       "route": "/welcome",
       "keywords": [
-        "spanish",
+        "bilingual",
+        "chinese",
+        "en",
+        "es",
         "español",
-        "language",
+        "français",
+        "french",
         "idioma",
+        "language",
+        "language selector",
+        "spanish",
         "translate",
         "translation",
-        "es",
-        "en",
-        "language selector",
-        "bilingual"
+        "中文",
+        "automatic language",
+        "auto detect language",
+        "language by country"
       ],
-      "answer": "The public pages have a language selector in the header (EN, ES, FR and 中文); it is also in the menu on a phone. Your choice is remembered in your browser. The headline block and the whole Transparent Dual Analysis section on the welcome page are available in Spanish, using one set of terms everywhere: ruta dual, análisis dual, Venta únicamente, Venta + Ingresos temporales, Alquilar mientras se prepara la venta and Salida de inversor. 'Alquiler temporal' is used for the flexible window, and 'alquiler a corto plazo' only for traditional short-term-rental eligibility. The rest of the welcome page and the app are still English for now, and French and Chinese fall back to English for the dual-path copy. A native Spanish reviewer familiar with US real estate should do a final pass before it is relied on.",
+      "answer": "The public pages have a language selector in the header (EN, ES, FR and 中文); it is also in the menu on a phone. Your choice is remembered in your browser. The whole welcome page is translated into all four languages: the hero, the product tabs, the interactive Dual Path simulation, the modules, the Transparent Dual Analysis section, the FAQ and the footer, using one set of terms everywhere (for example ruta dual, parcours dual, 双路径). The product illustrations use made-up sample data, which stays in English, and the other public pages (Product, How it works, About, Plans) keep English page text for now. The signed-in app is English. Translations should get a final pass from a native speaker. The first time you visit, the site picks a language for you: a language you chose before always wins, then your browser's language if it is Spanish, French or Chinese, then your country (Spanish for Spain, Mexico and most of Latin America; French for France, Belgium and several French-speaking African countries; Chinese for mainland China, Taiwan, Hong Kong and Macao). Everywhere else you get English.",
+      "source": "Sharing",
+      "kind": "guide"
+    },
+    {
+      "id": "site-light-dark-toggle",
+      "title": "Can I switch the public pages between light and dark mode?",
+      "route": "/welcome",
+      "keywords": [
+        "light mode",
+        "dark mode",
+        "theme toggle",
+        "public pages theme"
+      ],
+      "answer": "Yes. The sun / moon button in the header of the public pages (welcome, product, how it works, about, plans, request a demo, contact sales) switches between light and dark. Your choice is remembered in your browser and is shared with the signed-in app. Until you choose, the site follows your device setting.",
       "source": "Sharing",
       "kind": "guide"
     }
