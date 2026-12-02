@@ -79,7 +79,7 @@ function applyLeadFilters(query: any, params: LeadQueryParams) {
   }
 
   if (params.dualPath) filtered = filtered.eq('dual_path', params.dualPath);
-  if (params.operatingRental === true) filtered = filtered.not('existing_platforms', 'is', null);
+  if (params.operatingRental === true) filtered = filtered.or('existing_platforms.not.is.null,str_evidence->>verdict.in.(operating,likely_operating)');
   if (params.luxury === true) filtered = filtered.eq('luxury', true);
   if (params.fullyVerified === true) {
     filtered = filtered
