@@ -56,6 +56,7 @@ import {
   type MetricId,
 } from '@/lib/kpiDefinitions';
 import { createClient } from '@/lib/supabase/client';
+import KpiReconciliationTable from '@/components/KpiReconciliationTable';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -70,6 +71,8 @@ interface KPICheckResult {
   tolerance: number;
   status: MetricStatus;
   definition: string;
+  description: string;
+  clickThroughFilter: string;
   /** Non-null when the displayed or canonical value could not be determined */
   errorMessage: string | null;
 }
@@ -261,6 +264,8 @@ export default function DashboardKPIMonitor({
             tolerance: def.tolerance,
             status: 'error' as MetricStatus,
             definition: def.canonicalDefinition,
+            description: def.description,
+            clickThroughFilter: def.clickThroughFilter,
             errorMessage,
           };
         }
@@ -283,6 +288,8 @@ export default function DashboardKPIMonitor({
           tolerance,
           status,
           definition: def.canonicalDefinition,
+          description: def.description,
+          clickThroughFilter: def.clickThroughFilter,
           errorMessage: null,
         };
       });
@@ -547,92 +554,7 @@ export default function DashboardKPIMonitor({
               Dashboard vs Canonical DB — Same definition on both sides
             </span>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="border-b border-border">
-                  <th className="text-left px-4 py-2 text-muted-foreground font-semibold">Metric</th>
-                  <th className="text-right px-3 py-2 text-muted-foreground font-semibold">Dashboard</th>
-                  <th className="text-right px-3 py-2 text-muted-foreground font-semibold">DB Count</th>
-                  <th className="text-right px-3 py-2 text-muted-foreground font-semibold">Diff</th>
-                  <th className="text-center px-3 py-2 text-muted-foreground font-semibold">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {state.results.map(row => (
-                  <tr
-                    key={row.metricId}
-                    className={`border-b border-border/50 last:border-0 ${
-                      row.status === 'error' ? 'bg-red-500/10'
-                        : row.status === 'critical' ? 'bg-red-500/5'
-                        : row.status === 'warning' ? 'bg-amber-500/5' : ''
-                    }`}
-                  >
-                    <td className="px-4 py-2">
-                      <div>
-                        <span className="font-medium text-foreground">{row.label}</span>
-                        <p
-                          className="text-[10px] text-muted-foreground mt-0.5 max-w-[220px] truncate"
-                          title={row.definition}
-                        >
-                          {row.definition}
-                        </p>
-                        {row.errorMessage && (
-                          <p className="text-[10px] text-red-600 mt-0.5 font-medium">
-                            {row.errorMessage}
-                          </p>
-                        )}
-                      </div>
-                    </td>
-                    <td className="text-right px-3 py-2 font-mono text-foreground">
-                      {row.displayed !== null ? row.displayed.toLocaleString() : (
-                        <span className="text-red-600 font-semibold text-[10px]">DATA ERROR</span>
-                      )}
-                    </td>
-                    <td className="text-right px-3 py-2 font-mono text-foreground">
-                      {row.canonical !== null ? row.canonical.toLocaleString() : (
-                        <span className="text-red-600 font-semibold text-[10px]">DATA ERROR</span>
-                      )}
-                    </td>
-                    <td
-                      className={`text-right px-3 py-2 font-mono font-semibold ${
-                        row.difference === null ? 'text-red-600'
-                          : row.difference === 0 ? 'text-muted-foreground'
-                          : row.status === 'critical' ? 'text-red-600' : 'text-amber-600'
-                      }`}
-                    >
-                      {row.difference === null ? 'N/A'
-                        : row.difference === 0 ? '—'
-                        : `±${row.difference.toLocaleString()}`}
-                    </td>
-                    <td className="text-center px-3 py-2">
-                      {row.status === 'ok' && (
-                        <CheckCircle2 size={13} className="text-emerald-500 mx-auto" />
-                      )}
-                      {row.status === 'warning' && (
-                        <span className="inline-flex items-center gap-1 text-amber-600 font-semibold">
-                          <AlertTriangle size={11} />
-                          <span className="text-[10px]">WARN</span>
-                        </span>
-                      )}
-                      {row.status === 'critical' && (
-                        <span className="inline-flex items-center gap-1 text-red-600 font-semibold">
-                          <AlertTriangle size={11} />
-                          <span className="text-[10px]">CRIT</span>
-                        </span>
-                      )}
-                      {row.status === 'error' && (
-                        <span className="inline-flex items-center gap-1 text-red-600 font-semibold">
-                          <XCircle size={11} />
-                          <span className="text-[10px]">ERROR</span>
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <KpiReconciliationTable rows={state.results} />
           {(hasAlerts || hasErrors) && (
             <div className="px-4 py-3 border-t border-border bg-muted/20">
               <div className="flex items-start gap-2">
