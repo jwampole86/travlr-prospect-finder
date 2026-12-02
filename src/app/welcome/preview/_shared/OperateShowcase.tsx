@@ -1,6 +1,8 @@
 'use client';
 
-import { CheckCircle2, Users, MessageSquare, Activity } from 'lucide-react';
+import { CheckCircle2, Users, MessageSquare, Activity, Database } from 'lucide-react';
+import KpiReconciliationTable from '@/components/KpiReconciliationTable';
+import { SAMPLE_KPI_ROWS } from './showcaseDualPath';
 
 const OVERVIEW = [
   { label: 'Hot leads', value: '14', hint: 'Open the people behind it' },
@@ -68,6 +70,15 @@ export default function OperateShowcase() {
             ))}
           </div>
         </div>
+      </div>
+      <div className="bg-card rounded-xl border border-border overflow-hidden">
+        <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-border">
+          <Database size={14} className="text-primary" />
+          <p className="text-xs font-bold text-foreground">KPI Monitor</p>
+          <span className="text-[10px] text-muted-foreground">Every dashboard number checked against the database. Tap a row to see how it is counted.</span>
+          <span className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600">1 metric diverged</span>
+        </div>
+        <KpiReconciliationTable rows={SAMPLE_KPI_ROWS} preview />
       </div>
     </div>
   );

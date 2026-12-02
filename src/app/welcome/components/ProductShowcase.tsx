@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { Search, Database, GitBranch, Mic, Zap, Brain, BarChart2, Home, Activity } from 'lucide-react';
+import { Search, Database, GitBranch, Mic, Zap, Brain, BarChart2, Home, Activity, Scale } from 'lucide-react';
 import ProspectShowcase from '../preview/_shared/ProspectShowcase';
 import IntelligenceShowcase from '../preview/_shared/IntelligenceShowcase';
+import DualPathShowcase from '../preview/_shared/DualPathShowcase';
 import PipelineWidgets from '../preview/_shared/PipelineWidgets';
 import TeleprompterShowcase from '../preview/_shared/TeleprompterShowcase';
 import AutomationShowcase from '../preview/_shared/AutomationShowcase';
@@ -22,6 +23,11 @@ const TABS = [
     id: 'intelligence', label: 'Intelligence', icon: Database, body: IntelligenceShowcase,
     headline: 'Know the Property Before the Conversation',
     copy: 'Property, owner, revenue, and STR regulation intelligence together in one profile — before your team ever picks up the phone.', featured: false,
+  },
+  {
+    id: 'dual', label: 'Dual Path', icon: Scale, body: DualPathShowcase, interactive: true,
+    headline: 'See Both Paths Before You Decide',
+    copy: 'Compare a sale with a temporary rental on the same property, with rental eligibility checked first. Move the assumptions and watch the numbers and the suggested path change. A person confirms every recommendation.', featured: true,
   },
   {
     id: 'crm', label: 'Pipeline', icon: GitBranch, body: PipelineWidgets,
@@ -58,7 +64,7 @@ const TABS = [
   {
     id: 'operate', label: 'Operate', icon: Activity, body: OperateShowcase,
     headline: 'Run the Whole Operation From One Place',
-    copy: 'An Executive Overview where every number opens the people behind it, a live System Status page, and Team Chat so nothing slips between teammates.', featured: false,
+    copy: 'An Executive Overview where every number opens the people behind it, a KPI Monitor that checks every dashboard number against the database, a live System Status page, and Team Chat so nothing slips between teammates.', featured: false,
   },
 ] as const;
 
@@ -118,11 +124,11 @@ export default function ProductShowcase({ presentation = 'standard' }: ProductSh
           <span className="ml-3 text-[11px] text-muted-foreground truncate">avyropro.ai</span>
         </div>
         <div className={`${isHero ? 'p-2.5 sm:p-4' : 'p-3 sm:p-5'} bg-background min-w-0`}>
-          <div className={isHero ? 'relative max-h-[540px] overflow-hidden sm:max-h-none' : undefined}>
+          <div className={isHero && !('interactive' in activeTab) ? 'relative max-h-[540px] overflow-hidden sm:max-h-none' : undefined}>
             <ActiveBody />
-            {isHero && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background to-transparent sm:hidden" />}
+            {isHero && !('interactive' in activeTab) && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background to-transparent sm:hidden" />}
           </div>
-          <p className="mt-4 text-[10px] text-muted-foreground text-center">Illustrative example only. The people, addresses and phone numbers shown are made up and are not real.</p>
+          <p className="mt-4 text-[10px] text-muted-foreground text-center">Illustrative example only. The people, addresses, phone numbers and figures shown are made up and are not real.</p>
         </div>
       </div>
     </div>

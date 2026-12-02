@@ -2,6 +2,8 @@
 
 import { useMemo } from 'react';
 import KPIBentoGrid from '@/app/components/KPIBentoGrid';
+import DualPathStrip from '@/app/components/DualPathStrip';
+import { SAMPLE_DUAL_COUNTS } from './showcaseDualPath';
 import RegulationPieChart from '@/app/components/RegulationPieChart';
 import StageFunnelChart from '@/app/components/StageFunnelChart';
 import TopLeadsTable from '@/app/components/TopLeadsTable';
@@ -32,6 +34,7 @@ export default function DashboardWidgets() {
 
   return (
     <div className="space-y-4">
+      <DualPathStrip preview loading={false} counts={SAMPLE_DUAL_COUNTS} regulationBreakdown={regulationBreakdown} />
       <KPIBentoGrid
         totalLeads={1248}
         regulationFriendly={412}

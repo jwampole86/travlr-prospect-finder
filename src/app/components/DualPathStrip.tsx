@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import Link from 'next/link';
 import { buildPathStrip, eligibilityHref, groupEligibility, tileHref, type EligibilityGroup } from '@/lib/dualAnalysis/dashboardSummary';
 import type { DualPath } from '@/lib/dualAnalysis/pathRecommendation';
@@ -7,6 +8,8 @@ import type { DualPathCounts } from '@/lib/dualAnalysis/dualPathCounts';
 import type { RegulationCount } from '@/lib/hooks/useDashboardLeads';
 
 interface Props {
+  /** Marketing preview: tiles and chips are not links. */
+  preview?: boolean;
   counts: DualPathCounts | null;
   loading: boolean;
   regulationBreakdown: RegulationCount[];
@@ -34,7 +37,12 @@ const NEEDS_MORE: Partial<Record<DualPath, string>> = {
 const pct = (share: number) => `${Math.round(share * 100)}%`;
 
 /** The dual-path outcome of each reviewed lead, and how many leads can be rented short-term at all. Every tile opens the matching lead list. */
-export default function DualPathStrip({ counts, loading, regulationBreakdown }: Props) {
+/** A link in the app; a plain element in the marketing preview, where there is nothing behind it to open. */
+function Anchor({ preview, href, className, children, ...rest }: { preview?: boolean; href: string; className?: string; children: React.ReactNode; 'aria-label'?: string }) {
+  return preview ? <div className={className} {...rest}>{children}</div> : <Link href={href} className={className} {...rest}>{children}</Link>;
+}
+
+export default function DualPathStrip({ counts, loading, regulationBreakdown, preview = false }: Props) {
   const screened: Partial<Record<DualPath, number>> = counts?.screened ?? {};
   const strip = buildPathStrip(counts?.byPath ?? {}, screened);
   const eligibility = groupEligibility(regulationBreakdown.map(r => ({ status: r.status, count: r.count })));
@@ -56,7 +64,8 @@ export default function DualPathStrip({ counts, loading, regulationBreakdown }: 
 
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         {strip.items.map(item => (
-          <Link
+          <Anchor
+            preview={preview}
             key={item.path}
             href={tileHref(item)}
             className={`rounded-xl border p-4 sm:p-5 min-h-[104px] flex flex-col justify-between transition-all active:scale-[0.98] ${PATH_STYLE[item.path]} ${strip.total > 0 && item === top ? 'ring-1 ring-primary/30' : ''}`}
@@ -74,7 +83,7 @@ export default function DualPathStrip({ counts, loading, regulationBreakdown }: 
               )}
               <p className="text-[10px] text-muted-foreground mt-1">{!loading && item.total === 0 ? (NEEDS_MORE[item.path] ?? item.hint) : item.hint}</p>
             </div>
-          </Link>
+          </Anchor>
         ))}
       </div>
 
@@ -102,7 +111,8 @@ export default function DualPathStrip({ counts, loading, regulationBreakdown }: 
         <div className="flex flex-wrap items-center gap-2 px-1" aria-label="Short-term rental eligibility of all leads">
           <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mr-1">Rental eligibility</span>
           {eligibility.items.filter(i => i.count > 0).map(item => (
-            <Link
+            <Anchor
+              preview={preview}
               key={item.group}
               href={eligibilityHref(item)}
               className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-foreground hover:border-primary/40 hover:bg-primary/5 transition-colors"
@@ -110,7 +120,7 @@ export default function DualPathStrip({ counts, loading, regulationBreakdown }: 
               <span className={`h-2 w-2 rounded-full ${ELIGIBILITY_DOT[item.group]}`} />
               {item.label}
               <span className="font-mono-data text-muted-foreground">{item.count.toLocaleString()} · {pct(item.share)}</span>
-            </Link>
+            </Anchor>
           ))}
         </div>
       )}
