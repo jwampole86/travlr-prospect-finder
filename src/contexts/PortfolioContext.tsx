@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
 
 export interface Portfolio {
   key: string;
@@ -113,9 +114,14 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  // The registry is not readable without a session, so signed-out visitors (the public pages) keep the built-in list instead of
+  // sending a request that is always refused.
+  const { user, loading: authLoading } = useAuth();
   useEffect(() => {
+    if (authLoading) return;
+    if (!user) { setPortfoliosLoading(false); return; }
     refreshPortfolios();
-  }, [refreshPortfolios]);
+  }, [refreshPortfolios, user, authLoading]);
 
   // Rehydrate selected portfolio from localStorage after DB loads
   useEffect(() => {
