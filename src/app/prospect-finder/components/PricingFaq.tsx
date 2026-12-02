@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { useLang } from '@/contexts/LanguageContext';
+import { WELCOME_COPY } from '@/lib/i18n/welcomeCopy';
 
 type Faq = { q: string; a: string };
 export const FAQS: Faq[] = [
@@ -128,12 +130,19 @@ function FaqItem({ q, a }: Faq) {
 }
 
 export default function PricingFaq({ includeDualAnalysis = false, defaultGroup }: { includeDualAnalysis?: boolean; defaultGroup?: string }) {
-  const groups = groupFaqs(includeDualAnalysis ? [...FAQS, ...DUAL_ANALYSIS_FAQS] : FAQS, includeDualAnalysis);
+  const { lang } = useLang();
+  const copy = WELCOME_COPY[lang];
+  // Group ids and English questions are stable keys; only the displayed text is translated.
+  const groups = groupFaqs(includeDualAnalysis ? [...FAQS, ...DUAL_ANALYSIS_FAQS] : FAQS, includeDualAnalysis).map((g) => ({
+    ...g,
+    label: copy.faqGroups[g.id] ?? g.label,
+    items: g.items.map((f) => ({ id: f.q, q: copy.faq[f.q]?.q ?? f.q, a: copy.faq[f.q]?.a ?? f.a })),
+  }));
   const [active, setActive] = useState(groups.some((g) => g.id === defaultGroup) ? defaultGroup! : groups[0].id);
   const current = groups.find((g) => g.id === active) ?? groups[0];
   return (
     <div className="max-w-3xl mx-auto">
-      <div role="tablist" aria-label="Question topics" className="flex flex-wrap justify-center gap-2 mb-4">
+      <div role="tablist" aria-label={copy.faqTitle} className="flex flex-wrap justify-center gap-2 mb-4">
         {groups.map((g) => (
           <button
             key={g.id}
@@ -150,7 +159,7 @@ export default function PricingFaq({ includeDualAnalysis = false, defaultGroup }
       </div>
       <div role="tabpanel" className="space-y-1">
         {current.items.map((item) => (
-          <FaqItem key={item.q} q={item.q} a={item.a} />
+          <FaqItem key={item.id} q={item.q} a={item.a} />
         ))}
       </div>
     </div>

@@ -31,9 +31,9 @@ describe('dual-path copy', () => {
     expect(DUAL_SECTION_COPY.es.sensIntro(27)).toContain('27%');
   });
 
-  it('falls back to English for languages without a translation', () => {
-    expect(dualLang('fr')).toBe('en');
-    expect(dualLang('zh')).toBe('en');
+  it('returns each supported language as itself', () => {
+    expect(dualLang('fr')).toBe('fr');
+    expect(dualLang('zh')).toBe('zh');
     expect(dualLang('es')).toBe('es');
   });
 });

@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
+import { LANGUAGES } from './languages';
+import { WELCOME_COPY } from './welcomeCopy';
+import { SIM_COPY } from './simCopy';
+import { DUAL_SECTION_COPY, HERO_COPY, PATH_NAMES } from './dualCopy';
+import { FAQS, DUAL_ANALYSIS_FAQS } from '@/app/prospect-finder/components/PricingFaq';
+import MarketingFooter from '@/app/prospect-finder/components/MarketingFooter';
+
+/** Describes the shape of a value (keys, array lengths, types) so a translation cannot silently drop or add a field. */
+function shape(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(shape);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).filter(([k]) => k !== 'faq').map(([k, x]) => [k, shape(x)]));
+  return typeof v;
+}
+
+const codes = LANGUAGES.map((l) => l.code);
+const others = codes.filter((c) => c !== 'en');
+
+describe('translation parity', () => {
+  it.each(others)('%s has the same welcome copy shape as English', (c) => {
+    expect(shape(WELCOME_COPY[c])).toEqual(shape(WELCOME_COPY.en));
+  });
+  it.each(others)('%s has the same simulation, hero, dual-section and path-name shape as English', (c) => {
+    expect(shape(SIM_COPY[c])).toEqual(shape(SIM_COPY.en));
+    expect(shape(HERO_COPY[c])).toEqual(shape(HERO_COPY.en));
+    expect(shape(DUAL_SECTION_COPY[c])).toEqual(shape(DUAL_SECTION_COPY.en));
+    expect(shape(PATH_NAMES[c])).toEqual(shape(PATH_NAMES.en));
+  });
+  it.each(others)('%s translates every FAQ question and answer', (c) => {
+    for (const f of [...FAQS, ...DUAL_ANALYSIS_FAQS]) {
+      const t = WELCOME_COPY[c].faq[f.q];
+      expect(t, f.q).toBeTruthy();
+      expect(t.q.length).toBeGreaterThan(3);
+      expect(t.a.length).toBeGreaterThan(20);
+    }
+  });
+  it.each(others)('%s does not leave translated strings identical to English for core labels', (c) => {
+    expect(WELCOME_COPY[c].footer.rights).not.toBe(WELCOME_COPY.en.footer.rights);
+    expect(HERO_COPY[c].headline[0]).not.toBe(HERO_COPY.en.headline[0]);
+    expect(SIM_COPY[c].move).not.toBe(SIM_COPY.en.move);
+  });
+  it('renders the footer in English without a provider', () => {
+    const html = renderToStaticMarkup(createElement(MarketingFooter));
+    expect(html).toContain('All rights reserved.');
+    expect(html).toContain('Request a demo');
+  });
+});

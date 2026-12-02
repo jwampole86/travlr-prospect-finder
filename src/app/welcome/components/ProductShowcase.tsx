@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { useLang } from '@/contexts/LanguageContext';
+import { WELCOME_COPY } from '@/lib/i18n/welcomeCopy';
 import { Search, Database, GitBranch, Mic, Zap, Brain, BarChart2, Home, Activity, Scale } from 'lucide-react';
 import ProspectShowcase from '../preview/_shared/ProspectShowcase';
 import IntelligenceShowcase from '../preview/_shared/IntelligenceShowcase';
@@ -77,6 +79,9 @@ type ProductShowcaseProps = {
 // stale/binary screenshot files by rendering actual dashboard/pipeline widgets (with
 // sanitized fixture data) plus sanitized mockups of the AI differentiator features.
 export default function ProductShowcase({ presentation = 'standard' }: ProductShowcaseProps) {
+  const { lang } = useLang();
+  const copy = WELCOME_COPY[lang];
+  const text = (id: TabId) => copy.tabs[id] ?? WELCOME_COPY.en.tabs[id];
   const [active, setActive] = useState<TabId>('prospect');
   const activeTab = TABS.find((t) => t.id === active) ?? TABS[0];
   const ActiveBody = activeTab.body;
@@ -87,7 +92,7 @@ export default function ProductShowcase({ presentation = 'standard' }: ProductSh
       {/* Category selector */}
       <div
         role="tablist"
-        aria-label="Product areas"
+        aria-label={copy.tabsAria}
         className={`flex items-center gap-1.5 overflow-x-auto snap-x snap-mandatory sm:flex-wrap sm:justify-center sm:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${isHero ? 'mb-4 px-2 pt-2' : 'mb-6 px-1'}`}
       >
         {TABS.map((tab) => (
@@ -104,15 +109,15 @@ export default function ProductShowcase({ presentation = 'standard' }: ProductSh
             }`}
           >
             <tab.icon size={13} />
-            {tab.label}
+            {text(tab.id).label}
             {tab.featured && active !== tab.id && <span className="w-1.5 h-1.5 rounded-full bg-primary" />}
           </button>
         ))}
       </div>
 
       <div className={`text-center max-w-2xl mx-auto ${isHero ? 'mb-4 px-3' : 'mb-6'}`}>
-        <h3 className="text-lg sm:text-xl font-bold text-foreground">{activeTab.headline}</h3>
-        {!isHero && <p className="mt-1.5 text-sm text-muted-foreground">{activeTab.copy}</p>}
+        <h3 className="text-lg sm:text-xl font-bold text-foreground">{text(activeTab.id).headline}</h3>
+        {!isHero && <p className="mt-1.5 text-sm text-muted-foreground">{text(activeTab.id).copy}</p>}
       </div>
 
       {/* Browser-frame showcase */}
@@ -128,7 +133,7 @@ export default function ProductShowcase({ presentation = 'standard' }: ProductSh
             <ActiveBody />
             {isHero && !('interactive' in activeTab) && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background to-transparent sm:hidden" />}
           </div>
-          <p className="mt-4 text-[10px] text-muted-foreground text-center">Illustrative example only. The people, addresses, phone numbers and figures shown are made up and are not real.</p>
+          <p className="mt-4 text-[10px] text-muted-foreground text-center">{copy.showcaseNote}</p>
         </div>
       </div>
     </div>
