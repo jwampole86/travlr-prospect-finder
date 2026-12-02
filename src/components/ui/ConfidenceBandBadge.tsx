@@ -33,7 +33,7 @@ export const CONFIDENCE_BAND_CONFIG: Record<ConfidenceBand, ConfidenceBandConfig
   },
   warm: {
     label: 'Warm',
-    color: 'text-amber-600',
+    color: 'text-amber-700 dark:text-amber-600',
     bg: 'bg-amber-500/10',
     border: 'border-amber-500/30',
     icon: Thermometer,

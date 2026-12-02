@@ -15,14 +15,14 @@ function getScoreColor(score: number): string {
 }
 
 function getScoreTextColor(score: number): string {
-  if (score >= 80) return 'text-orange-500';
+  if (score >= 80) return 'text-orange-700 dark:text-orange-500';
   if (score >= 60) return 'text-warning';
   if (score >= 40) return 'text-blue-400';
   return 'text-muted-foreground';
 }
 
 function getBandIcon(score: number) {
-  if (score >= 80) return <Flame size={11} className="text-orange-500" />;
+  if (score >= 80) return <Flame size={11} className="text-orange-700 dark:text-orange-500" />;
   if (score >= 60) return <Thermometer size={11} className="text-amber-500" />;
   if (score >= 40) return <Thermometer size={11} className="text-blue-400" />;
   return <Snowflake size={11} className="text-muted-foreground" />;

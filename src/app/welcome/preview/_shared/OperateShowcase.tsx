@@ -43,7 +43,7 @@ export default function OperateShowcase() {
           <div className="flex items-center gap-2 mb-3">
             <Activity size={14} className="text-primary" />
             <p className="text-xs font-bold text-foreground">System Status</p>
-            <span className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600">All systems operational</span>
+            <span className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-600">All systems operational</span>
           </div>
           <ul className="space-y-2">
             {SYSTEMS.map((s) => (
@@ -76,7 +76,7 @@ export default function OperateShowcase() {
           <Database size={14} className="text-primary" />
           <p className="text-xs font-bold text-foreground">KPI Monitor</p>
           <span className="text-[10px] text-muted-foreground">Every dashboard number checked against the database. Tap a row to see how it is counted.</span>
-          <span className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600">1 metric diverged</span>
+          <span className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-600">1 metric diverged</span>
         </div>
         <KpiReconciliationTable rows={SAMPLE_KPI_ROWS} preview />
       </div>

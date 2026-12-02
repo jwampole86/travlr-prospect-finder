@@ -246,7 +246,7 @@ export default React.memo(function KPIBentoGrid({
               <p className="font-mono-data text-2xl sm:text-3xl font-bold text-amber-600 dark:text-amber-400 leading-none">
                 {luxuryProspects.toLocaleString()}
               </p>
-              <p className="text-[10px] sm:text-[11px] text-amber-600/70 dark:text-amber-400/70 mt-1">
+              <p className="text-[10px] sm:text-[11px] text-amber-800 dark:text-amber-400/70 mt-1">
                 All luxury properties
               </p>
             </div>
@@ -342,7 +342,7 @@ export default React.memo(function KPIBentoGrid({
               <p className="font-mono-data text-2xl sm:text-3xl font-bold text-amber-600 dark:text-amber-400 leading-none">
                 {luxuryUnassignedPriority.toLocaleString()}
               </p>
-              <p className="text-[10px] sm:text-[11px] text-amber-600/70 dark:text-amber-400/70 mt-1">
+              <p className="text-[10px] sm:text-[11px] text-amber-800 dark:text-amber-400/70 mt-1">
                 Priority, needs agent
               </p>
             </div>

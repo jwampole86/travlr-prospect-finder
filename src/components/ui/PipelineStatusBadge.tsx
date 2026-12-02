@@ -25,7 +25,7 @@ export const PIPELINE_STATUS_CONFIG: Record<NonNullable<PipelineStatus>, Pipelin
   },
   callback_scheduled: {
     label: 'Callback Scheduled',
-    color: 'text-amber-600',
+    color: 'text-amber-700 dark:text-amber-600',
     bg: 'bg-amber-500/10',
     border: 'border-amber-500/30',
     icon: Calendar,
@@ -39,7 +39,7 @@ export const PIPELINE_STATUS_CONFIG: Record<NonNullable<PipelineStatus>, Pipelin
   },
   signed: {
     label: 'Signed',
-    color: 'text-emerald-600',
+    color: 'text-emerald-700 dark:text-emerald-600',
     bg: 'bg-emerald-500/10',
     border: 'border-emerald-500/30',
     icon: CheckCircle,

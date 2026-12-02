@@ -303,7 +303,7 @@ export default function PlanPreviewShowcase({ planId }: { planId: PlanId }) {
                   </tr></thead>
                   <tbody className="divide-y divide-border">
                     {ROLLUP_SAMPLE.map((r) => (
-                      <tr key={r.org}><td className="px-4 py-2 font-medium text-foreground">{r.org}</td><td className="px-3 py-2">{r.markets}</td><td className="px-3 py-2">{r.agents}</td><td className="px-3 py-2">{r.leads.toLocaleString()}</td><td className="px-3 py-2 text-right text-emerald-600">${r.revenue.toLocaleString()}</td></tr>
+                      <tr key={r.org}><td className="px-4 py-2 font-medium text-foreground">{r.org}</td><td className="px-3 py-2">{r.markets}</td><td className="px-3 py-2">{r.agents}</td><td className="px-3 py-2">{r.leads.toLocaleString()}</td><td className="px-3 py-2 text-right text-emerald-700 dark:text-emerald-600">${r.revenue.toLocaleString()}</td></tr>
                     ))}
                   </tbody>
                 </table>

@@ -10,10 +10,10 @@ const TILES = [
 ];
 
 const ROWS = [
-  { listing: 'Lakeside A-Frame Retreat', market: 'Lake Tahoe, CA', stage: 'Verified owner', tone: 'bg-emerald-500/15 text-emerald-600', license: 'License matched' },
+  { listing: 'Lakeside A-Frame Retreat', market: 'Lake Tahoe, CA', stage: 'Verified owner', tone: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-600', license: 'License matched' },
   { listing: 'Downtown Loft with Skyline View', market: 'Nashville, TN', stage: 'Audit offer sent', tone: 'bg-sky-500/15 text-sky-600', license: 'License matched' },
   { listing: 'Desert Modern Pool Home', market: 'Scottsdale, AZ', stage: 'Replied', tone: 'bg-violet-500/15 text-violet-600', license: 'License matched' },
-  { listing: 'Coastal Cottage Two Blocks to Beach', market: 'Destin, FL', stage: 'Matching owner', tone: 'bg-amber-500/15 text-amber-600', license: 'Searching records' },
+  { listing: 'Coastal Cottage Two Blocks to Beach', market: 'Destin, FL', stage: 'Matching owner', tone: 'bg-amber-500/15 text-amber-700 dark:text-amber-600', license: 'Searching records' },
   { listing: 'Mountain Cabin with Hot Tub', market: 'Gatlinburg, TN', stage: 'New listing', tone: 'bg-slate-500/15 text-slate-500', license: 'Not started' },
 ];
 
