@@ -10,6 +10,7 @@ import {
   type RentalAssumptions,
   type Sensitivity,
 } from './pathRecommendation';
+import type { AiReview } from './aiReview';
 
 /**
  * The dual-analysis record stored in leads.dual_analysis, plus the merge fields campaigns pull from it.
@@ -67,7 +68,11 @@ export interface DualAnalysisRecord {
   rental: RentalAnalysis;
   sensitivity: Sensitivity | null;
   recommendation: PathRecommendation;
+  /** What the path rules were given besides the rental assumptions (timeline, readiness, owner signals, income history), so the result can be re-checked. */
+  ruleInputs?: Omit<PathInput, 'rental'>;
   review: DualAnalysisReview;
+  /** An AI second opinion, saved for the person who confirms the path. Advisory only: it never confirms or changes the path. */
+  aiReview?: AiReview;
 }
 
 export interface BuildDualAnalysisInput {
@@ -87,6 +92,7 @@ export function buildDualAnalysis(input: BuildDualAnalysisInput): DualAnalysisRe
   const valueMid = (sale.valueLow + sale.valueHigh) / 2;
 
   const recommendation = recommendPath(path);
+  const { rental: _rental, ...ruleInputs } = path;
   const a = recommendation.assumptionsUsed;
   const sensitivity = a ? buildSensitivity(a) : null;
   const gross = a ? rentalGross(a) : null;
@@ -114,6 +120,7 @@ export function buildDualAnalysis(input: BuildDualAnalysisInput): DualAnalysisRe
     },
     sensitivity,
     recommendation,
+    ruleInputs,
     review: { status: 'pending' },
   };
 }

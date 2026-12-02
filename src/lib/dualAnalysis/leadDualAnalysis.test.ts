@@ -10,6 +10,8 @@ describe('buildDualAnalysis', () => {
     expect(r.sale).toMatchObject({ valueMid: 820000, sellingCosts: 49200, netProceeds: 770800 });
     expect(r.rental).toMatchObject({ eligibility: 'eligible', grossRevenue: 21204, operatingCosts: 9330, netIncome: 11874 });
     expect(r.recommendation.path).toBe('sell_earn');
+    expect(r.ruleInputs).toMatchObject({ saleTimelineMonths: 4, propertyReady: true, eligibility: 'eligible' });
+    expect(r.ruleInputs).not.toHaveProperty('rental');
     expect(r.review.status).toBe('pending');
     expect(isSendable(r)).toBe(false);
   });

@@ -1189,6 +1189,25 @@
       "answer": "Shared links carry a picture, a title and a description: AVYRO AI: Property Acquisition and Management Platform, with a one-line description and a 1200 by 630 image. If an older share shows no picture or just the name, the chat or social site has cached the old preview. Facebook and LinkedIn have free tools (the Sharing Debugger and Post Inspector) that refetch the page, and for Slack or iMessage adding something like ?v=2 to the end of the link makes it look new. The preview only works for people outside the app when the site is published at its public address.",
       "source": "Sharing",
       "kind": "guide"
+    },
+    {
+      "id": "dual-analysis-ai-review",
+      "title": "Does an AI review the dual analysis before I confirm it?",
+      "route": "/seller-pipeline",
+      "keywords": [
+        "ai review",
+        "anthropic",
+        "claude",
+        "second opinion",
+        "review analysis",
+        "dual analysis review",
+        "check the numbers",
+        "arithmetic",
+        "advisory"
+      ],
+      "answer": "An admin can ask Anthropic's Claude for a second opinion on a lead's dual analysis, and the review is saved on the analysis for the person who confirms the path. First the app re-checks the arithmetic itself (value range, selling costs, net proceeds, gross revenue, net income, that a not-eligible property shows no rental income, and that a conditional eligibility has a note). Then the AI reads only the numbers, the assumptions and the rules that fired and answers Agree, Questions or Disagree, with a short summary, issues ranked high, medium or low, any missing caveats, and a suggested different path only when it disagrees. It never sees an owner's name, address or contact details, and the condition note is scrubbed of emails and phone numbers first. The review is advisory: it cannot confirm or change a path, and nothing is sent to an owner until a person confirms the analysis. AI can be wrong, so check what it raises against the data. There is no button for it on a lead screen yet; it runs through an admin-only request.",
+      "source": "Dual analysis",
+      "kind": "guide"
     }
   ]
 }
