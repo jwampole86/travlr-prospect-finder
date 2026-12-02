@@ -4,6 +4,7 @@ import { createElement } from 'react';
 import { LANGUAGES } from './languages';
 import { WELCOME_COPY } from './welcomeCopy';
 import { SIM_COPY } from './simCopy';
+import { PAGES_COPY, splitPlaceholders } from './pagesCopy';
 import { DUAL_SECTION_COPY, HERO_COPY, PATH_NAMES } from './dualCopy';
 import { FAQS, DUAL_ANALYSIS_FAQS } from '@/app/prospect-finder/components/PricingFaq';
 import MarketingFooter from '@/app/prospect-finder/components/MarketingFooter';
@@ -40,6 +41,15 @@ describe('translation parity', () => {
     expect(WELCOME_COPY[c].footer.rights).not.toBe(WELCOME_COPY.en.footer.rights);
     expect(HERO_COPY[c].headline[0]).not.toBe(HERO_COPY.en.headline[0]);
     expect(SIM_COPY[c].move).not.toBe(SIM_COPY.en.move);
+  });
+  it.each(others)('%s page copy has the same structure as English (icons are matched by position)', (c) => {
+    expect(shape(PAGES_COPY[c])).toEqual(shape(PAGES_COPY.en));
+    expect(PAGES_COPY[c].product.h1).not.toBe(PAGES_COPY.en.product.h1);
+    expect(PAGES_COPY[c].form.thanksDemo('a@b.co')).toContain('a@b.co');
+  });
+  it.each(codes)('%s keeps the NAVEO link placeholders in the About copy', (c) => {
+    expect(splitPlaceholders(PAGES_COPY[c].about.sub)).toEqual(expect.arrayContaining(['{stays}', '{homes}']));
+    expect(splitPlaceholders(PAGES_COPY[c].about.staysP1)).toEqual(expect.arrayContaining(['{stays}', '{homes}']));
   });
   it('renders the footer in English without a provider', () => {
     const html = renderToStaticMarkup(createElement(MarketingFooter));

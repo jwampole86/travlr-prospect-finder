@@ -1,0 +1,322 @@
+import type { LangCode } from '@/lib/i18n/languages';
+
+/**
+ * Body copy for the Product, How it works, About, Request a demo and Contact Sales pages, plus the inquiry form, in English, Spanish, French and
+ * Chinese. English is the source. Icons stay in the components and are matched to this copy by position, so every language must keep the same
+ * number of pillars, items, steps and points (a test enforces it). A native reviewer should do a final pass on each translation.
+ */
+export interface PillarCopy { name: string; tagline: string; items: Array<{ title: string; body: string }> }
+export interface StepCopy { name: string; body: string; points: string[] }
+
+export interface PagesCopy {
+  product: { kicker: string; h1: string; sub: string; demo: string; how: string; pillars: PillarCopy[]; ctaTitle: string; ctaBody: string };
+  how: { kicker: string; h1: string; sub: string; step: string; anywhere: string; steps: StepCopy[]; ctaTitle: string; demo: string; explore: string };
+  about: { kicker: string; h1: string; sub: string; whatTitle: string; whatBody: string; stays: string; staysP1: string; staysP2: string; believeTitle: string; beliefs: string[]; demo: string };
+  demo: { h1: string; sub: string };
+  sales: { badge: string; h1: string; sub: string };
+  form: {
+    firstName: string; lastName: string; workEmail: string; company: string; website: string; properties: string; team: string; software: string; useCase: string; volume: string; volumePlaceholder: string; message: string;
+    submit: string; submitting: string; submitDemo: string; submitEnterprise: string; required: string; error: string; thanks: string; thanksDemo: (email: string) => string; thanksEnterprise: (email: string) => string;
+  };
+}
+
+/** Splits "{stays}" / "{homes}" placeholders so link elements can be placed inside a translated sentence. */
+export function splitPlaceholders(text: string): string[] { return text.split(/(\{[a-z]+\})/g).filter(Boolean); }
+
+const en: PagesCopy = {
+  product: {
+    kicker: 'Product', h1: 'Acquire owners. Run operations. Scale with confidence.',
+    sub: 'AVYRO AI is not a channel manager. It is the growth, intelligence and operating layer for vacation rental businesses: the tools that help you find, qualify, onboard and run properties.',
+    demo: 'Request a demo', how: 'See how it works',
+    pillars: [
+      { name: 'Acquisition', tagline: 'Find the owners worth calling, and reach them properly.', items: [
+        { title: 'Lead scoring', body: 'Every lead gets a score from property, market and engagement signals, so your team starts with the best opportunities.' },
+        { title: 'Verified owners and phones', body: 'Owner and contact data is enriched and checked, with landlines and bad numbers screened out before anyone is texted.' },
+        { title: 'Compliant text and email campaigns', body: 'Audience rules, quiet hours, opt-out handling and a no-repeat window are built in. Replies are read and routed, and call times can be scheduled by text.' },
+        { title: 'Co-Host matching', body: 'Match Airbnb and Vrbo listings to the owners behind them through public license records.' },
+        { title: 'Pipeline and map views', body: 'See every lead move through your stages on a board and a map, with assignments and follow-ups in one place.' },
+      ] },
+      { name: 'Intelligence', tagline: 'Walk into every conversation prepared.', items: [
+        { title: 'Revenue estimates', body: 'A property-level estimate of what a home could earn as a managed vacation rental, using market data for its area.' },
+        { title: 'Dual-path analysis', body: 'Compare a sale with a temporary rental for a property, with short-term rental eligibility checked first. A person confirms the recommended path: Sell + Earn, Rent while preparing to list, Sell only or Investor exit. Your dashboard shows the outcomes and rental eligibility across your leads. All figures are illustrative estimates, not offers or guarantees.' },
+        { title: 'Regulation research', body: 'City-level short-term rental rules, kept current, so you know whether a home is worth pursuing before you call.' },
+        { title: 'Property reports', body: 'Listing quality scoring and property reports that give an owner conversation something concrete to start from.' },
+      ] },
+      { name: 'Operations', tagline: 'Onboard owners and keep the business running.', items: [
+        { title: 'Onboarding and agreements', body: 'Onboarding checklists, contract templates and DocuSign workflows take an owner from yes to signed.' },
+        { title: 'Owner portal', body: 'Owners see onboarding progress, documents and statements in one place.' },
+        { title: 'Tasks, alerts and coordination', body: 'Follow-up tasks, personal alerts, and cleaner job coordination keep nothing waiting on a person to remember.' },
+      ] },
+      { name: 'AVA, your assistant', tagline: 'Nobody on your team gets stuck.', items: [
+        { title: 'Answers about every screen', body: 'AVA answers from your approved help center and the notes your own team adds, and tells you plainly when she does not know.' },
+        { title: 'Shows you the way', body: 'Ask where something is and she opens the page, points at it in the menu, or walks you through a whole menu category item by item.' },
+        { title: 'Finds and counts your leads', body: 'Search leads, check follow-ups, get a daily briefing and see counts by stage, source, state or skip-trace result, within your role.' },
+        { title: 'Acts only with your approval', body: 'She can prepare a follow-up or a stage change, but nothing changes until you approve it, and she reports it done only once it is saved.' },
+        { title: 'Talks and listens', body: 'Turn on spoken replies and have a conversation, or say "Hey AVA". Captions and typing always work.' },
+      ] },
+    ],
+    ctaTitle: 'See it on your own market', ctaBody: 'Tell us how you find and onboard owners today, and we will show you where AVYRO fits.',
+  },
+  how: {
+    kicker: 'How it works', h1: 'Find. Onboard. Operate. Grow.', sub: 'One system from the first list of homes to a running portfolio, with AVA, your built-in assistant, to show you the way.',
+    step: 'Step', anywhere: 'Anywhere',
+    steps: [
+      { name: 'Find', body: 'AVYRO builds your owner pipeline from property and listing data, then enriches and scores every lead. Owner and phone data is verified, bad numbers are screened out, and the leads worth a call float to the top.',
+        points: ['Lead scoring and prioritization', 'Verified owner and phone data', 'Sale vs. temporary-rental analysis, with rental eligibility checked first', 'Co-Host matching from public license records'] },
+      { name: 'Onboard', body: 'Compliant text and email outreach opens the conversation, replies are read and routed, and calls are scheduled by text. When an owner says yes, checklists, agreements and DocuSign take them to signed.',
+        points: ['Campaigns with quiet hours, opt-outs and a no-repeat window', 'Call scheduling by text', 'Onboarding checklists and e-signature'] },
+      { name: 'Operate', body: 'Once a property is live, tasks, alerts and coordination tools keep the work moving, and owners follow their progress in a portal.',
+        points: ['Follow-up tasks and personal alerts', 'Cleaner and job coordination', 'Owner portal for progress and documents'] },
+      { name: 'Grow', body: 'See what is actually converting: the acquisition funnel, agent performance and market data, with every number tied back to the people behind it.',
+        points: ['Acquisition funnel and campaign results', 'Dual-path outcomes and rental eligibility on your dashboard', 'Agent performance and coaching', 'Market and regulation intelligence'] },
+      { name: 'Ask AVA', body: 'At every step, AVA is there. She is the assistant built into each screen: she answers how-to questions, opens the page you need, walks you through the menu, finds leads and follow-ups, and can speak and listen. When something should change she asks you first, and only reports it done once it really is.',
+        points: ["Answers from your help center and your team's own notes", 'Opens pages, points at them and runs guided tours', 'Available to admins, owners and agents, within their role'] },
+    ],
+    ctaTitle: 'Want to see the flow with your data?', demo: 'Request a demo', explore: 'Explore the product',
+  },
+  about: {
+    kicker: 'About', h1: 'Technology built by operators, for operators.',
+    sub: 'AVYRO powers modern vacation rental operations, starting with {stays} and {homes} and built for operators who want to grow.',
+    whatTitle: 'What we do',
+    whatBody: 'AVYRO AI is the technology and operations platform behind a vacation rental business: the systems that find homeowners, qualify them, onboard them, and run their properties. We build the tools so a team can do that with less busywork and better information. AVA, the assistant built into the platform, answers questions, opens the right page and walks new teammates through the menu.',
+    stays: 'Our relationship with NAVEO Stays',
+    staysP1: '{stays} is the consumer marketplace where guests book high-quality homes and owners raise their hand to list. It runs on AVYRO, which makes it our first major customer and our proving ground. Every feature is shaped by running a real operation. {homes}, which supports owners through a home sale, runs on AVYRO as well.',
+    staysP2: 'The two are distinct on purpose. NAVEO Stays is the storefront for travelers and homeowners. AVYRO AI is the platform for the operators and managers behind it, and it is built to serve other operators too.',
+    believeTitle: 'What we believe',
+    beliefs: ['Owner acquisition should be intelligent and respectful, not a blast to every number.', 'Compliance is part of the product: consent, quiet hours and opt-outs are built in, not bolted on.', 'Software should earn trust by doing what it says, so we describe what is built and say plainly what is coming.'],
+    demo: 'Request a demo',
+  },
+  demo: { h1: 'Request a demo', sub: 'Tell us a little about your business and how you find and onboard owners today. We will reach out to set up a walkthrough on your own market.' },
+  sales: { badge: 'Full Platform Access', h1: 'Talk to Sales About Enterprise', sub: 'Enterprise is the only AVYRO AI plan with full access to every feature: multi-market rollups, the full Co-Host program, full AI suite, API access, custom integrations, SSO, audit logs, and dedicated support. Lead and Co-Host allowances are scoped to the supply available in your markets, so tell us where you operate.' },
+  form: {
+    firstName: 'First Name', lastName: 'Last Name', workEmail: 'Work Email', company: 'Company', website: 'Company Website', properties: 'Number of Properties Managed', team: 'Number of Team Members',
+    software: 'Current Vacation Rental Software / PMS', useCase: 'Primary Use Case', volume: 'Estimated Lead Volume (per month) and Markets', volumePlaceholder: 'e.g. 1,500 leads a month across 10 markets', message: 'Message',
+    submit: 'Submit', submitting: 'Submitting…', submitDemo: 'Request a demo', submitEnterprise: 'Request Enterprise Access', required: 'Please fill in all required fields', error: 'Unable to submit your request. Please try again.',
+    thanks: "Thanks — we've got your request",
+    thanksDemo: (e) => `We will reach out to ${e} shortly to set up your walkthrough.`, thanksEnterprise: (e) => `A member of our sales team will reach out to ${e} shortly to discuss AVYRO AI Enterprise.`,
+  },
+};
+
+const es: PagesCopy = {
+  product: {
+    kicker: 'Producto', h1: 'Capta propietarios. Gestiona operaciones. Crece con confianza.',
+    sub: 'AVYRO AI no es un channel manager. Es la capa de crecimiento, inteligencia y operaciones para negocios de alquiler vacacional: las herramientas que te ayudan a encontrar, calificar, incorporar y gestionar propiedades.',
+    demo: 'Solicitar una demo', how: 'Ver cómo funciona',
+    pillars: [
+      { name: 'Captación', tagline: 'Encuentra a los propietarios que vale la pena llamar y contáctalos como se debe.', items: [
+        { title: 'Puntuación de leads', body: 'Cada lead recibe una puntuación basada en señales de la propiedad, el mercado y la interacción, para que tu equipo empiece por las mejores oportunidades.' },
+        { title: 'Propietarios y teléfonos verificados', body: 'Los datos del propietario y del contacto se enriquecen y se comprueban, y los teléfonos fijos y números erróneos se descartan antes de enviar un mensaje.' },
+        { title: 'Campañas de texto y correo conformes', body: 'Reglas de audiencia, horas de silencio, gestión de bajas y una ventana sin repetición vienen integradas. Las respuestas se leen y se dirigen, y las llamadas se pueden programar por mensaje de texto.' },
+        { title: 'Emparejamiento de Co-Host', body: 'Relaciona anuncios de Airbnb y Vrbo con los propietarios que están detrás mediante registros públicos de licencias.' },
+        { title: 'Vistas de pipeline y mapa', body: 'Ve cómo cada lead avanza por tus etapas en un tablero y en un mapa, con asignaciones y seguimientos en un solo lugar.' },
+      ] },
+      { name: 'Inteligencia', tagline: 'Entra preparado a cada conversación.', items: [
+        { title: 'Estimaciones de ingresos', body: 'Una estimación por propiedad de lo que podría generar una vivienda como alquiler vacacional gestionado, con datos del mercado de su zona.' },
+        { title: 'Análisis de ruta dual', body: 'Compara una venta con un alquiler temporal para una propiedad, verificando primero la elegibilidad para alquiler de corta estancia. Una persona confirma la ruta recomendada: Venta + Ingresos temporales, Alquilar mientras se prepara la venta, Venta únicamente o Salida de inversor. Tu panel muestra los resultados y la elegibilidad para alquilar en todos tus leads. Todas las cifras son estimaciones ilustrativas, no ofertas ni garantías.' },
+        { title: 'Investigación normativa', body: 'Reglas de alquiler de corta estancia a nivel de ciudad, siempre actualizadas, para saber si vale la pena ir tras una vivienda antes de llamar.' },
+        { title: 'Informes de propiedad', body: 'Puntuación de calidad del anuncio e informes de propiedad que dan a la conversación con el propietario algo concreto de lo que partir.' },
+      ] },
+      { name: 'Operaciones', tagline: 'Incorpora propietarios y mantén el negocio en marcha.', items: [
+        { title: 'Incorporación y contratos', body: 'Listas de incorporación, plantillas de contrato y flujos de DocuSign llevan al propietario del sí a la firma.' },
+        { title: 'Portal del propietario', body: 'Los propietarios ven el avance de su incorporación, sus documentos y sus estados de cuenta en un solo lugar.' },
+        { title: 'Tareas, alertas y coordinación', body: 'Tareas de seguimiento, alertas personales y coordinación de limpiezas evitan que algo dependa de que alguien se acuerde.' },
+      ] },
+      { name: 'AVA, tu asistente', tagline: 'Nadie de tu equipo se queda atascado.', items: [
+        { title: 'Respuestas sobre cada pantalla', body: 'AVA responde a partir de tu centro de ayuda aprobado y de las notas que añade tu propio equipo, y te dice con claridad cuando no sabe algo.' },
+        { title: 'Te muestra el camino', body: 'Pregúntale dónde está algo y abre la página, la señala en el menú o te guía por una categoría completa del menú, elemento por elemento.' },
+        { title: 'Encuentra y cuenta tus leads', body: 'Busca leads, revisa seguimientos, recibe un resumen diario y consulta recuentos por etapa, fuente, estado o resultado de skip trace, según tu rol.' },
+        { title: 'Actúa solo con tu aprobación', body: 'Puede preparar un seguimiento o un cambio de etapa, pero nada cambia hasta que lo apruebes, y solo informa de que está hecho cuando ya se guardó.' },
+        { title: 'Habla y escucha', body: 'Activa las respuestas habladas y conversa, o di «Hey AVA». Los subtítulos y escribir siempre funcionan.' },
+      ] },
+    ],
+    ctaTitle: 'Velo en tu propio mercado', ctaBody: 'Cuéntanos cómo encuentras e incorporas propietarios hoy y te mostraremos dónde encaja AVYRO.',
+  },
+  how: {
+    kicker: 'Cómo funciona', h1: 'Encuentra. Incorpora. Opera. Crece.', sub: 'Un solo sistema desde la primera lista de viviendas hasta una cartera en marcha, con AVA, tu asistente integrado, para mostrarte el camino.',
+    step: 'Paso', anywhere: 'En todo momento',
+    steps: [
+      { name: 'Encuentra', body: 'AVYRO crea tu pipeline de propietarios a partir de datos de propiedades y anuncios, y luego enriquece y puntúa cada lead. Los datos de propietario y teléfono se verifican, los números erróneos se descartan y los leads que valen una llamada suben al principio.',
+        points: ['Puntuación y priorización de leads', 'Datos verificados de propietario y teléfono', 'Análisis de venta frente a alquiler temporal, con la elegibilidad verificada primero', 'Emparejamiento de Co-Host con registros públicos de licencias'] },
+      { name: 'Incorpora', body: 'La comunicación conforme por texto y correo abre la conversación, las respuestas se leen y se dirigen, y las llamadas se programan por mensaje. Cuando un propietario dice que sí, las listas, los contratos y DocuSign lo llevan hasta la firma.',
+        points: ['Campañas con horas de silencio, bajas y ventana sin repetición', 'Programación de llamadas por texto', 'Listas de incorporación y firma electrónica'] },
+      { name: 'Opera', body: 'Cuando una propiedad ya está activa, las tareas, alertas y herramientas de coordinación mantienen el trabajo en marcha, y los propietarios siguen su progreso en un portal.',
+        points: ['Tareas de seguimiento y alertas personales', 'Coordinación de limpieza y trabajos', 'Portal del propietario con progreso y documentos'] },
+      { name: 'Crece', body: 'Mira qué está convirtiendo de verdad: el embudo de captación, el rendimiento de los agentes y los datos de mercado, con cada cifra vinculada a las personas que hay detrás.',
+        points: ['Embudo de captación y resultados de campañas', 'Resultados de ruta dual y elegibilidad para alquilar en tu panel', 'Rendimiento y coaching de agentes', 'Inteligencia de mercado y normativa'] },
+      { name: 'Pregunta a AVA', body: 'En cada paso, AVA está ahí. Es el asistente integrado en cada pantalla: responde dudas de uso, abre la página que necesitas, te guía por el menú, encuentra leads y seguimientos, y puede hablar y escuchar. Cuando algo debe cambiar, te pregunta primero y solo informa de que está hecho cuando realmente lo está.',
+        points: ['Respuestas de tu centro de ayuda y de las notas de tu equipo', 'Abre páginas, las señala y realiza recorridos guiados', 'Disponible para administradores, propietarios y agentes, según su rol'] },
+    ],
+    ctaTitle: '¿Quieres ver el flujo con tus datos?', demo: 'Solicitar una demo', explore: 'Explorar el producto',
+  },
+  about: {
+    kicker: 'Acerca de', h1: 'Tecnología creada por operadores, para operadores.',
+    sub: 'AVYRO impulsa las operaciones modernas de alquiler vacacional, empezando por {stays} y {homes}, y está pensado para operadores que quieren crecer.',
+    whatTitle: 'Qué hacemos',
+    whatBody: 'AVYRO AI es la plataforma de tecnología y operaciones detrás de un negocio de alquiler vacacional: los sistemas que encuentran a los propietarios, los califican, los incorporan y gestionan sus propiedades. Creamos las herramientas para que un equipo lo haga con menos trabajo manual y mejor información. AVA, el asistente integrado en la plataforma, responde preguntas, abre la página correcta y guía a los nuevos compañeros por el menú.',
+    stays: 'Nuestra relación con NAVEO Stays',
+    staysP1: '{stays} es el mercado para consumidores donde los huéspedes reservan viviendas de alta calidad y los propietarios levantan la mano para publicar. Funciona con AVYRO, lo que lo convierte en nuestro primer gran cliente y nuestro banco de pruebas. Cada función está moldeada por operar un negocio real. {homes}, que acompaña a los propietarios en la venta de su vivienda, también funciona con AVYRO.',
+    staysP2: 'Los dos son distintos a propósito. NAVEO Stays es el escaparate para viajeros y propietarios. AVYRO AI es la plataforma para los operadores y gestores que están detrás, y está pensada para servir también a otros operadores.',
+    believeTitle: 'En qué creemos',
+    beliefs: ['La captación de propietarios debe ser inteligente y respetuosa, no un envío masivo a cada número.', 'El cumplimiento normativo es parte del producto: el consentimiento, las horas de silencio y las bajas están integrados, no añadidos después.', 'El software debe ganarse la confianza haciendo lo que dice, por eso describimos lo que está construido y decimos con claridad lo que viene.'],
+    demo: 'Solicitar una demo',
+  },
+  demo: { h1: 'Solicitar una demo', sub: 'Cuéntanos un poco sobre tu negocio y cómo encuentras e incorporas propietarios hoy. Nos pondremos en contacto para organizar un recorrido en tu propio mercado.' },
+  sales: { badge: 'Acceso completo a la plataforma', h1: 'Habla con ventas sobre Enterprise', sub: 'Enterprise es el único plan de AVYRO AI con acceso completo a todas las funciones: consolidación multimercado, el programa Co-Host completo, suite de IA completa, acceso a la API, integraciones personalizadas, SSO, registros de auditoría y soporte dedicado. Las asignaciones de leads y Co-Host se ajustan a la oferta disponible en tus mercados, así que dinos dónde operas.' },
+  form: {
+    firstName: 'Nombre', lastName: 'Apellido', workEmail: 'Correo de trabajo', company: 'Empresa', website: 'Sitio web de la empresa', properties: 'Número de propiedades gestionadas', team: 'Número de miembros del equipo',
+    software: 'Software de alquiler vacacional / PMS actual', useCase: 'Caso de uso principal', volume: 'Volumen estimado de leads (por mes) y mercados', volumePlaceholder: 'p. ej., 1,500 leads al mes en 10 mercados', message: 'Mensaje',
+    submit: 'Enviar', submitting: 'Enviando…', submitDemo: 'Solicitar una demo', submitEnterprise: 'Solicitar acceso Enterprise', required: 'Completa todos los campos obligatorios', error: 'No se pudo enviar tu solicitud. Inténtalo de nuevo.',
+    thanks: 'Gracias, recibimos tu solicitud',
+    thanksDemo: (e) => `Nos pondremos en contacto con ${e} en breve para organizar tu recorrido.`, thanksEnterprise: (e) => `Un miembro de nuestro equipo de ventas se pondrá en contacto con ${e} en breve para hablar de AVYRO AI Enterprise.`,
+  },
+};
+
+const fr: PagesCopy = {
+  product: {
+    kicker: 'Produit', h1: 'Acquérez des propriétaires. Gérez les opérations. Grandissez en confiance.',
+    sub: "AVYRO AI n'est pas un channel manager. C'est la couche de croissance, d'intelligence et d'exploitation des entreprises de location saisonnière : les outils qui vous aident à trouver, qualifier, intégrer et gérer des biens.",
+    demo: 'Demander une démo', how: 'Voir le fonctionnement',
+    pillars: [
+      { name: 'Acquisition', tagline: 'Trouvez les propriétaires qui valent un appel, et contactez-les comme il se doit.', items: [
+        { title: 'Notation des leads', body: "Chaque lead reçoit une note issue de signaux sur le bien, le marché et l'engagement, pour que votre équipe commence par les meilleures opportunités." },
+        { title: 'Propriétaires et téléphones vérifiés', body: 'Les données du propriétaire et du contact sont enrichies et vérifiées ; les lignes fixes et les mauvais numéros sont écartés avant tout SMS.' },
+        { title: 'Campagnes SMS et e-mail conformes', body: "Règles d'audience, heures de silence, gestion des désinscriptions et fenêtre anti-répétition sont intégrées. Les réponses sont lues et acheminées, et les appels peuvent être planifiés par SMS." },
+        { title: 'Mise en relation Co-Host', body: 'Associez les annonces Airbnb et Vrbo aux propriétaires qui se trouvent derrière, grâce aux registres publics de licences.' },
+        { title: 'Vues pipeline et carte', body: 'Voyez chaque lead avancer dans vos étapes sur un tableau et sur une carte, avec attributions et relances au même endroit.' },
+      ] },
+      { name: 'Intelligence', tagline: 'Abordez chaque conversation préparé.', items: [
+        { title: 'Estimations de revenus', body: "Une estimation par bien de ce qu'un logement pourrait rapporter en location saisonnière gérée, d'après les données de marché de sa zone." },
+        { title: 'Analyse en parcours dual', body: "Comparez une vente et une location temporaire pour un bien, l'éligibilité à la location courte durée étant vérifiée d'abord. Une personne confirme le parcours recommandé : Vente + Revenus temporaires, Louer pendant la préparation de la vente, Vente seule ou Sortie d'investisseur. Votre tableau de bord montre les résultats et l'éligibilité à la location sur l'ensemble de vos leads. Tous les chiffres sont des estimations illustratives, pas des offres ni des garanties." },
+        { title: 'Veille réglementaire', body: "Règles de location courte durée au niveau de la ville, tenues à jour, pour savoir si un bien vaut la peine d'être poursuivi avant d'appeler." },
+        { title: 'Rapports sur les biens', body: "Notation de la qualité de l'annonce et rapports sur les biens qui donnent à la conversation avec le propriétaire un point de départ concret." },
+      ] },
+      { name: 'Opérations', tagline: "Intégrez les propriétaires et gardez l'activité en marche.", items: [
+        { title: 'Intégration et contrats', body: "Listes d'intégration, modèles de contrat et flux DocuSign mènent un propriétaire du oui à la signature." },
+        { title: 'Portail propriétaire', body: "Les propriétaires voient l'avancement de leur intégration, leurs documents et leurs relevés au même endroit." },
+        { title: 'Tâches, alertes et coordination', body: "Tâches de suivi, alertes personnelles et coordination des interventions de ménage : rien n'attend qu'une personne s'en souvienne." },
+      ] },
+      { name: 'AVA, votre assistante', tagline: "Personne dans votre équipe ne reste bloqué.", items: [
+        { title: 'Des réponses sur chaque écran', body: "AVA répond à partir de votre centre d'aide approuvé et des notes ajoutées par votre équipe, et vous dit clairement quand elle ne sait pas." },
+        { title: 'Elle vous montre le chemin', body: "Demandez où se trouve quelque chose : elle ouvre la page, la désigne dans le menu ou vous guide dans toute une catégorie du menu, élément par élément." },
+        { title: 'Elle trouve et compte vos leads', body: "Recherchez des leads, vérifiez les relances, recevez un point quotidien et consultez des totaux par étape, source, état ou résultat de skip trace, selon votre rôle." },
+        { title: "Elle n'agit qu'avec votre accord", body: "Elle peut préparer une relance ou un changement d'étape, mais rien ne change tant que vous n'approuvez pas, et elle ne signale l'action comme faite qu'une fois enregistrée." },
+        { title: 'Elle parle et écoute', body: 'Activez les réponses vocales et discutez, ou dites « Hey AVA ». Les sous-titres et la saisie fonctionnent toujours.' },
+      ] },
+    ],
+    ctaTitle: 'Voyez-le sur votre propre marché', ctaBody: "Dites-nous comment vous trouvez et intégrez des propriétaires aujourd'hui, et nous vous montrerons où AVYRO s'intègre.",
+  },
+  how: {
+    kicker: 'Fonctionnement', h1: 'Trouvez. Intégrez. Exploitez. Développez.', sub: "Un seul système, de la première liste de logements à un portefeuille en activité, avec AVA, votre assistante intégrée, pour vous montrer le chemin.",
+    step: 'Étape', anywhere: 'À tout moment',
+    steps: [
+      { name: 'Trouver', body: "AVYRO construit votre pipeline de propriétaires à partir de données de biens et d'annonces, puis enrichit et note chaque lead. Les données de propriétaire et de téléphone sont vérifiées, les mauvais numéros écartés, et les leads qui valent un appel remontent en tête.",
+        points: ['Notation et priorisation des leads', 'Données propriétaire et téléphone vérifiées', "Analyse vente ou location temporaire, avec l'éligibilité vérifiée d'abord", 'Mise en relation Co-Host à partir des registres publics de licences'] },
+      { name: 'Intégrer', body: "Une prospection conforme par SMS et e-mail ouvre la conversation, les réponses sont lues et acheminées, et les appels sont planifiés par SMS. Quand un propriétaire dit oui, listes, contrats et DocuSign le mènent jusqu'à la signature.",
+        points: ['Campagnes avec heures de silence, désinscriptions et fenêtre anti-répétition', 'Planification des appels par SMS', "Listes d'intégration et signature électronique"] },
+      { name: 'Exploiter', body: "Une fois le bien en ligne, tâches, alertes et outils de coordination font avancer le travail, et les propriétaires suivent leur progression dans un portail.",
+        points: ['Tâches de suivi et alertes personnelles', 'Coordination du ménage et des interventions', 'Portail propriétaire pour la progression et les documents'] },
+      { name: 'Développer', body: "Voyez ce qui convertit réellement : l'entonnoir d'acquisition, la performance des agents et les données de marché, chaque chiffre étant relié aux personnes qui sont derrière.",
+        points: ["Entonnoir d'acquisition et résultats des campagnes", "Résultats du parcours dual et éligibilité à la location sur votre tableau de bord", 'Performance et coaching des agents', 'Veille de marché et réglementaire'] },
+      { name: 'Demander à AVA', body: "À chaque étape, AVA est là. C'est l'assistante intégrée à chaque écran : elle répond aux questions d'usage, ouvre la page voulue, vous guide dans le menu, trouve leads et relances, et peut parler et écouter. Quand quelque chose doit changer, elle vous demande d'abord, et ne le signale comme fait que lorsque c'est vraiment le cas.",
+        points: ["Réponses issues de votre centre d'aide et des notes de votre équipe", 'Ouvre des pages, les désigne et lance des visites guidées', 'Disponible pour les administrateurs, propriétaires et agents, selon leur rôle'] },
+    ],
+    ctaTitle: 'Envie de voir le flux avec vos données ?', demo: 'Demander une démo', explore: 'Explorer le produit',
+  },
+  about: {
+    kicker: 'À propos', h1: 'Une technologie conçue par des opérateurs, pour des opérateurs.',
+    sub: "AVYRO alimente la location saisonnière moderne, à commencer par {stays} et {homes}, et s'adresse aux opérateurs qui veulent grandir.",
+    whatTitle: 'Ce que nous faisons',
+    whatBody: "AVYRO AI est la plateforme technologique et opérationnelle derrière une entreprise de location saisonnière : les systèmes qui trouvent les propriétaires, les qualifient, les intègrent et gèrent leurs biens. Nous créons les outils pour qu'une équipe le fasse avec moins de tâches fastidieuses et de meilleures informations. AVA, l'assistante intégrée à la plateforme, répond aux questions, ouvre la bonne page et guide les nouveaux collègues dans le menu.",
+    stays: 'Notre relation avec NAVEO Stays',
+    staysP1: "{stays} est la place de marché grand public où les voyageurs réservent des logements de qualité et où les propriétaires se manifestent pour publier. Elle fonctionne sur AVYRO, ce qui en fait notre premier grand client et notre terrain d'essai. Chaque fonctionnalité est façonnée par la gestion d'une activité réelle. {homes}, qui accompagne les propriétaires dans la vente de leur logement, fonctionne lui aussi sur AVYRO.",
+    staysP2: "Les deux sont distincts volontairement. NAVEO Stays est la vitrine pour les voyageurs et les propriétaires. AVYRO AI est la plateforme des opérateurs et gestionnaires qui sont derrière, et elle est aussi conçue pour servir d'autres opérateurs.",
+    believeTitle: 'Ce en quoi nous croyons',
+    beliefs: ["L'acquisition de propriétaires doit être intelligente et respectueuse, pas un envoi massif à chaque numéro.", "La conformité fait partie du produit : consentement, heures de silence et désinscriptions sont intégrés, pas ajoutés après coup.", "Un logiciel doit gagner la confiance en faisant ce qu'il dit ; nous décrivons donc ce qui est construit et disons clairement ce qui arrive."],
+    demo: 'Demander une démo',
+  },
+  demo: { h1: 'Demander une démo', sub: "Parlez-nous un peu de votre activité et de la façon dont vous trouvez et intégrez des propriétaires aujourd'hui. Nous vous contacterons pour organiser une présentation sur votre propre marché." },
+  sales: { badge: 'Accès complet à la plateforme', h1: "Parlez aux ventes d'Enterprise", sub: "Enterprise est la seule offre AVYRO AI qui donne un accès complet à toutes les fonctionnalités : consolidation multi-marchés, programme Co-Host complet, suite d'IA complète, accès à l'API, intégrations personnalisées, SSO, journaux d'audit et support dédié. Les quotas de leads et de Co-Host sont calibrés sur l'offre disponible dans vos marchés ; dites-nous donc où vous opérez." },
+  form: {
+    firstName: 'Prénom', lastName: 'Nom', workEmail: 'E-mail professionnel', company: 'Entreprise', website: "Site web de l'entreprise", properties: 'Nombre de biens gérés', team: "Nombre de membres de l'équipe",
+    software: 'Logiciel / PMS de location saisonnière actuel', useCase: "Cas d'usage principal", volume: 'Volume estimé de leads (par mois) et marchés', volumePlaceholder: 'p. ex. 1 500 leads par mois sur 10 marchés', message: 'Message',
+    submit: 'Envoyer', submitting: 'Envoi…', submitDemo: 'Demander une démo', submitEnterprise: "Demander l'accès Enterprise", required: 'Veuillez remplir tous les champs obligatoires', error: "Impossible d'envoyer votre demande. Veuillez réessayer.",
+    thanks: 'Merci, nous avons bien reçu votre demande',
+    thanksDemo: (e) => `Nous vous contacterons à ${e} très bientôt pour organiser votre présentation.`, thanksEnterprise: (e) => `Un membre de notre équipe commerciale vous contactera à ${e} très bientôt pour parler d'AVYRO AI Enterprise.`,
+  },
+};
+
+const zh: PagesCopy = {
+  product: {
+    kicker: '产品', h1: '获取房东。运营管理。自信扩张。',
+    sub: 'AVYRO AI 不是渠道管理器。它是度假租赁业务的增长、智能和运营层：帮助您发现、筛选、接入并运营房产的工具。',
+    demo: '预约演示', how: '了解工作原理',
+    pillars: [
+      { name: '获客', tagline: '找到值得联系的房东，并以正确的方式触达。', items: [
+        { title: '线索评分', body: '每条线索都会根据房产、市场和互动信号获得评分，让您的团队从最佳机会开始。' },
+        { title: '已验证的房东和电话', body: '房东和联系人数据经过补全和核查，座机和无效号码会在发送短信之前被剔除。' },
+        { title: '合规的短信和邮件活动', body: '受众规则、静默时段、退订处理和防重复窗口均已内置。回复会被阅读并分派，通话时间也可通过短信预约。' },
+        { title: 'Co-Host 匹配', body: '通过公开的许可证记录，把 Airbnb 和 Vrbo 房源匹配到背后的房东。' },
+        { title: '管道与地图视图', body: '在看板和地图上查看每条线索在各阶段的流转，分配和跟进集中在一处。' },
+      ] },
+      { name: '智能', tagline: '每次沟通都有备而来。', items: [
+        { title: '收入估算', body: '按房产估算一套房屋作为托管度假租赁可能带来的收入，使用其所在区域的市场数据。' },
+        { title: '双路径分析', body: '对同一房产比较出售与临时租赁，并优先核查短租资格。由人工确认推荐路径：出售 + 临时收入、准备出售期间出租、仅出售或投资者退出。您的仪表板会显示所有线索的结果和租赁资格。所有数字均为示意性估算，不是报价或保证。' },
+        { title: '法规研究', body: '城市级别的短租规则，持续更新，让您在打电话之前就知道一套房子值不值得跟进。' },
+        { title: '房产报告', body: '房源质量评分和房产报告，为与房东的沟通提供具体的切入点。' },
+      ] },
+      { name: '运营', tagline: '接入房东，让业务持续运转。', items: [
+        { title: '接入与协议', body: '接入清单、合同模板和 DocuSign 流程，带房东从同意走到签约。' },
+        { title: '房东门户', body: '房东可在一处查看接入进度、文件和账单。' },
+        { title: '任务、提醒与协调', body: '跟进任务、个人提醒和保洁工作协调，让事情不必依赖某个人去记住。' },
+      ] },
+      { name: 'AVA，您的助手', tagline: '团队里没有人会卡住。', items: [
+        { title: '解答每个页面的问题', body: 'AVA 根据您批准的帮助中心和团队添加的备注作答，不知道时会明确告诉您。' },
+        { title: '为您指路', body: '问她某个功能在哪里，她会打开页面、在菜单中指出，或带您逐项浏览整个菜单分类。' },
+        { title: '查找并统计线索', body: '按您的角色权限搜索线索、检查跟进、获取每日简报，并按阶段、来源、州或 skip trace 结果查看数量。' },
+        { title: '只在您批准后行动', body: '她可以准备一次跟进或阶段变更，但在您批准之前不会有任何改动，且只有保存之后才会报告已完成。' },
+        { title: '能说也能听', body: '开启语音回复即可对话，或说「Hey AVA」。字幕和键入始终可用。' },
+      ] },
+    ],
+    ctaTitle: '在您自己的市场上体验', ctaBody: '告诉我们您目前如何寻找和接入房东，我们将向您展示 AVYRO 的用武之地。',
+  },
+  how: {
+    kicker: '工作原理', h1: '发现。接入。运营。增长。', sub: '从第一份房屋清单到运转中的房产组合，一个系统全程覆盖，内置助手 AVA 为您指路。',
+    step: '步骤', anywhere: '随时',
+    steps: [
+      { name: '发现', body: 'AVYRO 根据房产和房源数据建立您的房东管道，然后补全并为每条线索评分。房东和电话数据经过验证，无效号码被剔除，值得一打的线索排在最前面。',
+        points: ['线索评分与优先级排序', '已验证的房东和电话数据', '出售与临时租赁分析，并优先核查租赁资格', '基于公开许可证记录的 Co-Host 匹配'] },
+      { name: '接入', body: '合规的短信和邮件触达开启对话，回复被阅读并分派，通话通过短信预约。房东同意后，清单、协议和 DocuSign 带他们走到签约。',
+        points: ['带静默时段、退订和防重复窗口的活动', '通过短信预约通话', '接入清单和电子签名'] },
+      { name: '运营', body: '房产上线后，任务、提醒和协调工具让工作持续推进，房东可在门户中查看进度。',
+        points: ['跟进任务和个人提醒', '保洁和工作协调', '用于进度和文件的房东门户'] },
+      { name: '增长', body: '看清真正带来转化的是什么：获客漏斗、经纪人表现和市场数据，每个数字都能追溯到背后的人。',
+        points: ['获客漏斗和活动结果', '仪表板上的双路径结果和租赁资格', '经纪人表现与辅导', '市场和法规智能'] },
+      { name: '问问 AVA', body: '每一步都有 AVA。她是内置在每个页面里的助手：解答操作问题、打开您需要的页面、带您浏览菜单、查找线索和跟进，还能说话和倾听。需要改动时她会先征求您的同意，只有真正完成才会报告已完成。',
+        points: ['依据您的帮助中心和团队备注作答', '打开页面、指出位置并进行引导式导览', '管理员、所有者和经纪人均可按其角色使用'] },
+    ],
+    ctaTitle: '想用您的数据看看整个流程吗？', demo: '预约演示', explore: '探索产品',
+  },
+  about: {
+    kicker: '关于', h1: '由运营者打造，为运营者服务的技术。',
+    sub: 'AVYRO 驱动现代度假租赁运营，从 {stays} 和 {homes} 开始，专为想要成长的运营者打造。',
+    whatTitle: '我们做什么',
+    whatBody: 'AVYRO AI 是度假租赁业务背后的技术与运营平台：负责寻找房东、筛选、接入并运营其房产的系统。我们打造这些工具，让团队用更少的琐事、更好的信息完成这些工作。平台内置的助手 AVA 可以回答问题、打开正确的页面，并带新同事熟悉菜单。',
+    stays: '我们与 NAVEO Stays 的关系',
+    staysP1: '{stays} 是面向消费者的市场，旅客在这里预订高品质房屋，房东在这里表达挂牌意愿。它运行在 AVYRO 上，因此是我们的第一个重要客户和试验场。每项功能都由真实运营塑造。{homes} 协助房东完成房屋出售，同样运行在 AVYRO 上。',
+    staysP2: '两者有意保持区分。NAVEO Stays 是面向旅客和房东的门面。AVYRO AI 是背后运营者和管理者使用的平台，也同样为其他运营者而打造。',
+    believeTitle: '我们的信念',
+    beliefs: ['获取房东应当智能而尊重对方，而不是向每个号码群发。', '合规是产品的一部分：同意、静默时段和退订都是内置的，而不是事后补上的。', '软件应当靠说到做到来赢得信任，所以我们如实描述已经完成的内容，并明确说明接下来的计划。'],
+    demo: '预约演示',
+  },
+  demo: { h1: '预约演示', sub: '请简单介绍您的业务，以及您目前如何寻找和接入房东。我们会联系您，在您自己的市场上安排一次演示。' },
+  sales: { badge: '完整平台访问权限', h1: '就 Enterprise 与销售团队沟通', sub: 'Enterprise 是 AVYRO AI 中唯一可使用全部功能的套餐：多市场汇总、完整的 Co-Host 计划、完整 AI 套件、API 访问、定制集成、SSO、审计日志和专属支持。线索和 Co-Host 额度按您所在市场的实际供给来确定，因此请告诉我们您在哪里运营。' },
+  form: {
+    firstName: '名', lastName: '姓', workEmail: '工作邮箱', company: '公司', website: '公司网站', properties: '管理的房产数量', team: '团队成员数量',
+    software: '当前使用的度假租赁软件 / PMS', useCase: '主要使用场景', volume: '预计每月线索量及市场', volumePlaceholder: '例如：10 个市场每月 1,500 条线索', message: '留言',
+    submit: '提交', submitting: '提交中…', submitDemo: '预约演示', submitEnterprise: '申请 Enterprise 访问', required: '请填写所有必填项', error: '无法提交您的请求，请重试。',
+    thanks: '谢谢，我们已收到您的请求',
+    thanksDemo: (e) => `我们会尽快联系 ${e}，安排您的演示。`, thanksEnterprise: (e) => `我们的销售团队成员会尽快联系 ${e}，讨论 AVYRO AI Enterprise。`,
+  },
+};
+
+export const PAGES_COPY: Record<LangCode, PagesCopy> = { en, es, fr, zh };
