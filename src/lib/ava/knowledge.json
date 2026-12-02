@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-12-5980bf76",
+  "version": "2026-12-02-e1712ad7",
   "generatedFrom": [
     "src/app/help-center/page.tsx",
     "src/components/OnboardingTourEngine.tsx",
@@ -1531,6 +1531,221 @@
       "answer": "A property that is for sale and listed with an agent or broker is marked Already Listed – Buyer Side Only. Its sale stays with the listing broker, so AVYRO does not suggest a partner for it and will not send it to a partner as a seller referral: the Partner broker panel shows the label instead and the Send step is blocked. Do not contact the owner to list the property or to replace their broker. What you can do: offer short-term rental management through NAVEO Stays if the property is eligible, which runs on its own; and only when you have an identified, interested buyer, introduce that buyer to a licensed buyer's agent in the property's state under a written referral agreement, with the partner paying a referral fee only after they collect their own commission. Homes the owner is selling without an agent are not covered by this rule, and a referral to a licensed partner broker is still the normal path there. This is an operating rule, not legal advice: counsel should confirm it for each state.",
       "source": "Seller & owner services",
       "route": "/seller-pipeline",
+      "kind": "guide"
+    },
+    {
+      "id": "dual-dashboard-strip",
+      "title": "What is the Dual-Path Outcomes strip on the dashboard?",
+      "route": "/",
+      "keywords": [
+        "dual path",
+        "dual-path outcomes",
+        "dashboard",
+        "path strip",
+        "sell + earn",
+        "sell only",
+        "rent while preparing",
+        "investor exit",
+        "awaiting review",
+        "confirmed path",
+        "dual_path"
+      ],
+      "answer": "The Dual-Path Outcomes strip is the first thing on the dashboard. It shows four tiles, Sell + Earn, Rent while preparing, Sell only and Investor exit, each with how many leads have that path and its share of the leads whose path has been confirmed. Only paths a person has reviewed and confirmed are counted; a note above the tiles shows how many analyses are saved but still awaiting review. Every tile opens the lead list filtered to that path. It follows the portfolio you have selected. Until the first analyses are reviewed all four tiles read 0 and the strip says so; that is expected, not an error.",
+      "source": "Dashboard",
+      "kind": "guide"
+    },
+    {
+      "id": "dual-dashboard-eligibility",
+      "title": "What does the Rental eligibility row on the dashboard show?",
+      "route": "/",
+      "keywords": [
+        "rental eligibility",
+        "eligibility",
+        "str eligible",
+        "regulation",
+        "allowed",
+        "restricted",
+        "prohibited",
+        "unknown",
+        "dashboard chips",
+        "filter by eligibility"
+      ],
+      "answer": "Under the Dual-Path Outcomes tiles, the Rental eligibility row groups every lead by what its short-term rental rules mean: Eligible (Allowed), Restricted or conditional (Restricted, Permit Required, Primary Residence Required, Review Required), Not eligible (Prohibited) and Unknown. Each chip shows the count and share and opens the lead list filtered to those regulation statuses. It uses the same regulation data as the State Regulations section. It does not show Summit County details such as basin caps, waitlists or zones, because those are not stored per lead yet.",
+      "source": "Dashboard",
+      "kind": "guide"
+    },
+    {
+      "id": "dual-analysis-methodology-page",
+      "title": "Where can an owner or partner see how AVYRO compares a sale with a temporary rental?",
+      "route": "/welcome",
+      "keywords": [
+        "methodology",
+        "how estimates work",
+        "transparent dual analysis",
+        "worked example",
+        "sensitivity",
+        "break-even",
+        "illustrative",
+        "disclaimer",
+        "welcome page",
+        "assumptions"
+      ],
+      "answer": "The public welcome page has a Transparent Dual Analysis section (it is linked from the line under the main headline). It explains that a sales analysis and a temporary rental analysis run independently, lists the inputs and outputs of each, and shows how a path is recommended. It has two worked examples, an eligible Sell + Earn home and a condo whose HOA prohibits short-term rentals, with the arithmetic shown (selling costs assumed at 6 percent of value; a 4-month, 120-night rental window). A sensitivity table re-runs the rental income with lower occupancy, a lower daily rate, higher costs, a combined downside and an upside, and states the break-even occupancy. Everything there is labelled illustrative: not an offer, an appraisal or a guarantee of income or sale price, and representation is handled by licensed partner brokerages. The welcome FAQ also answers how the dual analysis works, how reliable the estimates are and how short-term rental eligibility is decided.",
+      "source": "Welcome page",
+      "kind": "guide"
+    },
+    {
+      "id": "dual-analysis-status",
+      "title": "Can I run a dual analysis on a lead, and where do the numbers come from?",
+      "route": "/seller-pipeline",
+      "keywords": [
+        "run dual analysis",
+        "dual analysis",
+        "dual assessment",
+        "path recommendation",
+        "sale net",
+        "rental net",
+        "sensitivity",
+        "review",
+        "confirm path",
+        "override",
+        "seller opportunity"
+      ],
+      "answer": "Today the live place to compare a sale with a temporary rental is the dual assessment on a seller opportunity in Seller & owner services (see how AVYRO chooses between the four paths). A newer lead-level dual analysis record and path rules also exist behind the scenes: they store a sale analysis (value range, selling costs, net proceeds), a rental analysis (eligibility, gross revenue, operating costs, net temporary income), a sensitivity check and a suggested path on the lead, and a person must confirm the path, or override it with a written reason, before it counts or any message quotes its numbers. A conditional eligibility needs a note explaining the condition before it can be confirmed. There is no screen yet to enter or review these on a lead, so the dashboard path tiles stay at 0 until that is built. Nothing is ever sent automatically from a suggestion.",
+      "source": "Dual analysis",
+      "kind": "guide"
+    },
+    {
+      "id": "dual-path-fragile-rules",
+      "title": "When does AVYRO flag a rental path as needing review?",
+      "route": "/seller-pipeline",
+      "keywords": [
+        "needs review",
+        "fragile",
+        "downside",
+        "conservative",
+        "sensitivity",
+        "short window",
+        "60 days",
+        "weak upside",
+        "conditional",
+        "confidence"
+      ],
+      "answer": "In the lead-level dual analysis, a suggested path is marked Needs review when the rental looks fragile or the facts are incomplete. That happens when the rental is positive in the base case but turns zero or negative if occupancy drops 10 points with a 10 percent lower daily rate, if operating costs rise 8 points, or if the sale window is a month shorter (Sell only is shown as the alternative); when even the upside case earns under $2,000, which leans toward Sell only; when eligibility is conditional without a note; or when the rental analysis is missing. Windows under 60 days automatically get a 5-point occupancy haircut. A rental path also needs the property to be ready, positive net income during the window and, for Rent while preparing, a booking window before showings begin. Not eligible, zero or negative net income, an owner who needs an unencumbered or fastest sale, or showings that cannot share the window all point to Sell only.",
+      "source": "Dual analysis",
+      "kind": "guide"
+    },
+    {
+      "id": "dual-launch-templates",
+      "title": "What are the dual-analysis email and text templates, and when do they go out?",
+      "route": "/email-templates",
+      "keywords": [
+        "dual templates",
+        "dual-path outreach",
+        "analysis delivery",
+        "follow-up",
+        "final check-in",
+        "nurture",
+        "compliance footer",
+        "opt-out",
+        "stop",
+        "sequence",
+        "launch templates"
+      ],
+      "answer": "There is a launch set of dual-analysis templates. Core sequence: Initial Dual-Path Outreach (email and text), Analysis Delivery (email and a short text), No-Response Follow-Up 1 at day 3 (email and text), Follow-Up 2 at day 7 (email, with an illustrative example), and a Final Check-In at day 13 (email and text). Path nurture emails exist for Sell + Earn, Sell only, Stays/management (Rent while preparing) and Investor exit, chosen from the confirmed path. There are also a call or meeting confirmation and the text opt-out confirmation. Every email ends with a shared footer (illustrative-estimate disclaimer, licensed partner brokerage language, how to stop emails and texts) and every text ends with Reply STOP to opt out. The follow-ups stop when the owner replies, books a call, opts out, is marked do-not-contact, or is sent the analysis. Templates that quote sale and rental numbers are only sent to a lead whose analysis a person has confirmed. They are not in the Email Templates list or the text template list yet, and the bulk email route sends them only when asked for a dual template by name, so nothing goes out by accident.",
+      "source": "Dual analysis templates",
+      "kind": "guide"
+    },
+    {
+      "id": "skiptrace-slow-quota",
+      "title": "Why is skip tracing slow or finding few new owners?",
+      "route": "/system-health",
+      "keywords": [
+        "skip trace",
+        "skip tracing",
+        "slow",
+        "few results",
+        "quota",
+        "allowance",
+        "rapidapi",
+        "paced",
+        "no new phone numbers",
+        "backlog",
+        "renews",
+        "allowance renewed"
+      ],
+      "answer": "Skip tracing is limited by the monthly allowance on the Skip Tracing API plan (150,000 calls), not by speed: a lead takes about two seconds and roughly seven in ten traced leads come back found. When the allowance is used up, System Health says so and only one test lead is traced every few hours until it renews. The app spends the allowance over about three days by default (the setting is SKIPTRACE_SPREAD_DAYS), so a large queue can use a month's calls quickly and then wait for the next reset. When the allowance renews, tracing restarts by itself: a small run records the new allowance and the next run is paced normally. The queue is worked owner-listed rentals first, then luxury homes, then the highest prospect scores. Leads traced in a run are rescored straight away so a new name and phone lift the score. More traced leads per month needs a bigger plan, fewer calls per lead, or a narrower queue.",
+      "source": "Skip tracing",
+      "kind": "guide"
+    },
+    {
+      "id": "colorado-partner-shortlist",
+      "title": "Which Colorado agents and property managers are on the partner shortlist?",
+      "route": "/seller-pipeline",
+      "keywords": [
+        "colorado partners",
+        "summit county",
+        "breckenridge",
+        "partner shortlist",
+        "youtube",
+        "skinner",
+        "sole",
+        "cotton",
+        "deininger",
+        "stout",
+        "buybreck",
+        "good neighbor",
+        "high rockies",
+        "cortright",
+        "airsimplicity",
+        "skyrun",
+        "tailored stays",
+        "atomic",
+        "prospects"
+      ],
+      "answer": "Nineteen Colorado partners from the NAVEO Homes shortlist are in the Partners tab as prospects to contact. Tier 1, chosen for Summit County and Breckenridge short-term-rental expertise and YouTube fit: The Skinner Team (Anne Skinner), Anthony Sole, Kristi Cotton, Candice De, Breck Life Group (Pete Deininger) and the BuyBreck Team (Brady and Anna Stout). Tier 2: Good Neighbor Realty, Pushkar Upadhyay, High Rockies Homes and Susie Cortright. Property managers: AirSimplicity, SkyRun Vacation Rentals, Tailored Stays, Atomic Vacation Rentals, Summit BnB, Stay Colorado, LocalVR, Renjoy and Great Western Lodging. Agents and teams are listed as sale partners and managers as STR management vendors, all in Colorado. Their licenses are unverified and referrals and reporting are unknown, so partner matching will not send them a lead until a person checks the license against state records and signs them up. Contact details come from public sources, so verify them before outreach.",
+      "source": "Seller & owner services",
+      "kind": "guide"
+    },
+    {
+      "id": "collab-outreach-templates",
+      "title": "Where are the Colorado collaboration and referral outreach emails?",
+      "route": "/email-templates",
+      "keywords": [
+        "collab",
+        "collaboration",
+        "guest session",
+        "youtube",
+        "referral partnership",
+        "joint tip video",
+        "agents outreach",
+        "partner outreach",
+        "refresh defaults",
+        "brackets"
+      ],
+      "answer": "Three templates for reaching Colorado agents and teams are in the Email Templates seeds: Collab, Guest Session Request (YouTube), Collab, Referral Partnership Introduction, and Collab, Joint Tip Video Follow-Up. They load into the Email Templates screen when an admin presses Refresh defaults. The name and sender fill in automatically; anything in [square brackets], such as the specific video or topic and your phone, email and website, must be written or replaced before sending, because the app sends the text as it stands. They are for one-to-one outreach to partners, not for sending to owner leads. For managers, lead with an operational partnership or a guest-content idea rather than a pure referral.",
+      "source": "Email Templates",
+      "kind": "guide"
+    },
+    {
+      "id": "share-link-preview",
+      "title": "Why does my shared AVYRO link not show an image or a description?",
+      "route": "/welcome",
+      "keywords": [
+        "share link",
+        "link preview",
+        "open graph",
+        "og image",
+        "social preview",
+        "image not showing",
+        "facebook",
+        "linkedin",
+        "slack",
+        "imessage",
+        "cache"
+      ],
+      "answer": "Shared links carry a picture, a title and a description: AVYRO AI: Property Acquisition and Management Platform, with a one-line description and a 1200 by 630 image. If an older share shows no picture or just the name, the chat or social site has cached the old preview. Facebook and LinkedIn have free tools (the Sharing Debugger and Post Inspector) that refetch the page, and for Slack or iMessage adding something like ?v=2 to the end of the link makes it look new. The preview only works for people outside the app when the site is published at its public address.",
+      "source": "Sharing",
       "kind": "guide"
     },
     {

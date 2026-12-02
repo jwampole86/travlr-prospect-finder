@@ -56,7 +56,18 @@
     { "q": "What ready-made owner campaigns are there and what must I check before sending?", "entry": "ready-made-campaigns" },
     { "q": "What are the different pipelines and their statuses?", "entry": "pipelines-overview" },
     { "q": "What do the NAVEO Stays listing and booking statuses mean?", "entry": "stays-statuses" },
-    { "q": "What are the stages of the Co-Host pipeline?", "entry": "cohost-pipeline-stages" }
+    { "q": "What are the stages of the Co-Host pipeline?", "entry": "cohost-pipeline-stages" },
+    { "q": "What is the dual-path strip at the top of the dashboard?", "entry": "dual-dashboard-strip" },
+    { "q": "Why do the path tiles on my dashboard all show 0?", "entry": "dual-dashboard-strip" },
+    { "q": "What does the rental eligibility row on the dashboard mean?", "entry": "dual-dashboard-eligibility" },
+    { "q": "Where can I show an owner how a sale compares with a temporary rental?", "entry": "dual-analysis-methodology-page" },
+    { "q": "Can I run a dual analysis on a lead?", "entry": "dual-analysis-status" },
+    { "q": "When does AVYRO flag a rental recommendation as needing review?", "entry": "dual-path-fragile-rules" },
+    { "q": "What follow-up emails and texts go out in the dual-path sequence?", "entry": "dual-launch-templates" },
+    { "q": "Why is skip tracing so slow and finding so few owners?", "entry": "skiptrace-slow-quota" },
+    { "q": "Which Colorado agents and property managers are on our partner shortlist?", "entry": "colorado-partner-shortlist" },
+    { "q": "Where are the guest session and referral partnership emails for Colorado agents?", "entry": "collab-outreach-templates" },
+    { "q": "Why does my shared link not show a picture?", "entry": "share-link-preview" }
   ],
   "unsupported": [
     "What is the weather in Denver today?",

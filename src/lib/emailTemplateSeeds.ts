@@ -7,6 +7,7 @@
  */
 
 import { PORTFOLIO_STATES } from './localBlurbs';
+import { COLLAB_TEMPLATES } from './collabTemplateSeeds';
 
 export interface TemplateSeed {
   name: string;
@@ -876,6 +877,7 @@ export const ALL_TEMPLATE_SEEDS: TemplateSeed[] = [
   ...MANAGER_TEMPLATES,
   ...MANAGER_NEGOTIATION_TEMPLATES,
   ...PARTNER_TEMPLATES,
+  ...COLLAB_TEMPLATES,
 ];
 
 function buildMarketTemplates(portfolio: string, label: string): TemplateSeed[] {

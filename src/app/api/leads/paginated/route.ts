@@ -27,6 +27,7 @@ interface LeadQueryParams {
   isSynthetic?: boolean | null;
   ingestionSource?: string;
   // Luxury + verification filters
+  dualPath?: string | null;
   luxury?: boolean | null;
   fullyVerified?: boolean | null;
   verifiedOwnerOnly?: boolean | null;
@@ -76,6 +77,7 @@ function applyLeadFilters(query: any, params: LeadQueryParams) {
     }
   }
 
+  if (params.dualPath) filtered = filtered.eq('dual_path', params.dualPath);
   if (params.luxury === true) filtered = filtered.eq('luxury', true);
   if (params.fullyVerified === true) {
     filtered = filtered
@@ -204,6 +206,7 @@ export async function GET(req: NextRequest) {
       isSynthetic: parseBool('isSynthetic'),
       ingestionSource: searchParams.get('ingestionSource') || 'ALL',
       // Luxury + verification — use explicit string comparison to avoid Boolean("false")===true bug
+      dualPath: ['sell_only', 'sell_earn', 'rent_then_list', 'investor_exit'].includes(searchParams.get('dualPath') ?? '') ? searchParams.get('dualPath') : null,
       luxury: parseBool('luxury'),
       fullyVerified: parseBool('fullyVerified'),
       verifiedOwnerOnly: parseBool('verifiedOwnerOnly'),

@@ -11,6 +11,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useDashboardLeads } from '@/lib/hooks/useDashboardLeads';
 import type { DashboardLead } from '@/lib/hooks/useDashboardLeads';
 import { useLiveRevenue } from '@/lib/hooks/useLiveRevenue';
+import { useDualPathCounts } from '@/lib/hooks/useDualPathCounts';
 import { useRealtime } from '@/components/RealtimeProvider';
 import { ChevronDown, ChevronUp, AlertTriangle, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -25,6 +26,7 @@ const DashboardHeader = dynamic(() => import('./components/DashboardHeader'), {
   ),
 });
 
+const DualPathStrip = dynamic(() => import('./components/DualPathStrip'), { ssr: false });
 const KPIBentoGrid = dynamic(() => import('./components/KPIBentoGrid'), {
   ssr: false,
   loading: () => (
@@ -96,6 +98,7 @@ const DashboardKPIMonitor = dynamic(() => import('@/components/DashboardKPIMonit
 // ─── Anchor nav items ─────────────────────────────────────────────────────────
 // Order must match the actual section order rendered below.
 const ANCHORS = [
+  { id: 'section-dual-path', label: 'Dual-Path' },
   { id: 'section-overview', label: 'Overview' },
   { id: 'section-state-regs', label: 'State Regulations' },
   { id: 'section-pipeline', label: 'Pipeline' },
@@ -281,6 +284,9 @@ export default function DashboardPage() {
 
   const { topLeads: rawTopLeads, topLeadsCheckedAt, stats, stageBreakdown, regulationBreakdown, topLoading, statsLoading, topLeadsError, statsError, refresh, refreshTopLeads, refreshStats } = useDashboardLeads(portfolioState, dashboardDataEnabled);
 
+  // Dual-path outcomes: independent too, so a failure here only hides the strip.
+  const { counts: dualPathCounts, loading: dualPathLoading, error: dualPathError } = useDualPathCounts(portfolioState, dashboardDataEnabled);
+
   // Independent live revenue hook — never blocks other Dashboard sections
   const {
     liveRevenue,
@@ -459,6 +465,13 @@ export default function DashboardPage() {
             </button>
           ))}
         </nav>
+
+        {/* ── 0. DUAL-PATH OUTCOMES AND ELIGIBILITY ─────────────────────── */}
+        {!dualPathError && (
+          <div id="section-dual-path" data-ava-anchor="dashboard-dual-path" className="scroll-mt-20">
+            <DualPathStrip counts={dualPathCounts} loading={dualPathLoading || statsLoading} regulationBreakdown={regulationBreakdown} />
+          </div>
+        )}
 
         {/* ── 1. KPI SUMMARY CARDS ──────────────────────────────────────── */}
         {dash.showKPIs && <div id="section-overview" data-ava-anchor="dashboard-overview" className="scroll-mt-20">
