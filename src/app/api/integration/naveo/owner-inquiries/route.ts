@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
       // leads.city cannot be empty-null: use the area the owner gave unless it is just the address again.
       city: inq.location && inq.location !== inq.address ? inq.location : '', property_type: inq.propertyType,
       contact_name: inq.name, contact_phone: inq.phone, owner_email: inq.referred ? null : inq.email,
-      source: 'Direct', cadence_step: 0, sms_opt_in: false,
+      source: 'Direct', cadence_step: 0, sms_opt_in: inq.smsConsent, ...(inq.smsConsent ? { sms_opt_in_at: now } : {}),
       ...(inq.referred
         ? { lead_source_type: 'sync_imported', lead_status_tag: 'Referred — Permission Needed', email_opt_in: false, opt_in_source: 'naveo_stays_owner_referral', contact_info_source: 'referral' }
         : { lead_source_type: 'self_submitted', lead_status_tag: 'Warm — Contact Confirmed', stage: 'nurturing', email_opt_in: true, email_opt_in_at: now, opt_in_source: 'naveo_stays_owner_form', contact_info_source: 'self_submitted' }),
@@ -58,6 +58,14 @@ export async function POST(req: NextRequest) {
       leadId, purpose: 'estimate_followup', granted: true, source: 'naveo_stays_owner_form',
       evidence: `Ticked the follow-up box on the NAVEO Stays form${inq.source ? ` (${inq.source})` : ''}`,
       email: inq.email, recordedBy: access.userId, organizationId: access.organizationId,
+    }).catch(() => undefined);
+  }
+
+  if (inq.smsConsent) {
+    await recordConsent(db, {
+      leadId, purpose: 'estimate_followup', granted: true, source: 'naveo_stays_owner_form', channels: ['sms'],
+      evidence: `Ticked the text-message box on the NAVEO Stays form${inq.source ? ` (${inq.source})` : ''}`,
+      phone: inq.phone, email: inq.email, recordedBy: access.userId, organizationId: access.organizationId,
     }).catch(() => undefined);
   }
 

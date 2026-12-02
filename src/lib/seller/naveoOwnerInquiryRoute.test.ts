@@ -54,4 +54,18 @@ describe('owner inquiry intake', () => {
     await call({ email: 'c@d.co', referred: true, follow_up_consent: true });
     expect(recordConsent).toHaveBeenCalledTimes(1);
   });
+
+  it('opts a lead in to texts only with the separate SMS box, a phone number, and never for a referred owner', async () => {
+    await call({ email: 'a@b.co', phone: '702-555-0100' });
+    expect(inserted[0]).toMatchObject({ sms_opt_in: false });
+    await call({ email: 'a@b.co', sms_consent: true });
+    expect(inserted[1]).toMatchObject({ sms_opt_in: false });
+    await call({ email: 'a@b.co', phone: '702-555-0100', sms_consent: true });
+    expect(inserted[2]).toMatchObject({ sms_opt_in: true });
+    expect(inserted[2].sms_opt_in_at).toBeDefined();
+    expect(recordConsent.mock.calls[0][1]).toMatchObject({ granted: true, channels: ['sms'], phone: '702-555-0100' });
+    await call({ email: 'c@d.co', phone: '702-555-0100', referred: true, sms_consent: true });
+    expect(inserted[3]).toMatchObject({ sms_opt_in: false });
+    expect(recordConsent).toHaveBeenCalledTimes(1);
+  });
 });

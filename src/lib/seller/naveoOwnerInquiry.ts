@@ -16,6 +16,8 @@ export type NaveoOwnerInquiry = {
   referred: boolean;
   /** The owner ticked the box agreeing to follow-up about temporary rental options. Never true for a referred owner. */
   followUpConsent: boolean;
+  /** The owner ticked the separate box agreeing to text messages, and gave a phone number. Never true for a referred owner. */
+  smsConsent: boolean;
 };
 
 const text = (v: unknown, max: number): string | null => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
@@ -43,6 +45,7 @@ export function parseOwnerInquiry(body: unknown): { ok: true; value: NaveoOwnerI
       referralCode: text(b.referral_code, 40),
       referred: b.referred === true,
       followUpConsent: b.referred !== true && b.follow_up_consent === true,
+      smsConsent: b.referred !== true && b.sms_consent === true && !!text(b.phone, 40),
     },
   };
 }
