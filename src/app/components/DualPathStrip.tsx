@@ -29,7 +29,6 @@ const ELIGIBILITY_DOT: Record<EligibilityGroup, string> = {
 /** Paths with no first screen: they depend on facts a lead record does not hold. */
 const NEEDS_MORE: Partial<Record<DualPath, string>> = {
   rent_then_list: "Needs the owner's timeline before it can be screened",
-  investor_exit: 'Needs income history before it can be screened',
 };
 
 const pct = (share: number) => `${Math.round(share * 100)}%`;
@@ -40,6 +39,7 @@ export default function DualPathStrip({ counts, loading, regulationBreakdown }: 
   const strip = buildPathStrip(counts?.byPath ?? {}, screened);
   const eligibility = groupEligibility(regulationBreakdown.map(r => ({ status: r.status, count: r.count })));
   const awaiting = counts?.awaitingReview ?? 0;
+  const incomeTotal = (counts?.incomeBands ?? []).reduce((sum, b) => sum + b.count, 0);
   const top = strip.items.reduce((a, b) => (b.total > a.total ? b : a), strip.items[0]);
 
   return (
@@ -80,15 +80,19 @@ export default function DualPathStrip({ counts, loading, regulationBreakdown }: 
 
       {!loading && strip.confirmedTotal === 0 && (
         <p className="px-1 text-xs text-muted-foreground leading-relaxed">
-          Nothing is confirmed yet, so the numbers above come from a first screen of your existing data, which finds
-          {(screened.sell_only ?? 0) > 0 && (
-            <> <Link href="/lead-management?regulation=Prohibited" className="font-medium text-foreground hover:underline">{(screened.sell_only ?? 0).toLocaleString()} leads where short-term rental is not allowed</Link> (Sell only)</>
-          )}
-          {(screened.sell_only ?? 0) > 0 && (screened.sell_earn ?? 0) > 0 && <> and</>}
-          {(screened.sell_earn ?? 0) > 0 && (
-            <> <Link href="/lead-management?regulation=Allowed" className="font-medium text-foreground hover:underline">{(screened.sell_earn ?? 0).toLocaleString()} where it is allowed and an income is estimated</Link> (Sell + Earn candidates)</>
-          )}
-          {(screened.sell_only ?? 0) + (screened.sell_earn ?? 0) === 0 && <> nothing to screen yet</>}
+          Nothing is confirmed yet, so the numbers above come from a first screen of your existing data, which finds{' '}
+          {[
+            (screened.sell_only ?? 0) > 0 && (
+              <span key="so"><Link href="/lead-management?regulation=Prohibited" className="font-medium text-foreground hover:underline">{(screened.sell_only ?? 0).toLocaleString()} leads where short-term rental is not allowed</Link> (Sell only)</span>
+            ),
+            (screened.sell_earn ?? 0) > 0 && (
+              <span key="se"><Link href="/lead-management?regulation=Allowed" className="font-medium text-foreground hover:underline">{(screened.sell_earn ?? 0).toLocaleString()} where it is allowed and an income is estimated</Link> (Sell + Earn candidates)</span>
+            ),
+            (screened.investor_exit ?? 0) > 0 && (
+              <span key="ie"><Link href="/lead-management?operatingRental=true" className="font-medium text-foreground hover:underline">{(screened.investor_exit ?? 0).toLocaleString()} already running as short-term rentals</Link> (Investor exit candidates, to be confirmed with income history)</span>
+            ),
+          ].filter(Boolean).flatMap((part, i, all) => (i === 0 ? [part] : [i === all.length - 1 ? ' and ' : ', ', part]))}
+          {(screened.sell_only ?? 0) + (screened.sell_earn ?? 0) + (screened.investor_exit ?? 0) === 0 && <>nothing to screen yet</>}
           . These are starting points, not recommendations: a lead is counted in a tile once its analysis is reviewed and confirmed by a person.
           <Link href="/welcome#dual-analysis" className="ml-1 text-primary hover:underline">How the analysis works</Link>
         </p>
@@ -108,6 +112,19 @@ export default function DualPathStrip({ counts, loading, regulationBreakdown }: 
               <span className="font-mono-data text-muted-foreground">{item.count.toLocaleString()} · {pct(item.share)}</span>
             </Link>
           ))}
+        </div>
+      )}
+
+      {incomeTotal > 0 && (
+        <div className="flex flex-wrap items-center gap-2 px-1" aria-label="Estimated annual rental income of leads">
+          <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mr-1">Income estimates</span>
+          {(counts?.incomeBands ?? []).filter(b => b.count > 0).map(b => (
+            <span key={b.id} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-foreground">
+              {b.label}
+              <span className="font-mono-data text-muted-foreground">{b.count.toLocaleString()}</span>
+            </span>
+          ))}
+          <span className="text-[10px] text-muted-foreground">Market estimates (AirDNA), not income history. Matched against reported history once an owner shares it.</span>
         </div>
       )}
     </div>

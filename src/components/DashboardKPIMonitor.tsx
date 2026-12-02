@@ -166,6 +166,7 @@ interface DashboardKPIMonitorProps {
     dualAwaitingReview?: number;
     screenedSellOnly?: number;
     screenedSellEarn?: number;
+    screenedInvestorExit?: number;
   };
   portfolioState?: string;
   /** Only show to admin/owner roles */
@@ -191,6 +192,7 @@ const DISPLAYED_STAT_MAP: Record<MetricId, keyof DashboardKPIMonitorProps['displ
   DUAL_AWAITING_REVIEW: 'dualAwaitingReview',
   SCREENED_SELL_ONLY: 'screenedSellOnly',
   SCREENED_SELL_EARN: 'screenedSellEarn',
+  SCREENED_INVESTOR_EXIT: 'screenedInvestorExit',
 };
 
 // ─── Component ────────────────────────────────────────────────────────────────

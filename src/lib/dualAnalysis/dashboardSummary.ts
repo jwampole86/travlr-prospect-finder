@@ -8,7 +8,7 @@ export const PATH_HINTS: Record<DualPath, string> = {
   sell_earn: 'Eligible, ready, net positive during the sale window',
   rent_then_list: 'Bookings first, listing later',
   sell_only: 'Rental not eligible or not worth it',
-  investor_exit: 'Sell as an income-producing property',
+  investor_exit: 'Sell as an income-producing property; income history confirms it',
 };
 
 export interface PathItem {
@@ -108,6 +108,7 @@ export function tileHref(item: PathItem): string {
   if (item.count === 0 && item.screened > 0) {
     if (item.path === 'sell_only') return '/lead-management?regulation=Prohibited';
     if (item.path === 'sell_earn') return '/lead-management?regulation=Allowed';
+    if (item.path === 'investor_exit') return '/lead-management?operatingRental=true';
   }
   return pathHref(item.path);
 }

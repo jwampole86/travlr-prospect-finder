@@ -24,6 +24,8 @@ describe('buildPathStrip', () => {
     expect(tileHref(only.find(i => i.path === 'sell_only')!)).toBe('/lead-management?regulation=Prohibited');
     expect(tileHref(only.find(i => i.path === 'sell_earn')!)).toBe('/lead-management?regulation=Allowed');
     expect(tileHref(only.find(i => i.path === 'investor_exit')!)).toBe('/lead-management?dualPath=investor_exit');
+    const operating = buildPathStrip({}, { investor_exit: 11 }).items.find(i => i.path === 'investor_exit')!;
+    expect(tileHref(operating)).toBe('/lead-management?operatingRental=true');
     const confirmed = buildPathStrip({ sell_only: 1 }, { sell_only: 5 }).items.find(i => i.path === 'sell_only')!;
     expect(tileHref(confirmed)).toBe('/lead-management?dualPath=sell_only');
   });

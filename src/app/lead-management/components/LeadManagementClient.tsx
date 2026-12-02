@@ -95,6 +95,8 @@ export interface FilterState {
   ingestionSource?: string;
   // Confirmed dual-analysis path (sell_only, sell_earn, rent_then_list, investor_exit)
   dualPath?: string;
+  // Leads known to run (or be licensed) as a short-term rental
+  operatingRental?: boolean;
   // Luxury filters
   luxury?: boolean;
   fullyVerified?: boolean;
@@ -135,6 +137,7 @@ export const defaultFilters: FilterState = {
   ingestionSource: 'ALL',
   luxury: false,
   dualPath: '',
+  operatingRental: false,
   fullyVerified: false,
   includeSynthetic: false,
   campaignStage: '',
@@ -417,6 +420,7 @@ export default function LeadManagementClient({
       }
       // Luxury + verification server-side filters
       if (currentFilters.dualPath) params.set('dualPath', currentFilters.dualPath);
+      if (currentFilters.operatingRental) params.set('operatingRental', 'true');
       if (currentFilters.luxury) params.set('luxury', 'true');
       if (currentFilters.fullyVerified) params.set('fullyVerified', 'true');
       if (currentFilters.verifiedOwnerOnly) params.set('verifiedOwnerOnly', 'true');
@@ -551,6 +555,7 @@ export default function LeadManagementClient({
     const scoreMinParam = searchParams.get('scoreMin');
     const luxuryParam = searchParams.get('luxury');
     const dualPathParam = searchParams.get('dualPath');
+    const operatingRentalParam = searchParams.get('operatingRental');
     const fullyVerifiedParam = searchParams.get('fullyVerified');
     const priorityParam2 = searchParams.get('priorityTier');
     // actionNeeded param: score >= 70 AND stage = 'New Lead'
@@ -581,6 +586,9 @@ export default function LeadManagementClient({
 
     if (luxuryParam === 'true') {
       updates.luxury = true;
+    }
+    if (operatingRentalParam === 'true') {
+      updates.operatingRental = true;
     }
     if (dualPathParam && ['sell_only', 'sell_earn', 'rent_then_list', 'investor_exit'].includes(dualPathParam)) {
       updates.dualPath = dualPathParam;
@@ -1260,6 +1268,7 @@ export default function LeadManagementClient({
     if (filters.verifiedNumberOnly) f['Phone verified'] = 'yes';
     if (filters.luxury) f['Luxury only'] = 'yes';
     if (filters.dualPath) f['Dual path'] = filters.dualPath;
+    if (filters.operatingRental) f['Already a short-term rental'] = 'yes';
     if (filters.campaignStage) f['Campaign stage'] = filters.campaignStage;
     f['Sorted by'] = `${String(sortKey)} ${sortDir === 'desc' ? 'high to low' : 'low to high'}`;
     setAvaScreen({ title: 'Lead management', filters: f, counts: { shown: filteredLeads.length, total: serverTotal }, canExport: true });

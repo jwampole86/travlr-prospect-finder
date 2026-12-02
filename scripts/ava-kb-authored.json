@@ -992,7 +992,7 @@
         "confirmed path",
         "dual_path"
       ],
-      "answer": "The Dual-Path Outcomes strip is the first thing on the dashboard. It shows four tiles, Sell + Earn, Rent while preparing, Sell only and Investor exit. The large number on a tile is the leads placed on that path, and under it the tile says how many of them a person has confirmed and how many are only screened. Confirmed means a person reviewed the sale and rental analyses and confirmed the path. Screened is a first pass over data every lead already has, for leads with no confirmed path: leads where short-term rental is Prohibited count toward Sell only, and leads where it is Allowed with an estimated net income count toward Sell + Earn candidates. Screened leads are starting points, not recommendations. Rent while preparing and Investor exit have no screen, because they depend on the owner's timeline and income history, so they read 0 until a person confirms one. A note above the tiles shows how many analyses are saved but still awaiting review. Each tile opens the matching lead list (the confirmed leads once there are any, otherwise the screened ones), and the strip follows the portfolio you have selected. The KPI Monitor (admins and owners) checks the confirmed paths, analyses awaiting review and the two screened counts, each against a fresh count from the database, and reports a data error rather than a 0 if a count cannot be read.",
+      "answer": "The Dual-Path Outcomes strip is the first thing on the dashboard. It shows four tiles, Sell + Earn, Rent while preparing, Sell only and Investor exit. The large number on a tile is the leads placed on that path, and under it the tile says how many of them a person has confirmed and how many are only screened. Confirmed means a person reviewed the sale and rental analyses and confirmed the path. Screened is a first pass over data every lead already has, for leads with no confirmed path: leads where short-term rental is Prohibited count toward Sell only, and leads where it is Allowed with an estimated net income count toward Sell + Earn candidates. Screened leads are starting points, not recommendations. Investor exit candidates are leads already known to run (or be licensed) as a short-term rental, to be confirmed with income history. Rent while preparing has no screen, because it depends on the owner's timeline, so it reads 0 until a person confirms one. Below the tiles an Income estimates row groups leads by AirDNA annual revenue estimate (under $20k, $20k to $40k, $40k to $80k, $80k to $150k, $150k and up). Those are market estimates, not income history. A note above the tiles shows how many analyses are saved but still awaiting review. Each tile opens the matching lead list (the confirmed leads once there are any, otherwise the screened ones), and the strip follows the portfolio you have selected. The KPI Monitor (admins and owners) checks the confirmed paths, analyses awaiting review and the two screened counts, each against a fresh count from the database, and reports a data error rather than a 0 if a count cannot be read.",
       "source": "Dashboard",
       "kind": "guide"
     },
@@ -1206,6 +1206,26 @@
         "advisory"
       ],
       "answer": "An admin can ask Anthropic's Claude for a second opinion on a lead's dual analysis, and the review is saved on the analysis for the person who confirms the path. First the app re-checks the arithmetic itself (value range, selling costs, net proceeds, gross revenue, net income, that a not-eligible property shows no rental income, and that a conditional eligibility has a note). Then the AI reads only the numbers, the assumptions and the rules that fired and answers Agree, Questions or Disagree, with a short summary, issues ranked high, medium or low, any missing caveats, and a suggested different path only when it disagrees. It never sees an owner's name, address or contact details, and the condition note is scrubbed of emails and phone numbers first. The review is advisory: it cannot confirm or change a path, and nothing is sent to an owner until a person confirms the analysis. AI can be wrong, so check what it raises against the data. There is no button for it on a lead screen yet; it runs through an admin-only request.",
+      "source": "Dual analysis",
+      "kind": "guide"
+    },
+    {
+      "id": "investor-exit-income-history",
+      "title": "How does AVYRO decide a property qualifies for Investor exit, and what is income history?",
+      "route": "/",
+      "keywords": [
+        "investor exit",
+        "income history",
+        "trailing income",
+        "income bands",
+        "airdna",
+        "operating rental",
+        "verified history",
+        "reported history",
+        "estimate",
+        "six months"
+      ],
+      "answer": "Investor exit means selling the home as an income-producing property. It needs real income history, which a lead record rarely holds, so AVYRO separates what is known from what is only estimated. Verified history: a person has seen a statement or report. Reported history: the owner or a manager gave figures that nobody has checked yet. Operating, unverified: the home is known to run, or be licensed, as a short-term rental but there are no figures. Estimate only: just a market income estimate such as AirDNA's, which is income potential, not the property's own history. To count for Investor exit the history needs at least six months and positive income, and it must be reported or verified; revenue-only figures are judged against an assumed cost ratio of 45 percent and never shown as a net figure. Annual revenue is grouped into bands: under $20k, $20k to $40k, $40k to $80k, $80k to $150k and $150k and up. When history arrives it is compared with the market estimate by band and flagged if it is far higher or lower. A property that Prohibits short-term rentals is never an Investor exit candidate. The history is stored on the lead and can be entered once the review screen exists; until then the dashboard's Investor exit count is the leads already known to run as short-term rentals.",
       "source": "Dual analysis",
       "kind": "guide"
     }

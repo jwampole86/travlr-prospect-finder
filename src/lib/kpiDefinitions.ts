@@ -41,6 +41,7 @@ export const METRIC_IDS = {
   DUAL_AWAITING_REVIEW: 'DUAL_AWAITING_REVIEW',
   SCREENED_SELL_ONLY: 'SCREENED_SELL_ONLY',
   SCREENED_SELL_EARN: 'SCREENED_SELL_EARN',
+  SCREENED_INVESTOR_EXIT: 'SCREENED_INVESTOR_EXIT',
 } as const;
 
 export type MetricId = (typeof METRIC_IDS)[keyof typeof METRIC_IDS];
@@ -228,6 +229,14 @@ export const KPI_METRIC_DEFINITIONS: Record<MetricId, KpiMetricDefinition> = {
     tolerance: 250,
     clickThroughFilter: '/lead-management?regulation=Allowed',
   },
+  SCREENED_INVESTOR_EXIT: {
+    metricId: 'SCREENED_INVESTOR_EXIT',
+    label: 'Screened: Investor exit candidates',
+    description: 'Leads with no confirmed path, not Prohibited, known to run as a short-term rental or with 6+ months of positive reported income (a first screen, not a recommendation)',
+    canonicalDefinition: "dual_path IS NULL AND regulation_status IS DISTINCT FROM 'Prohibited' AND (existing_platforms non-empty OR income_history.months >= 6 with positive income) — get_dual_path_counts RPC",
+    tolerance: 5,
+    clickThroughFilter: '/lead-management?operatingRental=true',
+  },
 };
 
 // ─── Canonical DB Query Functions ─────────────────────────────────────────────
@@ -377,6 +386,7 @@ export async function fetchCanonicalKpiCounts(
       DUAL_AWAITING_REVIEW: dualValues?.dualAwaitingReview ?? -1,
       SCREENED_SELL_ONLY: dualValues?.screenedSellOnly ?? -1,
       SCREENED_SELL_EARN: dualValues?.screenedSellEarn ?? -1,
+      SCREENED_INVESTOR_EXIT: dualValues?.screenedInvestorExit ?? -1,
     };
   } catch (err) {
     const msg = describeError(err);
@@ -399,6 +409,7 @@ export async function fetchCanonicalKpiCounts(
       DUAL_AWAITING_REVIEW: -1,
       SCREENED_SELL_ONLY: -1,
       SCREENED_SELL_EARN: -1,
+      SCREENED_INVESTOR_EXIT: -1,
       error: msg,
     };
   }
