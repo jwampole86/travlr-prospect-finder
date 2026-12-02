@@ -400,7 +400,11 @@ async function runImport(req: NextRequest) {
 
   const rows = filteredListings.map(toImportRow).filter((r): r is ImportRow => r !== null);
   if (rows.length === 0) {
-    return NextResponse.json({ error: 'No importable listings found (missing address/state on all results)' }, { status: 422 });
+    // "Nothing came back" and "results came back without a city/state" are different problems; say which one it was.
+    const error = filteredListings.length === 0
+      ? `${provider} returned no listings for this request${externalIdFilter ? ' (none matched the requested ids)' : ''}.`
+      : `No importable listings found (${filteredListings.length} result${filteredListings.length === 1 ? '' : 's'} had no city/state)`;
+    return NextResponse.json({ error, fetched: filteredListings.length }, { status: 422 });
   }
 
   const origin = req.nextUrl.origin;

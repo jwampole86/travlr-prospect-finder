@@ -1083,7 +1083,21 @@ const HOTPADS_TYPE_LABELS: Record<string, string> = {
   medium: 'APARTMENT_BUILDING',
 };
 
-function normalizeHotPadsListing(raw: HotPadsListingRaw): NormalizedRentalListing {
+/** "Austin, TX" → { city: "Austin", state: "TX" }; the search is always per city, so a result missing either can use the queried one. */
+function splitCityState(location: string): { city: string; state: string } {
+  const [city = '', state = ''] = location.split(',').map((part) => part.trim());
+  return { city, state: state.toUpperCase() };
+}
+
+/** The actor sometimes returns status or error objects inside the array; a real listing has an id, URL or street plus a price. */
+function isHotPadsListing(raw: unknown): raw is HotPadsListingRaw {
+  if (!raw || typeof raw !== 'object') return false;
+  const r = raw as HotPadsListingRaw & { error?: unknown };
+  if (r.error) return false;
+  return !!(r.listing_id || r.url || r.street) && (r.price_min != null || r.price_max != null || !!r.street);
+}
+
+function normalizeHotPadsListing(raw: HotPadsListingRaw, queried?: { city: string; state: string }): NormalizedRentalListing {
   const type = (raw.property_type || '').toLowerCase();
   const street = (raw.street || '').trim();
   const isCorporate = raw.listing_type === 'corporate';
@@ -1108,8 +1122,8 @@ function normalizeHotPadsListing(raw: HotPadsListingRaw): NormalizedRentalListin
     source: 'HotPads',
     externalId: raw.listing_id,
     address: street,
-    city: (raw.city || '').trim(),
-    state: (raw.state || '').trim(),
+    city: (raw.city || '').trim() || queried?.city || '',
+    state: (raw.state || '').trim() || queried?.state || '',
     zip: (raw.zipcode || '').trim(),
     latitude: raw.latitude,
     longitude: raw.longitude,
@@ -1158,7 +1172,19 @@ export async function searchHotPadsRentals(
     const msg = (result.data as { error?: { message?: string } } | null)?.error?.message;
     return { ok: false, listings: [], error: msg || 'HotPads returned an unexpected response shape', status: 502 };
   }
-  return { ok: true, listings: (result.data as HotPadsListingRaw[]).map(normalizeHotPadsListing) };
+  return parseHotPadsResults(result.data as unknown[], location);
+}
+
+/** Turns the actor's array into listings; junk items are dropped and a city/state missing from a listing comes from the queried location. */
+export function parseHotPadsResults(items: unknown[], location: string): { ok: boolean; listings: NormalizedRentalListing[]; error?: string; status?: number } {
+  const queried = splitCityState(location);
+  const listings = items.filter(isHotPadsListing).map((raw) => normalizeHotPadsListing(raw, queried));
+  if (items.length > 0 && listings.length === 0) {
+    const first = items[0] as { error?: { message?: string } | string; message?: string } | null;
+    const detail = typeof first?.error === 'string' ? first.error : first?.error?.message || first?.message;
+    return { ok: false, listings: [], error: `HotPads returned ${items.length} result${items.length === 1 ? '' : 's'} for ${location} but none were listings${detail ? ` (${detail})` : ''}.`, status: 502 };
+  }
+  return { ok: true, listings };
 }
 
 export async function getHotPadsHealth() {
