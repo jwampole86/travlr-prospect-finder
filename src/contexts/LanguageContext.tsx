@@ -46,3 +46,9 @@ export function useLanguage(): LanguageContextValue {
   if (!ctx) throw new Error('useLanguage must be used within LanguageProvider');
   return ctx;
 }
+
+/** Like useLanguage, but falls back to English outside a LanguageProvider (static renders, tests, previews). */
+export function useLang(): { lang: LangCode; t: LanguageContextValue['t'] } {
+  const ctx = useContext(LanguageContext);
+  return ctx ?? { lang: DEFAULT_LANG, t: (key, vars) => translate(DEFAULT_LANG, key, vars) };
+}

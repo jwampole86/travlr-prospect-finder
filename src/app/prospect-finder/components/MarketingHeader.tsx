@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import AppLogo from '@/components/ui/AppLogo';
 import { useLanguage } from '@/contexts/LanguageContext';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 export default function MarketingHeader() {
   const pathname = usePathname();
@@ -52,6 +53,7 @@ export default function MarketingHeader() {
           <Link href="/plans#plan-enterprise" className="text-muted-foreground hover:text-foreground transition-colors">{t('common.enterprise')}</Link>
         </nav>
         <div className="flex items-center gap-1 sm:gap-3">
+          <LanguageSwitcher compact className="hidden sm:inline-flex" />
           <Link href="/login" className="px-2.5 py-2.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             {t('common.signIn')}
           </Link>
@@ -89,6 +91,7 @@ export default function MarketingHeader() {
               {item.label}
             </Link>
           ))}
+          <div className="py-3"><LanguageSwitcher /></div>
         </nav>
       )}
     </header>

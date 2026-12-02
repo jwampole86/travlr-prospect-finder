@@ -6,6 +6,7 @@ import MarketingFooter from '@/app/prospect-finder/components/MarketingFooter';
 import PricingFaq from '@/app/prospect-finder/components/PricingFaq';
 import ProductShowcase from '@/app/welcome/components/ProductShowcase';
 import DualAnalysisSection from '@/app/welcome/components/DualAnalysisSection';
+import { HeroText, HeroButtons } from '@/app/welcome/components/HeroCopy';
 import { BRAND } from '@/config/brand';
 
 export const metadata: Metadata = {
@@ -70,33 +71,14 @@ export default function WelcomePage() {
         <div className="grid lg:grid-cols-[0.78fr_1.22fr] gap-8 xl:gap-10 items-center">
           <div className="min-w-0 text-center lg:text-left">
             <p className="text-xs font-bold tracking-[0.2em] text-primary uppercase mb-4">AVYRO AI</p>
-            <h1 className="text-3xl sm:text-5xl font-bold text-foreground leading-tight tracking-tight">
-              The Operating System for<br className="hidden sm:block" /> Property Acquisition and Management.
-            </h1>
-            <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-              AVYRO AI helps you find high-value homeowners, match them to the right outcome (management, sale, or both), and run the workflows that follow, all in one system of record.
-            </p>
-            <p className="mt-3 text-sm sm:text-base text-foreground/80 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-              A sale analysis and a temporary rental analysis, run separately and compared side by side, so you see both paths clearly before deciding.{' '}
-              <a href="#dual-analysis" className="font-medium text-primary hover:underline">See the methodology</a>.
-            </p>
+            <HeroText />
             <p className="mt-3 text-sm text-muted-foreground max-w-2xl mx-auto lg:mx-0">
               Powers{' '}
               <a href="https://naveohomes.com/" target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">NAVEO Homes</a>
               {' '}and{' '}
               <a href="https://staynaveo.com/" target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">NAVEO Stays</a>.
             </p>
-            <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center lg:justify-start gap-3">
-              <Link href="/plans" className="px-6 py-3.5 min-h-[48px] text-center justify-center inline-flex items-center rounded-xl text-sm font-semibold bg-foreground text-background hover:opacity-90 transition-opacity">
-                View Plans
-              </Link>
-              <a href="#how-it-works" className="px-6 py-3.5 min-h-[48px] text-center justify-center inline-flex items-center rounded-xl text-sm font-semibold border border-border hover:bg-muted transition-colors inline-flex items-center gap-1.5">
-                <PlayCircle className="w-4 h-4" /> See how it works
-              </a>
-              <Link href="/login" className="px-6 py-3.5 min-h-[48px] text-center justify-center inline-flex items-center rounded-xl text-sm font-semibold border border-border hover:bg-muted transition-colors">
-                Sign In
-              </Link>
-            </div>
+            <HeroButtons />
             <div className="mt-6 flex flex-wrap justify-center lg:justify-start gap-2">
               {PROOF_POINTS.map((point) => (
                 <span key={point} className="max-w-full text-center text-[11px] font-medium px-3 py-1.5 rounded-full bg-muted text-muted-foreground border border-border leading-snug">{point}</span>
