@@ -32,6 +32,8 @@ export interface DualTemplate {
   step: DualStep;
   /** The template quotes dual-analysis numbers, so it is only sent once a person has confirmed the analysis. */
   needsAnalysis: boolean;
+  /** Who receives it. Agent and partner templates are about the relationship, not one property, so they need no address. Default: owner. */
+  audience?: 'owner' | 'agent';
   /** For path nurture templates: the confirmed path that selects it. */
   path?: DualPath;
   /** Days after the initial outreach, for the no-response sequence. */
@@ -283,7 +285,8 @@ export function renderDualTemplate(t: DualTemplate, ctx: RenderContext): RenderR
   const warnings: string[] = [];
   const address = ctx.address?.trim();
   const senderName = ctx.senderName?.trim();
-  if (!address) errors.push('Property address is required.');
+  const needsAddress = t.audience !== 'agent';
+  if (needsAddress && !address) errors.push('Property address is required.');
   if (!senderName) errors.push('Sender name is required.');
   if (t.needsAnalysis && !isSendable(ctx.record)) errors.push('The dual analysis has not been reviewed and confirmed by a person.');
   const rentalPath = t.path === 'sell_earn' || t.path === 'rent_then_list';
@@ -296,7 +299,7 @@ export function renderDualTemplate(t: DualTemplate, ctx: RenderContext): RenderR
   if (!ctx.localBlurb?.trim()) warnings.push('No local market entry for this lead; used neutral language.');
 
   const fields: Record<string, string> = {
-    contactName, address: address!, senderName: senderName!, localBlurb,
+    contactName, address: address ?? '', senderName: senderName!, localBlurb,
     methodologyUrl: `${BRAND.appUrl}${METHODOLOGY_PATH}`,
     complianceFooter: COMPLIANCE_FOOTER,
     ...ctx.extra,

@@ -13,7 +13,7 @@ const clean = (s) => s.replace(/\s+/g, ' ').trim();
 const files = {
   help: 'src/app/help-center/page.tsx',
   tour: 'src/components/OnboardingTourEngine.tsx',
-  how: 'src/app/how-it-works/page.tsx'
+  how: 'src/lib/i18n/pagesCopy.ts'
 };
 const text = Object.fromEntries(Object.entries(files).map(([k, p]) => [k, read(p)]));
 const entries = [];
@@ -57,8 +57,9 @@ for (const s of evalLiteral(stripped)) {
 }
 
 // 4. How it works
-const howStart = text.how.indexOf('const STEPS');
-const howArr = text.how.indexOf('[', text.how.indexOf('=', howStart));
+// The English steps live in the page copy file (the page itself is translated from it).
+const howStart = text.how.indexOf('steps: [', text.how.indexOf('const en: PagesCopy'));
+const howArr = text.how.indexOf('[', howStart);
 depth = 0; end = howArr;
 for (let i = howArr; i < text.how.length; i++) {
   const c = text.how[i];

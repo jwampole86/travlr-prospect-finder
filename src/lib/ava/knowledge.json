@@ -1,9 +1,9 @@
 {
-  "version": "2026-12-02-454aeac2",
+  "version": "2026-12-02-b4b9dbd3",
   "generatedFrom": [
     "src/app/help-center/page.tsx",
     "src/components/OnboardingTourEngine.tsx",
-    "src/app/how-it-works/page.tsx"
+    "src/lib/i18n/pagesCopy.ts"
   ],
   "entries": [
     {
@@ -1640,19 +1640,32 @@
       "title": "What are the dual-analysis email and text templates, and when do they go out?",
       "route": "/email-templates",
       "keywords": [
+        "a/b test",
+        "agent referral campaign",
+        "analysis delivery",
+        "campaign naming",
+        "compliance footer",
         "dual templates",
         "dual-path outreach",
-        "analysis delivery",
-        "follow-up",
         "final check-in",
+        "follow-up",
+        "follow-up texts",
+        "launch campaign",
+        "launch templates",
         "nurture",
-        "compliance footer",
         "opt-out",
-        "stop",
+        "quiet hours",
         "sequence",
-        "launch templates"
+        "sequence 1",
+        "sequence 2",
+        "sequence 3",
+        "sms consent",
+        "stop",
+        "subject line variants",
+        "utm",
+        "what stops a sequence"
       ],
-      "answer": "There is a launch set of dual-analysis templates. Core sequence: Initial Dual-Path Outreach (email and text), Analysis Delivery (email and a short text), No-Response Follow-Up 1 at day 3 (email and text), Follow-Up 2 at day 7 (email, with an illustrative example), and a Final Check-In at day 13 (email and text). Path nurture emails exist for Sell + Earn, Sell only, Stays/management (Rent while preparing) and Investor exit, chosen from the confirmed path. There are also a call or meeting confirmation and the text opt-out confirmation. Every email ends with a shared footer (illustrative-estimate disclaimer, licensed partner brokerage language, how to stop emails and texts) and every text ends with Reply STOP to opt out. The follow-ups stop when the owner replies, books a call, opts out, is marked do-not-contact, or is sent the analysis. Templates that quote sale and rental numbers are only sent to a lead whose analysis a person has confirmed. They are not in the Email Templates list or the text template list yet, and the bulk email route sends them only when asked for a dual template by name, so nothing goes out by accident.",
+      "answer": "There is a launch set of dual-analysis templates. Core sequence: Initial Dual-Path Outreach (email and text), Analysis Delivery (email and a short text), No-Response Follow-Up 1 at day 3 (email and text), Follow-Up 2 at day 7 (email, with an illustrative example), and a Final Check-In at day 13 (email and text). Path nurture emails exist for Sell + Earn, Sell only, Stays/management (Rent while preparing) and Investor exit, chosen from the confirmed path. There are also a call or meeting confirmation and the text opt-out confirmation. Every email ends with a shared footer (illustrative-estimate disclaimer, licensed partner brokerage language, how to stop emails and texts) and every text ends with Reply STOP to opt out. The follow-ups stop when the owner replies, books a call, opts out, is marked do-not-contact, or is sent the analysis. Templates that quote sale and rental numbers are only sent to a lead whose analysis a person has confirmed. They are not in the Email Templates list or the text template list yet, and the bulk email route sends them only when asked for a dual template by name, so nothing goes out by accident. The launch campaign is a second, fuller set built on top of these (the original set stays available for one-off use). It has three English-only sequences. They are built and tested but not set to send on their own yet. Sequence 1 (owner outreach): emails on days 0, 3, 7 and 14. Sequence 2 starts only after a person confirms the dual analysis: analysis-ready email at once, a path-specific email on day 2, common questions on day 5, a check-in on day 10. Sequence 3 is an email-only agent referral series on days 0, 5 and 12. A reply, a booked call, an opt-out or a conversion stops a sequence. Main emails have A/B/C subject lines; campaigns are named like NAVEO-Seq2-Path-SellEarn-Email2-B and links carry UTM tags. Texts need recorded consent, go 9am to 8pm local time, at most 4 per lead per 30 days, and never within 24 hours of another text or an email open. Every email needs the compliance footer and a postal address.",
       "source": "Dual analysis templates",
       "kind": "guide"
     },
