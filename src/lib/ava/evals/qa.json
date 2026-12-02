@@ -69,7 +69,8 @@
     { "q": "Where are the guest session and referral partnership emails for Colorado agents?", "entry": "collab-outreach-templates" },
     { "q": "Why does my shared link not show a picture?", "entry": "share-link-preview" },
     { "q": "Does an AI check the dual analysis before a person confirms it?", "entry": "dual-analysis-ai-review" },
-    { "q": "What counts as income history for an investor exit?", "entry": "investor-exit-income-history" }
+    { "q": "What counts as income history for an investor exit?", "entry": "investor-exit-income-history" },
+    { "q": "Is the website available in Spanish?", "entry": "site-languages-spanish" }
   ],
   "unsupported": [
     "What is the weather in Denver today?",
