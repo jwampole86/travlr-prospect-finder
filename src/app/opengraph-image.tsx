@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { BRAND } from '@/config/brand';
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
@@ -23,8 +24,8 @@ export default async function OpengraphImage() {
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={iconSrc} width={168} height={168} alt="" />
-        <div style={{ marginTop: 32, fontSize: 72, fontWeight: 700, color: '#FFFFFF', letterSpacing: 4 }}>AVYRO AI</div>
-        <div style={{ marginTop: 12, fontSize: 28, color: '#53657A' }}>AI-Powered Growth for Property Managers</div>
+        <div style={{ marginTop: 32, fontSize: 72, fontWeight: 700, color: '#FFFFFF', letterSpacing: 4 }}>{BRAND.name}</div>
+        <div style={{ marginTop: 16, maxWidth: 900, textAlign: 'center', fontSize: 36, color: '#EAF6FF' }}>{BRAND.tagline}</div>
       </div>
     ),
     { ...size }

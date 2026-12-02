@@ -10,6 +10,7 @@ import RealtimeProvider from '@/components/RealtimeProvider';
 import ThemeWrapper from '@/components/ThemeWrapper';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import AvaMount from '@/components/ava/AvaMount';
+import { BRAND } from '@/config/brand';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -18,17 +19,16 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://avyropro.ai'),
-  title: 'AVYRO AI | AI-Powered Growth for Property Managers',
-  description:
-    'AVYRO AI is the AI-powered growth and operations platform for vacation rental and property management companies.',
+  title: `${BRAND.name} | ${BRAND.tagline}`,
+  description: BRAND.tagline,
   openGraph: {
-    title: 'AVYRO AI | AI-Powered Growth for Property Managers',
-    description: 'AVYRO AI is the AI-powered growth and operations platform for vacation rental and property management companies.',
+    title: BRAND.name,
+    description: BRAND.tagline,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'AVYRO AI | AI-Powered Growth for Property Managers',
-    description: 'AVYRO AI is the AI-powered growth and operations platform for vacation rental and property management companies.',
+    title: BRAND.name,
+    description: BRAND.tagline,
   },
 };
 

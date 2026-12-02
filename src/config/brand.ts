@@ -7,9 +7,9 @@
 export const BRAND = {
   name: 'AVYRO AI',
   legalProductName: 'AVYRO AI',
-  tagline: 'AI-Powered Growth for Property Managers',
+  tagline: 'The Operating System for Property Acquisition and Management.',
   shortTagline: 'Growth & Operations Intelligence',
-  description: 'The AI-powered growth and operations platform for vacation rental and property management companies.',
+  description: 'Find high-value homeowners, match them to management, sale, or both, and run the workflows that follow.',
   valueProposition: 'Find more high-value homeowners and turn them into management contracts.',
   logo: '/brand/avyro-logo.png',
   logoMark: '/brand/avyro-icon.png',

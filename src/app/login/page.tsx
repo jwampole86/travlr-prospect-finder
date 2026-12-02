@@ -112,8 +112,8 @@ export default function LoginPage() {
 
         <div className="space-y-6">
           <h1 className="text-4xl font-bold text-foreground leading-tight">
-            AI-Powered Growth<br />
-            <span className="text-primary">for Property Managers</span>
+            The Operating System for<br />
+            <span className="text-primary">Property Acquisition and Management</span>
           </h1>
           <p className="text-muted-foreground text-base leading-relaxed max-w-sm">
             Find more high-value homeowners and turn them into management contracts — with AI-powered scoring, regulation compliance, and automated outreach cadences.

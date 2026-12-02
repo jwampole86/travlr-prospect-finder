@@ -5,10 +5,13 @@ import MarketingHeader from '@/app/prospect-finder/components/MarketingHeader';
 import MarketingFooter from '@/app/prospect-finder/components/MarketingFooter';
 import PricingFaq from '@/app/prospect-finder/components/PricingFaq';
 import ProductShowcase from '@/app/welcome/components/ProductShowcase';
+import { BRAND } from '@/config/brand';
 
 export const metadata: Metadata = {
-  title: 'AVYRO AI | AI-Powered Growth for Property Managers',
-  description: 'AVYRO AI is the operating system for property acquisition and management. Find high-value homeowners, match them to the right outcome (management, sale, or both), and run the workflows that follow, with AVA, your built-in assistant, guiding your team. Powers NAVEO Homes and NAVEO Stays.',
+  title: `${BRAND.name} | ${BRAND.tagline}`,
+  description: BRAND.tagline,
+  openGraph: { title: BRAND.name, description: BRAND.tagline },
+  twitter: { card: 'summary_large_image', title: BRAND.name, description: BRAND.tagline },
 };
 
 const MODULES = [
