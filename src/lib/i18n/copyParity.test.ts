@@ -51,6 +51,15 @@ describe('translation parity', () => {
     expect(splitPlaceholders(PAGES_COPY[c].about.sub)).toEqual(expect.arrayContaining(['{stays}', '{homes}']));
     expect(splitPlaceholders(PAGES_COPY[c].about.staysP1)).toEqual(expect.arrayContaining(['{stays}', '{homes}']));
   });
+  it.each(codes)('%s About copy has the four pillars, the three status groups and the four audiences', (c) => {
+    const a = PAGES_COPY[c].about;
+    expect(a.pillars).toHaveLength(4);
+    expect(a.status).toHaveLength(3);
+    expect(a.who).toHaveLength(4);
+    expect(a.beliefs).toHaveLength(5);
+    expect(a.dualPoints).toHaveLength(4);
+    for (const text of [a.whatBody, a.dualBody, ...a.dualPoints, ...a.status.flatMap(g => g.items)]) expect(text.trim().length).toBeGreaterThan(4);
+  });
   it('renders the footer in English without a provider', () => {
     const html = renderToStaticMarkup(createElement(MarketingFooter));
     expect(html).toContain('All rights reserved.');

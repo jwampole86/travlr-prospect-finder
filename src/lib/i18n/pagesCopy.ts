@@ -11,7 +11,16 @@ export interface StepCopy { name: string; body: string; points: string[] }
 export interface PagesCopy {
   product: { kicker: string; h1: string; sub: string; demo: string; how: string; pillars: PillarCopy[]; ctaTitle: string; ctaBody: string };
   how: { kicker: string; h1: string; sub: string; step: string; anywhere: string; steps: StepCopy[]; ctaTitle: string; demo: string; explore: string };
-  about: { kicker: string; h1: string; sub: string; whatTitle: string; whatBody: string; stays: string; staysP1: string; staysP2: string; believeTitle: string; beliefs: string[]; demo: string };
+  about: {
+    kicker: string; h1: string; sub: string; whatTitle: string; whatBody: string;
+    pillarsTitle: string; pillars: Array<{ title: string; body: string }>;
+    stays: string; staysP1: string; staysP2: string;
+    dualTitle: string; dualBody: string; dualPoints: string[]; dualLink: string;
+    believeTitle: string; beliefs: Array<{ title: string; body: string }>;
+    statusTitle: string; statusIntro: string; status: Array<{ label: string; items: string[] }>;
+    whoTitle: string; who: Array<{ title: string; body: string }>;
+    ctaTitle: string; ctaBody: string; demo: string; sales: string; security: string;
+  };
   demo: { h1: string; sub: string };
   sales: { badge: string; h1: string; sub: string };
   form: {
@@ -75,16 +84,116 @@ const en: PagesCopy = {
     ctaTitle: 'Want to see the flow with your data?', demo: 'Request a demo', explore: 'Explore the product',
   },
   about: {
-    kicker: 'About', h1: 'Technology built by operators, for operators.',
-    sub: 'AVYRO powers modern vacation rental operations, starting with {stays} and {homes} and built for operators who want to grow.',
-    whatTitle: 'What we do',
-    whatBody: 'AVYRO AI is the technology and operations platform behind a vacation rental business: the systems that find homeowners, qualify them, onboard them, and run their properties. We build the tools so a team can do that with less busywork and better information. AVA, the assistant built into the platform, answers questions, opens the right page and walks new teammates through the menu.',
-    stays: 'Our relationship with NAVEO Stays',
-    staysP1: '{stays} is the consumer marketplace where guests book high-quality homes and owners raise their hand to list. It runs on AVYRO, which makes it our first major customer and our proving ground. Every feature is shaped by running a real operation. {homes}, which supports owners through a home sale, runs on AVYRO as well.',
-    staysP2: 'The two are distinct on purpose. NAVEO Stays is the storefront for travelers and homeowners. AVYRO AI is the platform for the operators and managers behind it, and it is built to serve other operators too.',
-    believeTitle: 'What we believe',
-    beliefs: ['Owner acquisition should be intelligent and respectful, not a blast to every number.', 'Compliance is part of the product: consent, quiet hours and opt-outs are built in, not bolted on.', 'Software should earn trust by doing what it says, so we describe what is built and say plainly what is coming.'],
-    demo: 'Request a demo',
+    "kicker": "About",
+    "h1": "Technology built by operators, for operators.",
+    "sub": "AVYRO powers modern vacation rental operations, starting with {stays} and {homes} and built for operators who want to grow.",
+    "whatTitle": "What we do",
+    "whatBody": "AVYRO AI is the technology and operations platform behind a vacation rental business: the systems that find homeowners, qualify them, onboard them, and run their properties. We build the tools so a team can do that with less busywork and better information. AVA, the assistant built into the platform, answers questions, opens the right page and walks new teammates through the menu.",
+    "pillarsTitle": "Four things the platform does",
+    "pillars": [
+      {
+        "title": "Acquire",
+        "body": "Scored homeowner leads with verified owners and phones, compliant text and email campaigns, Co-Host matching from public license records, and a live pipeline board and map."
+      },
+      {
+        "title": "Understand",
+        "body": "Revenue estimates, short-term rental regulation research, property reports, and a dual-path analysis that compares a sale with a temporary rental, with eligibility checked first."
+      },
+      {
+        "title": "Operate",
+        "body": "Onboarding checklists, contract templates and e-signature, an owner portal with statements, follow-up tasks, alerts and cleaner coordination."
+      },
+      {
+        "title": "Guide",
+        "body": "AVA answers how-to questions, opens the page you need, finds and counts leads within your role, and asks for your approval before she changes anything."
+      }
+    ],
+    "stays": "Our relationship with NAVEO Stays",
+    "staysP1": "{stays} is the consumer marketplace where guests book high-quality homes and owners raise their hand to list. It runs on AVYRO, which makes it our first major customer and our proving ground. Every feature is shaped by running a real operation. {homes}, which supports owners through a home sale, runs on AVYRO as well.",
+    "staysP2": "The two are distinct on purpose. NAVEO Stays is the storefront for travelers and homeowners. AVYRO AI is the platform for the operators and managers behind it, and it is built to serve other operators too.",
+    "dualTitle": "How we approach the sell-or-rent decision",
+    "dualBody": "Most owners are shown one option. We run two separate estimates on a property, a sale and a temporary rental, and compare them side by side. Neither assumes the other is right, and every estimate shows the assumptions behind it.",
+    "dualPoints": [
+      "Eligibility is checked against local permit, zoning and HOA rules before any rental income is projected.",
+      "The sale estimate shows typical selling costs and net proceeds; the rental estimate shows operating costs and a range from a cautious case to an upside case.",
+      "A person reviews and confirms every recommended path (Sell + Earn, Rent while preparing to list, Sell only or Investor exit) before it is used with an owner.",
+      "A sale is handled by a licensed partner brokerage. Estimates are illustrative, not offers, appraisals or guarantees."
+    ],
+    "dualLink": "Read the methodology and a worked example",
+    "believeTitle": "What we believe",
+    "beliefs": [
+      {
+        "title": "Respectful outreach",
+        "body": "Owner acquisition should be intelligent and respectful, not a blast to every number. Audiences are filtered, owners and phones are verified, and no one is texted twice in the same window."
+      },
+      {
+        "title": "Compliance is part of the product",
+        "body": "Consent, quiet hours and opt-outs are built in, not bolted on. A message that would break a rule is blocked rather than sent."
+      },
+      {
+        "title": "People stay in charge",
+        "body": "AI prepares and suggests. A person approves any change and confirms every analysis before it is shared."
+      },
+      {
+        "title": "Numbers you can trace",
+        "body": "Every dashboard figure opens the people behind it, and a KPI Monitor checks each number against the database so a wrong count is caught instead of trusted."
+      },
+      {
+        "title": "Honest about what is built",
+        "body": "Software should earn trust by doing what it says, so we describe what is built and say plainly what is coming."
+      }
+    ],
+    "statusTitle": "What is built, and what is next",
+    "statusIntro": "We would rather be specific than impressive. This is where things stand today.",
+    "status": [
+      {
+        "label": "Available now",
+        "items": [
+          "Lead scoring, verified owners and phones, and compliant text and email campaigns",
+          "Co-Host matching, a live pipeline board and map, onboarding and e-signature",
+          "Owner portal, tasks, alerts, the Executive Overview and KPI Monitor",
+          "AVA, the built-in assistant",
+          "Dual-path analysis with human confirmation, and the dashboard view of outcomes and rental eligibility"
+        ]
+      },
+      {
+        "label": "Planned",
+        "items": [
+          "A review screen for confirming dual-path recommendations lead by lead",
+          "Scheduled, automatic sending of the launch email and text sequences"
+        ]
+      },
+      {
+        "label": "Exploring",
+        "items": [
+          "Robotic assistance for on-site tasks"
+        ]
+      }
+    ],
+    "whoTitle": "Who AVYRO is for",
+    "who": [
+      {
+        "title": "Vacation rental operators and property managers",
+        "body": "Teams that want to find owners, onboard them and run properties from one system."
+      },
+      {
+        "title": "Homeowners weighing a sale or a rental",
+        "body": "Through NAVEO Homes and NAVEO Stays, owners see both options before they decide."
+      },
+      {
+        "title": "Licensed brokers and agents",
+        "body": "Partners who want clients that already understand eligibility, regulation and their options."
+      },
+      {
+        "title": "Multi-market teams",
+        "body": "Enterprise plans add multi-market rollups, custom roles, audit logs, SSO and API access."
+      }
+    ],
+    "ctaTitle": "See how it fits your business",
+    "ctaBody": "Tell us how you find and onboard owners today and we will show you where AVYRO fits.",
+    "demo": "Request a demo",
+    "sales": "Talk to sales about Enterprise",
+    "security": "Read about security"
   },
   demo: { h1: 'Request a demo', sub: 'Tell us a little about your business and how you find and onboard owners today. We will reach out to set up a walkthrough on your own market.' },
   sales: { badge: 'Full Platform Access', h1: 'Talk to Sales About Enterprise', sub: 'Enterprise is the only AVYRO AI plan with full access to every feature: multi-market rollups, the full Co-Host program, full AI suite, API access, custom integrations, SSO, audit logs, and dedicated support. Lead and Co-Host allowances are scoped to the supply available in your markets, so tell us where you operate.' },
@@ -149,16 +258,116 @@ const es: PagesCopy = {
     ctaTitle: '¿Quieres ver el flujo con tus datos?', demo: 'Solicitar una demo', explore: 'Explorar el producto',
   },
   about: {
-    kicker: 'Acerca de', h1: 'Tecnología creada por operadores, para operadores.',
-    sub: 'AVYRO impulsa las operaciones modernas de alquiler vacacional, empezando por {stays} y {homes}, y está pensado para operadores que quieren crecer.',
-    whatTitle: 'Qué hacemos',
-    whatBody: 'AVYRO AI es la plataforma de tecnología y operaciones detrás de un negocio de alquiler vacacional: los sistemas que encuentran a los propietarios, los califican, los incorporan y gestionan sus propiedades. Creamos las herramientas para que un equipo lo haga con menos trabajo manual y mejor información. AVA, el asistente integrado en la plataforma, responde preguntas, abre la página correcta y guía a los nuevos compañeros por el menú.',
-    stays: 'Nuestra relación con NAVEO Stays',
-    staysP1: '{stays} es el mercado para consumidores donde los huéspedes reservan viviendas de alta calidad y los propietarios levantan la mano para publicar. Funciona con AVYRO, lo que lo convierte en nuestro primer gran cliente y nuestro banco de pruebas. Cada función está moldeada por operar un negocio real. {homes}, que acompaña a los propietarios en la venta de su vivienda, también funciona con AVYRO.',
-    staysP2: 'Los dos son distintos a propósito. NAVEO Stays es el escaparate para viajeros y propietarios. AVYRO AI es la plataforma para los operadores y gestores que están detrás, y está pensada para servir también a otros operadores.',
-    believeTitle: 'En qué creemos',
-    beliefs: ['La captación de propietarios debe ser inteligente y respetuosa, no un envío masivo a cada número.', 'El cumplimiento normativo es parte del producto: el consentimiento, las horas de silencio y las bajas están integrados, no añadidos después.', 'El software debe ganarse la confianza haciendo lo que dice, por eso describimos lo que está construido y decimos con claridad lo que viene.'],
-    demo: 'Solicitar una demo',
+    "kicker": "Acerca de",
+    "h1": "Tecnología creada por operadores, para operadores.",
+    "sub": "AVYRO impulsa las operaciones modernas de alquiler vacacional, empezando por {stays} y {homes}, y está pensado para operadores que quieren crecer.",
+    "whatTitle": "Qué hacemos",
+    "whatBody": "AVYRO AI es la plataforma de tecnología y operaciones detrás de un negocio de alquiler vacacional: los sistemas que encuentran a los propietarios, los califican, los incorporan y gestionan sus propiedades. Creamos las herramientas para que un equipo lo haga con menos trabajo manual y mejor información. AVA, el asistente integrado en la plataforma, responde preguntas, abre la página correcta y guía a los nuevos compañeros por el menú.",
+    "pillarsTitle": "Cuatro cosas que hace la plataforma",
+    "pillars": [
+      {
+        "title": "Captar",
+        "body": "Leads de propietarios puntuados, con propietarios y teléfonos verificados, campañas conformes de texto y correo, emparejamiento de Co-Host con registros públicos de licencias, y un tablero de pipeline y un mapa en vivo."
+      },
+      {
+        "title": "Entender",
+        "body": "Estimaciones de ingresos, investigación de la normativa de alquiler de corta estancia, informes de propiedad y un análisis de ruta dual que compara una venta con un alquiler temporal, verificando primero la elegibilidad."
+      },
+      {
+        "title": "Operar",
+        "body": "Listas de incorporación, plantillas de contrato y firma electrónica, un portal del propietario con estados de cuenta, tareas de seguimiento, alertas y coordinación de limpieza."
+      },
+      {
+        "title": "Guiar",
+        "body": "AVA responde dudas de uso, abre la página que necesitas, encuentra y cuenta leads según tu rol, y pide tu aprobación antes de cambiar nada."
+      }
+    ],
+    "stays": "Nuestra relación con NAVEO Stays",
+    "staysP1": "{stays} es el mercado para consumidores donde los huéspedes reservan viviendas de alta calidad y los propietarios levantan la mano para publicar. Funciona con AVYRO, lo que lo convierte en nuestro primer gran cliente y nuestro banco de pruebas. Cada función está moldeada por operar un negocio real. {homes}, que acompaña a los propietarios en la venta de su vivienda, también funciona con AVYRO.",
+    "staysP2": "Los dos son distintos a propósito. NAVEO Stays es el escaparate para viajeros y propietarios. AVYRO AI es la plataforma para los operadores y gestores que están detrás, y está pensada para servir también a otros operadores.",
+    "dualTitle": "Cómo abordamos la decisión de vender o alquilar",
+    "dualBody": "A la mayoría de los propietarios se les muestra una sola opción. Nosotros hacemos dos estimaciones separadas de una propiedad, una venta y un alquiler temporal, y las comparamos lado a lado. Ninguna supone que la otra es correcta, y cada estimación muestra sus supuestos.",
+    "dualPoints": [
+      "La elegibilidad se verifica con las reglas locales de permisos, zonificación y HOA antes de proyectar cualquier ingreso por alquiler.",
+      "La estimación de venta muestra los costos habituales y el ingreso neto; la de alquiler muestra los costos operativos y un rango entre un caso prudente y uno favorable.",
+      "Una persona revisa y confirma cada ruta recomendada (Venta + Ingresos temporales, Alquilar mientras se prepara la venta, Venta únicamente o Salida de inversor) antes de usarla con un propietario.",
+      "La venta la gestiona una correduría asociada con licencia. Las estimaciones son ilustrativas, no son ofertas, tasaciones ni garantías."
+    ],
+    "dualLink": "Lee la metodología y un ejemplo detallado",
+    "believeTitle": "En qué creemos",
+    "beliefs": [
+      {
+        "title": "Contacto respetuoso",
+        "body": "La captación de propietarios debe ser inteligente y respetuosa, no un envío masivo a cada número. Se filtran las audiencias, se verifican propietarios y teléfonos, y nadie recibe dos mensajes en la misma ventana."
+      },
+      {
+        "title": "El cumplimiento es parte del producto",
+        "body": "El consentimiento, las horas de silencio y las bajas están integrados, no añadidos después. Un mensaje que incumpliría una regla se bloquea en lugar de enviarse."
+      },
+      {
+        "title": "Las personas mandan",
+        "body": "La IA prepara y sugiere. Una persona aprueba cualquier cambio y confirma cada análisis antes de compartirlo."
+      },
+      {
+        "title": "Cifras que se pueden rastrear",
+        "body": "Cada cifra del panel abre a las personas que hay detrás, y un KPI Monitor comprueba cada número con la base de datos para detectar un recuento erróneo en lugar de fiarse de él."
+      },
+      {
+        "title": "Honestos sobre lo que está construido",
+        "body": "El software debe ganarse la confianza haciendo lo que dice, por eso describimos lo que está construido y decimos con claridad lo que viene."
+      }
+    ],
+    "statusTitle": "Qué está construido y qué viene",
+    "statusIntro": "Preferimos ser concretos a impresionar. Así están las cosas hoy.",
+    "status": [
+      {
+        "label": "Disponible ahora",
+        "items": [
+          "Puntuación de leads, propietarios y teléfonos verificados, y campañas conformes de texto y correo",
+          "Emparejamiento de Co-Host, tablero de pipeline y mapa en vivo, incorporación y firma electrónica",
+          "Portal del propietario, tareas, alertas, Resumen Ejecutivo y KPI Monitor",
+          "AVA, el asistente integrado",
+          "Análisis de ruta dual con confirmación humana, y la vista en el panel de resultados y elegibilidad para alquilar"
+        ]
+      },
+      {
+        "label": "Planificado",
+        "items": [
+          "Una pantalla de revisión para confirmar las recomendaciones de ruta dual lead por lead",
+          "Envío programado y automático de las secuencias de lanzamiento por correo y texto"
+        ]
+      },
+      {
+        "label": "En exploración",
+        "items": [
+          "Asistencia robótica para tareas en la propiedad"
+        ]
+      }
+    ],
+    "whoTitle": "Para quién es AVYRO",
+    "who": [
+      {
+        "title": "Operadores de alquiler vacacional y gestores de propiedades",
+        "body": "Equipos que quieren encontrar propietarios, incorporarlos y gestionar propiedades desde un solo sistema."
+      },
+      {
+        "title": "Propietarios que sopesan vender o alquilar",
+        "body": "Con NAVEO Homes y NAVEO Stays, los propietarios ven ambas opciones antes de decidir."
+      },
+      {
+        "title": "Corredores y agentes con licencia",
+        "body": "Socios que quieren clientes que ya entienden la elegibilidad, la normativa y sus opciones."
+      },
+      {
+        "title": "Equipos multimercado",
+        "body": "Los planes Enterprise añaden consolidación multimercado, roles personalizados, registros de auditoría, SSO y acceso a la API."
+      }
+    ],
+    "ctaTitle": "Mira cómo encaja en tu negocio",
+    "ctaBody": "Cuéntanos cómo encuentras e incorporas propietarios hoy y te mostraremos dónde encaja AVYRO.",
+    "demo": "Solicitar una demo",
+    "sales": "Habla con ventas sobre Enterprise",
+    "security": "Lee sobre seguridad"
   },
   demo: { h1: 'Solicitar una demo', sub: 'Cuéntanos un poco sobre tu negocio y cómo encuentras e incorporas propietarios hoy. Nos pondremos en contacto para organizar un recorrido en tu propio mercado.' },
   sales: { badge: 'Acceso completo a la plataforma', h1: 'Habla con ventas sobre Enterprise', sub: 'Enterprise es el único plan de AVYRO AI con acceso completo a todas las funciones: consolidación multimercado, el programa Co-Host completo, suite de IA completa, acceso a la API, integraciones personalizadas, SSO, registros de auditoría y soporte dedicado. Las asignaciones de leads y Co-Host se ajustan a la oferta disponible en tus mercados, así que dinos dónde operas.' },
@@ -223,16 +432,116 @@ const fr: PagesCopy = {
     ctaTitle: 'Envie de voir le flux avec vos données ?', demo: 'Demander une démo', explore: 'Explorer le produit',
   },
   about: {
-    kicker: 'À propos', h1: 'Une technologie conçue par des opérateurs, pour des opérateurs.',
-    sub: "AVYRO alimente la location saisonnière moderne, à commencer par {stays} et {homes}, et s'adresse aux opérateurs qui veulent grandir.",
-    whatTitle: 'Ce que nous faisons',
-    whatBody: "AVYRO AI est la plateforme technologique et opérationnelle derrière une entreprise de location saisonnière : les systèmes qui trouvent les propriétaires, les qualifient, les intègrent et gèrent leurs biens. Nous créons les outils pour qu'une équipe le fasse avec moins de tâches fastidieuses et de meilleures informations. AVA, l'assistante intégrée à la plateforme, répond aux questions, ouvre la bonne page et guide les nouveaux collègues dans le menu.",
-    stays: 'Notre relation avec NAVEO Stays',
-    staysP1: "{stays} est la place de marché grand public où les voyageurs réservent des logements de qualité et où les propriétaires se manifestent pour publier. Elle fonctionne sur AVYRO, ce qui en fait notre premier grand client et notre terrain d'essai. Chaque fonctionnalité est façonnée par la gestion d'une activité réelle. {homes}, qui accompagne les propriétaires dans la vente de leur logement, fonctionne lui aussi sur AVYRO.",
-    staysP2: "Les deux sont distincts volontairement. NAVEO Stays est la vitrine pour les voyageurs et les propriétaires. AVYRO AI est la plateforme des opérateurs et gestionnaires qui sont derrière, et elle est aussi conçue pour servir d'autres opérateurs.",
-    believeTitle: 'Ce en quoi nous croyons',
-    beliefs: ["L'acquisition de propriétaires doit être intelligente et respectueuse, pas un envoi massif à chaque numéro.", "La conformité fait partie du produit : consentement, heures de silence et désinscriptions sont intégrés, pas ajoutés après coup.", "Un logiciel doit gagner la confiance en faisant ce qu'il dit ; nous décrivons donc ce qui est construit et disons clairement ce qui arrive."],
-    demo: 'Demander une démo',
+    "kicker": "À propos",
+    "h1": "Une technologie conçue par des opérateurs, pour des opérateurs.",
+    "sub": "AVYRO alimente la location saisonnière moderne, à commencer par {stays} et {homes}, et s'adresse aux opérateurs qui veulent grandir.",
+    "whatTitle": "Ce que nous faisons",
+    "whatBody": "AVYRO AI est la plateforme technologique et opérationnelle derrière une entreprise de location saisonnière : les systèmes qui trouvent les propriétaires, les qualifient, les intègrent et gèrent leurs biens. Nous créons les outils pour qu'une équipe le fasse avec moins de tâches fastidieuses et de meilleures informations. AVA, l'assistante intégrée à la plateforme, répond aux questions, ouvre la bonne page et guide les nouveaux collègues dans le menu.",
+    "pillarsTitle": "Quatre choses que fait la plateforme",
+    "pillars": [
+      {
+        "title": "Acquérir",
+        "body": "Des leads de propriétaires notés, avec propriétaires et téléphones vérifiés, des campagnes SMS et e-mail conformes, la mise en relation Co-Host via les registres publics de licences, et un tableau de pipeline et une carte en direct."
+      },
+      {
+        "title": "Comprendre",
+        "body": "Estimations de revenus, veille sur la réglementation de la location courte durée, rapports sur les biens, et une analyse en parcours dual qui compare une vente et une location temporaire, l'éligibilité étant vérifiée d'abord."
+      },
+      {
+        "title": "Exploiter",
+        "body": "Listes d'intégration, modèles de contrat et signature électronique, un portail propriétaire avec relevés, tâches de suivi, alertes et coordination du ménage."
+      },
+      {
+        "title": "Guider",
+        "body": "AVA répond aux questions d'usage, ouvre la page voulue, trouve et compte les leads selon votre rôle, et demande votre accord avant de modifier quoi que ce soit."
+      }
+    ],
+    "stays": "Notre relation avec NAVEO Stays",
+    "staysP1": "{stays} est la place de marché grand public où les voyageurs réservent des logements de qualité et où les propriétaires se manifestent pour publier. Elle fonctionne sur AVYRO, ce qui en fait notre premier grand client et notre terrain d'essai. Chaque fonctionnalité est façonnée par la gestion d'une activité réelle. {homes}, qui accompagne les propriétaires dans la vente de leur logement, fonctionne lui aussi sur AVYRO.",
+    "staysP2": "Les deux sont distincts volontairement. NAVEO Stays est la vitrine pour les voyageurs et les propriétaires. AVYRO AI est la plateforme des opérateurs et gestionnaires qui sont derrière, et elle est aussi conçue pour servir d'autres opérateurs.",
+    "dualTitle": "Notre façon d'aborder la décision vendre ou louer",
+    "dualBody": "La plupart des propriétaires se voient présenter une seule option. Nous réalisons deux estimations distinctes d'un bien, une vente et une location temporaire, et nous les comparons côte à côte. Aucune ne suppose que l'autre est juste, et chaque estimation indique ses hypothèses.",
+    "dualPoints": [
+      "L'éligibilité est vérifiée selon les règles locales de permis, de zonage et de HOA avant toute projection de revenus locatifs.",
+      "L'estimation de vente indique les frais habituels et le produit net ; celle de location indique les charges d'exploitation et une fourchette allant d'un scénario prudent à un scénario favorable.",
+      "Une personne examine et confirme chaque parcours recommandé (Vente + Revenus temporaires, Louer pendant la préparation de la vente, Vente seule ou Sortie d'investisseur) avant son utilisation auprès d'un propriétaire.",
+      "La vente est confiée à une agence partenaire titulaire d'une licence. Les estimations sont illustratives ; ce ne sont ni des offres, ni des évaluations, ni des garanties."
+    ],
+    "dualLink": "Lire la méthodologie et un exemple détaillé",
+    "believeTitle": "Ce en quoi nous croyons",
+    "beliefs": [
+      {
+        "title": "Une prospection respectueuse",
+        "body": "L'acquisition de propriétaires doit être intelligente et respectueuse, pas un envoi massif à chaque numéro. Les audiences sont filtrées, propriétaires et téléphones vérifiés, et personne ne reçoit deux messages dans la même fenêtre."
+      },
+      {
+        "title": "La conformité fait partie du produit",
+        "body": "Consentement, heures de silence et désinscriptions sont intégrés, pas ajoutés après coup. Un message qui enfreindrait une règle est bloqué plutôt qu'envoyé."
+      },
+      {
+        "title": "Les personnes gardent la main",
+        "body": "L'IA prépare et suggère. Une personne approuve toute modification et confirme chaque analyse avant qu'elle soit partagée."
+      },
+      {
+        "title": "Des chiffres traçables",
+        "body": "Chaque chiffre du tableau de bord ouvre sur les personnes qui sont derrière, et un KPI Monitor vérifie chaque nombre avec la base de données pour qu'un mauvais total soit repéré plutôt que cru."
+      },
+      {
+        "title": "Honnêtes sur ce qui est construit",
+        "body": "Un logiciel doit gagner la confiance en faisant ce qu'il dit ; nous décrivons donc ce qui est construit et disons clairement ce qui arrive."
+      }
+    ],
+    "statusTitle": "Ce qui est construit, et la suite",
+    "statusIntro": "Nous préférons être précis qu'impressionnants. Voici où en sont les choses aujourd'hui.",
+    "status": [
+      {
+        "label": "Disponible maintenant",
+        "items": [
+          "Notation des leads, propriétaires et téléphones vérifiés, et campagnes SMS et e-mail conformes",
+          "Mise en relation Co-Host, tableau de pipeline et carte en direct, intégration et signature électronique",
+          "Portail propriétaire, tâches, alertes, Vue d'ensemble exécutive et KPI Monitor",
+          "AVA, l'assistante intégrée",
+          "Analyse en parcours dual avec confirmation humaine, et vue des résultats et de l'éligibilité à la location sur le tableau de bord"
+        ]
+      },
+      {
+        "label": "Prévu",
+        "items": [
+          "Un écran de revue pour confirmer les recommandations de parcours dual lead par lead",
+          "L'envoi programmé et automatique des séquences de lancement par e-mail et SMS"
+        ]
+      },
+      {
+        "label": "À l'étude",
+        "items": [
+          "Une assistance robotisée pour les tâches sur place"
+        ]
+      }
+    ],
+    "whoTitle": "À qui s'adresse AVYRO",
+    "who": [
+      {
+        "title": "Opérateurs de location saisonnière et gestionnaires de biens",
+        "body": "Des équipes qui veulent trouver des propriétaires, les intégrer et gérer des biens depuis un seul système."
+      },
+      {
+        "title": "Propriétaires qui hésitent entre vendre et louer",
+        "body": "Avec NAVEO Homes et NAVEO Stays, les propriétaires voient les deux options avant de décider."
+      },
+      {
+        "title": "Courtiers et agents titulaires d'une licence",
+        "body": "Des partenaires qui veulent des clients qui comprennent déjà l'éligibilité, la réglementation et leurs options."
+      },
+      {
+        "title": "Équipes multi-marchés",
+        "body": "Les offres Enterprise ajoutent la consolidation multi-marchés, des rôles personnalisés, des journaux d'audit, le SSO et l'accès à l'API."
+      }
+    ],
+    "ctaTitle": "Voyez comment AVYRO s'intègre à votre activité",
+    "ctaBody": "Dites-nous comment vous trouvez et intégrez des propriétaires aujourd'hui, et nous vous montrerons où AVYRO s'intègre.",
+    "demo": "Demander une démo",
+    "sales": "Parler aux ventes d'Enterprise",
+    "security": "Lire notre approche de la sécurité"
   },
   demo: { h1: 'Demander une démo', sub: "Parlez-nous un peu de votre activité et de la façon dont vous trouvez et intégrez des propriétaires aujourd'hui. Nous vous contacterons pour organiser une présentation sur votre propre marché." },
   sales: { badge: 'Accès complet à la plateforme', h1: "Parlez aux ventes d'Enterprise", sub: "Enterprise est la seule offre AVYRO AI qui donne un accès complet à toutes les fonctionnalités : consolidation multi-marchés, programme Co-Host complet, suite d'IA complète, accès à l'API, intégrations personnalisées, SSO, journaux d'audit et support dédié. Les quotas de leads et de Co-Host sont calibrés sur l'offre disponible dans vos marchés ; dites-nous donc où vous opérez." },
@@ -297,16 +606,116 @@ const zh: PagesCopy = {
     ctaTitle: '想用您的数据看看整个流程吗？', demo: '预约演示', explore: '探索产品',
   },
   about: {
-    kicker: '关于', h1: '由运营者打造，为运营者服务的技术。',
-    sub: 'AVYRO 驱动现代度假租赁运营，从 {stays} 和 {homes} 开始，专为想要成长的运营者打造。',
-    whatTitle: '我们做什么',
-    whatBody: 'AVYRO AI 是度假租赁业务背后的技术与运营平台：负责寻找房东、筛选、接入并运营其房产的系统。我们打造这些工具，让团队用更少的琐事、更好的信息完成这些工作。平台内置的助手 AVA 可以回答问题、打开正确的页面，并带新同事熟悉菜单。',
-    stays: '我们与 NAVEO Stays 的关系',
-    staysP1: '{stays} 是面向消费者的市场，旅客在这里预订高品质房屋，房东在这里表达挂牌意愿。它运行在 AVYRO 上，因此是我们的第一个重要客户和试验场。每项功能都由真实运营塑造。{homes} 协助房东完成房屋出售，同样运行在 AVYRO 上。',
-    staysP2: '两者有意保持区分。NAVEO Stays 是面向旅客和房东的门面。AVYRO AI 是背后运营者和管理者使用的平台，也同样为其他运营者而打造。',
-    believeTitle: '我们的信念',
-    beliefs: ['获取房东应当智能而尊重对方，而不是向每个号码群发。', '合规是产品的一部分：同意、静默时段和退订都是内置的，而不是事后补上的。', '软件应当靠说到做到来赢得信任，所以我们如实描述已经完成的内容，并明确说明接下来的计划。'],
-    demo: '预约演示',
+    "kicker": "关于",
+    "h1": "由运营者打造，为运营者服务的技术。",
+    "sub": "AVYRO 驱动现代度假租赁运营，从 {stays} 和 {homes} 开始，专为想要成长的运营者打造。",
+    "whatTitle": "我们做什么",
+    "whatBody": "AVYRO AI 是度假租赁业务背后的技术与运营平台：负责寻找房东、筛选、接入并运营其房产的系统。我们打造这些工具，让团队用更少的琐事、更好的信息完成这些工作。平台内置的助手 AVA 可以回答问题、打开正确的页面，并带新同事熟悉菜单。",
+    "pillarsTitle": "平台的四项能力",
+    "pillars": [
+      {
+        "title": "获客",
+        "body": "带评分的房东线索，房东和电话经过验证；合规的短信和邮件活动；基于公开许可证记录的 Co-Host 匹配；以及实时的管道看板和地图。"
+      },
+      {
+        "title": "洞察",
+        "body": "收入估算、短租法规研究、房产报告，以及比较出售与临时租赁的双路径分析，并优先核查资格。"
+      },
+      {
+        "title": "运营",
+        "body": "接入清单、合同模板和电子签名，带账单的房东门户，跟进任务、提醒和保洁协调。"
+      },
+      {
+        "title": "指引",
+        "body": "AVA 解答操作问题、打开您需要的页面、按您的角色权限查找并统计线索，并在改动任何内容之前征求您的同意。"
+      }
+    ],
+    "stays": "我们与 NAVEO Stays 的关系",
+    "staysP1": "{stays} 是面向消费者的市场，旅客在这里预订高品质房屋，房东在这里表达挂牌意愿。它运行在 AVYRO 上，因此是我们的第一个重要客户和试验场。每项功能都由真实运营塑造。{homes} 协助房东完成房屋出售，同样运行在 AVYRO 上。",
+    "staysP2": "两者有意保持区分。NAVEO Stays 是面向旅客和房东的门面。AVYRO AI 是背后运营者和管理者使用的平台，也同样为其他运营者而打造。",
+    "dualTitle": "我们如何看待「出售还是出租」的决定",
+    "dualBody": "大多数房东只会看到一个选项。我们对一处房产分别做两项估算，一项出售、一项临时租赁，并排比较。两者都不假定对方正确，每项估算都会列出其假设。",
+    "dualPoints": [
+      "在预测任何租赁收入之前，先对照当地许可、分区和 HOA 规则核查资格。",
+      "出售估算显示常规销售成本和净收益；租赁估算显示运营成本，以及从谨慎情景到乐观情景的区间。",
+      "每条推荐路径（出售 + 临时收入、准备出售期间出租、仅出售或投资者退出）在用于房东之前，都由人工审核并确认。",
+      "出售由持牌合作经纪公司负责。估算仅供示意，不是报价、评估或保证。"
+    ],
+    "dualLink": "阅读方法说明和示例演算",
+    "believeTitle": "我们的信念",
+    "beliefs": [
+      {
+        "title": "尊重对方的触达",
+        "body": "获取房东应当智能而尊重对方，而不是向每个号码群发。受众会被筛选，房东和电话经过验证，同一时段内不会重复发送。"
+      },
+      {
+        "title": "合规是产品的一部分",
+        "body": "同意、静默时段和退订都是内置的，而不是事后补上的。会违反规则的消息会被拦截，而不是发出。"
+      },
+      {
+        "title": "由人来把关",
+        "body": "AI 负责准备和建议。任何改动都由人批准，每项分析在分享之前都由人确认。"
+      },
+      {
+        "title": "数字可追溯",
+        "body": "仪表板上的每个数字都能点开背后的人，KPI Monitor 还会将每个数字与数据库核对，让错误的统计被发现而不是被轻信。"
+      },
+      {
+        "title": "如实说明已完成的内容",
+        "body": "软件应当靠说到做到来赢得信任，所以我们如实描述已经完成的内容，并明确说明接下来的计划。"
+      }
+    ],
+    "statusTitle": "已完成的内容和接下来的计划",
+    "statusIntro": "我们宁愿说得具体，也不求显得出众。以下是目前的情况。",
+    "status": [
+      {
+        "label": "现已可用",
+        "items": [
+          "线索评分、已验证的房东和电话，以及合规的短信和邮件活动",
+          "Co-Host 匹配、实时管道看板和地图、接入和电子签名",
+          "房东门户、任务、提醒、高管总览和 KPI Monitor",
+          "内置助手 AVA",
+          "带人工确认的双路径分析，以及仪表板上的结果和租赁资格视图"
+        ]
+      },
+      {
+        "label": "计划中",
+        "items": [
+          "逐条线索确认双路径推荐的审核页面",
+          "启动邮件和短信序列的定时自动发送"
+        ]
+      },
+      {
+        "label": "探索中",
+        "items": [
+          "用于现场任务的机器人辅助"
+        ]
+      }
+    ],
+    "whoTitle": "AVYRO 适合谁",
+    "who": [
+      {
+        "title": "度假租赁运营者和物业管理者",
+        "body": "希望在一个系统中寻找房东、接入并运营房产的团队。"
+      },
+      {
+        "title": "在出售与出租之间权衡的房东",
+        "body": "通过 NAVEO Homes 和 NAVEO Stays，房东在做决定之前能看到两种选择。"
+      },
+      {
+        "title": "持牌经纪人和代理",
+        "body": "希望客户已经了解资格、法规和自身选择的合作伙伴。"
+      },
+      {
+        "title": "多市场团队",
+        "body": "Enterprise 套餐增加多市场汇总、自定义角色、审计日志、SSO 和 API 访问。"
+      }
+    ],
+    "ctaTitle": "看看它如何适配您的业务",
+    "ctaBody": "告诉我们您目前如何寻找和接入房东，我们将向您展示 AVYRO 的用武之地。",
+    "demo": "预约演示",
+    "sales": "就 Enterprise 联系销售",
+    "security": "了解安全"
   },
   demo: { h1: '预约演示', sub: '请简单介绍您的业务，以及您目前如何寻找和接入房东。我们会联系您，在您自己的市场上安排一次演示。' },
   sales: { badge: '完整平台访问权限', h1: '就 Enterprise 与销售团队沟通', sub: 'Enterprise 是 AVYRO AI 中唯一可使用全部功能的套餐：多市场汇总、完整的 Co-Host 计划、完整 AI 套件、API 访问、定制集成、SSO、审计日志和专属支持。线索和 Co-Host 额度按您所在市场的实际供给来确定，因此请告诉我们您在哪里运营。' },

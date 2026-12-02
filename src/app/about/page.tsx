@@ -3,7 +3,7 @@ import AboutContent from './components/AboutContent';
 
 export const metadata: Metadata = {
   title: 'About | AVYRO AI',
-  description: 'AVYRO AI develops the technology that modern vacation rental operations run on. NAVEO Stays and NAVEO Homes are the first businesses built on it, with AVA, our built-in assistant, helping the team.',
+  description: 'AVYRO AI develops the technology that modern vacation rental operations run on: how we find, understand and run properties, how the dual-path analysis works, what we believe, and what is built today versus planned. NAVEO Stays and NAVEO Homes are the first businesses built on it.',
 };
 
 export default function AboutPage() {
