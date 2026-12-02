@@ -737,7 +737,7 @@ const MANAGER_TEMPLATES: TemplateSeed[] = [
   {
     name: 'Managers — Co-List D (Full Terms)', portfolio: 'MASTER', tag: 'managers', category: 'manager_outreach',
     subject: 'Extra bookings, no guest fee',
-    body: `Hi {{contactName}},\n\nI came across your listings and wanted to reach out.\n\nWe're opening NAVEO Stays as an additional booking channel for professional managers in your market. You keep Airbnb, Vrbo, and your direct bookings exactly as they are — we simply add your homes so guests can also find them with all-in pricing and no guest service fee.\n\nFor the first managers who list 5 or more homes:\n* $0 to add your existing listings\n* 0% channel fee for the first 60 days\n* Featured placement while we open the market\n* Month-to-month — remove listings anytime\n* No exclusivity\n\nWe can start with your iCal link so calendars stay in sync, no matter which channel manager you already use.\n\nWould you be open to a quick 10-minute call this week, or should I send a one-page overview?\n\nBest,\n${MANAGER_SIGNOFF}`,
+    body: `Hi {{contactName}},\n\nI came across your listings and wanted to reach out.\n\nWe're opening NAVEO Stays as an additional booking channel for professional managers in your market. You keep Airbnb, Vrbo, and your direct bookings exactly as they are — we simply add your homes so guests can also find them with all-in pricing and no guest service fee.\n\nFor managers who join now:\n* $0 to add your existing listings\n* 0% channel fee for the first 60 days\n* Featured placement while we open the market\n* Month-to-month — remove listings anytime\n* No exclusivity\n\nWe can start with your iCal link so calendars stay in sync, no matter which channel manager you already use.\n\nWould you be open to a quick 10-minute call this week, or should I send a one-page overview?\n\nBest,\n${MANAGER_SIGNOFF}`,
   },
   {
     name: 'Managers — Co-List C (Short Follow-Up)', portfolio: 'MASTER', tag: 'managers', category: 'manager_follow_up',
@@ -862,6 +862,170 @@ const PARTNER_TEMPLATES: TemplateSeed[] = [
   ]),
 ];
 
+// ─── Launch-era outreach: managers, licensed brokers and individual owners (with compliance footers) ─────────────────
+// Managers and brokers get no {{address}} (it blocks sending when empty); owner emails need it.
+const LAUNCH_NOTE = "We're launching publicly March 1, 2027 and are partnering now.";
+const STAYS_SIGN = '{{senderName}}\nNAVEO Stays';
+const HOMES_SIGN = '{{senderName}}\nNAVEO Homes';
+const STAYS_FOOTER = 'This is a partnership inquiry, not an offer of management services. Terms are subject to a written agreement. Reply STOP to opt out.';
+const BROKER_FOOTER = 'Referral fees are paid only to licensed brokers in accordance with applicable state law and a written agreement. This is not a solicitation to list or sell property. Reply STOP to opt out.';
+const OWNER_STAYS_FOOTER = 'This is an informational inquiry only. No management agreement is created by this message. Reply STOP to opt out.';
+const OWNER_HOMES_FOOTER = 'Buyer representation is provided by licensed partner brokerages. This message is not an offer to sell or manage your property. Reply STOP to opt out.';
+
+const launchEmail = (
+  name: string, tag: string, category: string, subject: string,
+  paragraphs: string[], signoff: string, footer?: string, greeting = 'Best,',
+): TemplateSeed => ({
+  name, portfolio: 'MASTER', tag, category, subject,
+  body: `Hi {{contactName}},\n\n${paragraphs.join('\n\n')}\n\n${greeting}\n${signoff}${footer ? `\n\n${footer}` : ''}`,
+});
+
+const MANAGER_LAUNCH_SIGN = `${STAYS_SIGN}\npartners@staynaveo.com\nstaynaveo.com`;
+const MANAGER_DAY0_BODY = [
+  "I came across your company while looking at managers in your market.",
+  "A lot of guests think they're seeing the full price on Airbnb or Vrbo, then get surprised by a guest service fee. NAVEO Stays is built to show the full price early and charge guests a $0 service fee.",
+  "* You keep Airbnb, Vrbo, and your direct bookings\n* 0% channel fee for the first 60 days, then 10% only on NAVEO bookings\n* iCal sync, no exclusivity",
+  `${LAUNCH_NOTE} Would it make sense to test a few homes?`,
+];
+const MANAGER_DAY4_BODY = [
+  "Just following up on the note below.",
+  "Most managers we talk to like the model because it adds incremental demand without touching their current channels or guest fees. The 60-day 0% window lets you see real bookings before any fee starts.",
+  "Would you be open to a 15-minute call this week to see if it's a fit?",
+];
+// Subject test: A = "Extra channel with $0 guest fee", B = "Guests are tired of surprise fees". Same body, so only the subject varies.
+const MANAGER_SUBJECTS = { A: 'Extra channel with $0 guest fee', B: 'Guests are tired of surprise fees' } as const;
+const LAUNCH_MANAGER_TEMPLATES: TemplateSeed[] = [
+  launchEmail('Partners — Launch Outreach (Day 0)', 'managers', 'manager_outreach', MANAGER_SUBJECTS.A, MANAGER_DAY0_BODY, MANAGER_LAUNCH_SIGN, STAYS_FOOTER),
+  launchEmail('Partners — Launch Outreach B (Day 0)', 'managers', 'manager_outreach', MANAGER_SUBJECTS.B, MANAGER_DAY0_BODY, MANAGER_LAUNCH_SIGN, STAYS_FOOTER),
+  launchEmail('Partners — Launch Follow-Up (Day 4)', 'managers', 'manager_follow_up', `Re: ${MANAGER_SUBJECTS.A}`, MANAGER_DAY4_BODY, STAYS_SIGN, STAYS_FOOTER),
+  launchEmail('Partners — Launch Follow-Up B (Day 4)', 'managers', 'manager_follow_up', `Re: ${MANAGER_SUBJECTS.B}`, MANAGER_DAY4_BODY, STAYS_SIGN, STAYS_FOOTER),
+  launchEmail('Partners — Launch Quick Question (Day 9)', 'managers', 'manager_follow_up', 'Quick question on distribution', [
+    "Curious if you're currently looking at any additional distribution channels beyond Airbnb and Vrbo.",
+    "A few managers have started testing NAVEO because guests see the full price up front and we don't add a service fee.",
+    "If it's not a priority right now, no worries — just let me know and I'll close the loop.",
+  ], STAYS_SIGN, STAYS_FOOTER),
+  launchEmail('Partners — Launch Closing the Loop (Day 16)', 'managers', 'manager_follow_up', 'Closing the loop', [
+    "I'll assume the timing isn't right and won't keep following up.",
+    "If you ever want to test an extra channel with $0 guest fee and 60 days at 0%, just reply to this email.",
+    "Thanks for your time.",
+  ], STAYS_SIGN, STAYS_FOOTER),
+];
+
+const BROKER_SIGNOFF = `${HOMES_SIGN}\npartners@naveohomes.com\nnaveohomes.com`;
+// Subject test: A = "Partnership opportunity for seller referrals", B = "Seller leads — written agreement, no exclusivity". Same body.
+const BROKER_SUBJECTS = { A: 'Partnership opportunity for seller referrals', B: 'Seller leads — written agreement, no exclusivity' } as const;
+const BROKER_DAY0_BODY = [
+  "I hope you're doing well. I came across your work in your market and wanted to introduce a referral partnership we're building with licensed brokerages.",
+  "NAVEO Homes identifies homeowners who are selling or considering a sale and matches them with partner brokers. When appropriate, we also evaluate temporary rental income through NAVEO Stays while the property is on the market.",
+  "* Matched introductions with seller and property details\n* Representation and any referral compensation handled through a written agreement\n* No exclusivity\n* We're partnering with brokers now ahead of our March 1, 2027 public launch",
+  "Would you be open to a brief call to see whether this aligns with how you work?",
+];
+const BROKER_DAY4_BODY = [
+  "Just following up on my note below.",
+  "We're currently partnering with licensed brokers ahead of our March 1, 2027 launch. Introductions are matched, and any referral arrangement is handled through a written agreement with no exclusivity.",
+  "Would a brief call this week or next be useful?",
+];
+const BROKER_TEMPLATES: TemplateSeed[] = [
+  launchEmail('Brokers — Referral Outreach (Day 0)', 'brokers', 'broker_outreach', BROKER_SUBJECTS.A, BROKER_DAY0_BODY, BROKER_SIGNOFF, BROKER_FOOTER, 'Best regards,'),
+  launchEmail('Brokers — Referral Outreach B (Day 0)', 'brokers', 'broker_outreach', BROKER_SUBJECTS.B, BROKER_DAY0_BODY, BROKER_SIGNOFF, BROKER_FOOTER, 'Best regards,'),
+  launchEmail('Brokers — Follow-Up (Day 4)', 'brokers', 'broker_follow_up', `Re: ${BROKER_SUBJECTS.A}`, BROKER_DAY4_BODY, HOMES_SIGN, BROKER_FOOTER, 'Best regards,'),
+  launchEmail('Brokers — Follow-Up B (Day 4)', 'brokers', 'broker_follow_up', `Re: ${BROKER_SUBJECTS.B}`, BROKER_DAY4_BODY, HOMES_SIGN, BROKER_FOOTER, 'Best regards,'),
+  launchEmail('Brokers — Quick Question (Day 9)', 'brokers', 'broker_follow_up', 'Quick question', [
+    "Curious whether seller referrals are something you're open to right now.",
+    "If the timing isn't right, no problem at all — just let me know and I'll close the loop.",
+  ], '{{senderName}}', BROKER_FOOTER, 'Best regards,'),
+  launchEmail('Brokers — Closing the Loop (Day 16)', 'brokers', 'broker_follow_up', 'Closing the loop', [
+    "I'll assume the timing isn't right and won't follow up further.",
+    "If you'd like to revisit a referral partnership later, feel free to reply to this email.",
+    "Thank you for your time.",
+  ], HOMES_SIGN, BROKER_FOOTER, 'Best regards,'),
+];
+
+
+// ─── Investors and adjacent referral partners (lenders, CPAs, attorneys, insurance, title, estate) ───────────────────
+// Email only. No {{address}}: these go to businesses and groups, not property owners. Nothing here promises returns or compensation.
+const INVESTOR_FOOTER = 'This is a business introduction, not an offer to buy or sell real estate or securities, and not investment, tax, or legal advice. Estimates are not guarantees of income or sale price. Reply STOP to opt out.';
+const ADJACENT_FOOTER = 'This is a business introduction, not legal, tax, lending, or insurance advice. No referral fees or other compensation are offered or requested in this message. Reply STOP to opt out.';
+const NAVEO_SIGN = '{{senderName}}\nNAVEO Homes | NAVEO Stays\npartners@naveohomes.com\nnaveohomes.com';
+
+const INVESTOR_TEMPLATES: TemplateSeed[] = [
+  launchEmail('Investors — Outreach (Day 0)', 'investors', 'investor_outreach', 'Sale vs. rental numbers for investor-owned homes', [
+    "I came across your group while looking at real estate investors in your market.",
+    "NAVEO Homes gives owners a free preliminary sale-versus-rental review of a property, and licensed partner brokers handle any sale. NAVEO Stays is a booking site with a $0 guest service fee that co-lists short-term rentals alongside Airbnb and Vrbo.",
+    "* Free preliminary review, no obligation\n* Keep the platforms you already use; no exclusivity\n* 0% channel fee for the first 60 days on NAVEO bookings, then 10%",
+    `${LAUNCH_NOTE} Would it be useful to share this with your members, or to run the review on a property you're weighing?`,
+  ], NAVEO_SIGN, INVESTOR_FOOTER),
+  launchEmail('Investors — Follow-Up (Day 4)', 'investors', 'investor_follow_up', 'Re: Sale vs. rental numbers for investor-owned homes', [
+    "Just following up on my note below.",
+    "If it's helpful, I can send a one-page overview of how the sale-versus-rental review works and what a co-listing test looks like. Reply with a time that suits you for a short call, or just reply \"overview\".",
+  ], NAVEO_SIGN, INVESTOR_FOOTER),
+  launchEmail('Investors — Quick Question (Day 9)', 'investors', 'investor_follow_up', 'Quick question', [
+    "Curious whether sale-versus-rental analysis is something your members or portfolio would use.",
+    "If the timing isn't right, no problem at all. Just let me know and I'll close the loop.",
+  ], NAVEO_SIGN, INVESTOR_FOOTER),
+  launchEmail('Investors — Closing the Loop (Day 16)', 'investors', 'investor_follow_up', 'Closing the loop', [
+    "I'll assume the timing isn't right and won't follow up further.",
+    "If you'd like the free review or a co-listing test later, just reply to this email.",
+    "Thank you for your time.",
+  ], NAVEO_SIGN, INVESTOR_FOOTER),
+];
+
+const adjacentDay0 = (label: string, subject: string, who: string): TemplateSeed => launchEmail(
+  `Adjacent ${label} — Outreach (Day 0)`, 'adjacent', 'adjacent_outreach', subject, [
+    `I came across your ${who} while looking at trusted local advisors for second-home and vacation-rental owners.`,
+    "NAVEO Homes gives owners a free preliminary sale-versus-rental review, with licensed partner brokers handling any sale, and NAVEO Stays co-lists short-term rentals alongside Airbnb and Vrbo with a $0 guest service fee.",
+    `Some of the owners and buyers you work with may be weighing a sale, a rental, or both. I'd like to introduce us so you know where to point them if it comes up. There's no obligation, and nothing is expected in return. ${LAUNCH_NOTE}`,
+    "Would a short call or a one-page overview be useful?",
+  ], NAVEO_SIGN, ADJACENT_FOOTER);
+const ADJACENT_TEMPLATES: TemplateSeed[] = [
+  adjacentDay0('Lenders', 'Introduction: sale vs. rental review for second-home owners', 'lending team'),
+  adjacentDay0('CPAs', 'Introduction: sale vs. rental review for your clients', 'firm'),
+  adjacentDay0('Attorneys', 'Introduction: sale vs. rental review for your clients', 'practice'),
+  adjacentDay0('Insurance', 'Introduction: short-term rental co-listing and sale review', 'agency'),
+  adjacentDay0('Title', 'Introduction: sale vs. rental review for second-home owners', 'team'),
+  adjacentDay0('Estate', 'Introduction: sale vs. rental review for owners in transition', 'practice'),
+  launchEmail('Adjacent — Follow-Up (Day 4)', 'adjacent', 'adjacent_follow_up', 'Re: Introduction from NAVEO', [
+    "Just following up on my note below.",
+    "Happy to send a short overview you can keep on hand, or to set up a brief call. Reply with whichever is easier.",
+  ], NAVEO_SIGN, ADJACENT_FOOTER),
+  launchEmail('Adjacent — Quick Question (Day 9)', 'adjacent', 'adjacent_follow_up', 'Quick question', [
+    "Do owners you work with ever ask about selling versus renting a second home?",
+    "If the timing isn't right, no problem. Just let me know and I'll close the loop.",
+  ], NAVEO_SIGN, ADJACENT_FOOTER),
+  launchEmail('Adjacent — Closing the Loop (Day 16)', 'adjacent', 'adjacent_follow_up', 'Closing the loop', [
+    "I'll assume the timing isn't right and won't follow up further.",
+    "If you'd like the overview later, just reply to this email.",
+    "Thank you for your time.",
+  ], NAVEO_SIGN, ADJACENT_FOOTER),
+];
+
+const ownerEmails = (brand: 'Stays' | 'Homes'): TemplateSeed[] => {
+  const sign = brand === 'Stays' ? STAYS_SIGN : HOMES_SIGN;
+  const footer = brand === 'Stays' ? OWNER_STAYS_FOOTER : OWNER_HOMES_FOOTER;
+  const subject = brand === 'Stays' ? 'Extra visibility for your rental' : 'Sell + earn while you wait';
+  const offer = brand === 'Stays' ? 'free property analysis' : 'free preliminary review';
+  const first = brand === 'Stays'
+    ? ["I noticed your property at {{address}}.", "NAVEO Stays helps owners reach guests with clear, all-in pricing and no guest service fee. You can list only, or explore management options.\n\n* Keep any platforms you're already using\n* 0% for the first 60 days on NAVEO bookings\n* Free property analysis, no obligation", "Would you like a quick look at what your home could do?"]
+    : ["I saw that {{address}} is for sale.", "NAVEO Homes can match you with a licensed partner broker and evaluate temporary rental income while the home is listed. Free preliminary review, no obligation.", "Interested in a quick analysis?"];
+  const mk = (label: string, category: string, subj: string, paragraphs: string[]) =>
+    launchEmail(`Owners ${brand} — ${label}`, 'owners', category, subj, paragraphs, sign, footer);
+  return [
+    mk('Outreach (Day 0)', 'owner_outreach', subject, first),
+    mk('Follow-Up (Day 4)', 'owner_follow_up', `Re: ${subject}`, [
+      `Still happy to run the ${offer} for {{address}} if you're interested.`,
+      'Just reply and I can send what we find.',
+    ]),
+    mk('Should I Close This Out? (Day 9)', 'owner_follow_up', 'Should I close this out?', [
+      `Checking in once more about {{address}}. If now isn't the right time, just let me know and I'll close this out.`,
+    ]),
+    mk('Final Note (Day 16)', 'owner_follow_up', 'Closing the loop', [
+      "I'll assume the timing isn't right and won't follow up further.",
+      `If you'd like the ${offer} later, feel free to reply to this email.`,
+    ]),
+  ];
+};
+const OWNER_TEMPLATES: TemplateSeed[] = [...ownerEmails('Stays'), ...ownerEmails('Homes')];
+
 export const LEGACY_DEFAULT_TEMPLATE_NAMES = ['CO', 'CA', 'NV', 'WA', 'MD'].flatMap((prefix) => [
   `${prefix} — Initial Outreach`,
   `${prefix} — Follow-Up #1`,
@@ -877,6 +1041,11 @@ export const ALL_TEMPLATE_SEEDS: TemplateSeed[] = [
   ...MANAGER_TEMPLATES,
   ...MANAGER_NEGOTIATION_TEMPLATES,
   ...PARTNER_TEMPLATES,
+  ...LAUNCH_MANAGER_TEMPLATES,
+  ...BROKER_TEMPLATES,
+  ...INVESTOR_TEMPLATES,
+  ...ADJACENT_TEMPLATES,
+  ...OWNER_TEMPLATES,
   ...COLLAB_TEMPLATES,
 ];
 

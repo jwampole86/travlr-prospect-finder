@@ -93,9 +93,52 @@ export const SMS_TEMPLATE_SEEDS: SMSTemplateSeed[] = [
     name: 'SMS — Manager Co-List',
     tag: 'outreach',
     category: 'Manager Outreach',
-    body: `Hi {{contactName}}, this is {{senderName}} with NAVEO Stays. We're adding a no-guest-fee channel for hosts in your market — you keep Airbnb/Vrbo, we just co-list. First partners with 5+ homes get 60 days at 0% channel fee. Open to a quick chat? Reply YES. Reply STOP to opt out.`,
+    body: `Hi {{contactName}}, this is {{senderName}} with NAVEO Stays. We're adding a no-guest-fee channel for hosts in your market — you keep Airbnb/Vrbo, we just co-list. New partners get 60 days at 0% channel fee. Open to a quick chat? Reply YES. Reply STOP to opt out.`,
     requiredVars: ['{{senderName}}', '{{contactName}}'],
     blockingVars: ['{{senderName}}'],
+  },
+
+  // ── 7. Launch-era SMS: managers, brokers, owners (opt-in YES reply, STOP and rates disclosure) ──
+  {
+    name: 'SMS — Manager Launch',
+    tag: 'outreach',
+    category: 'Manager Outreach',
+    body: `Hi {{contactName}}, this is {{senderName}} with NAVEO Stays. We're offering professional managers an extra channel with $0 guest fees and 0% for the first 60 days. Reply YES to receive more details, or STOP to opt out. Msg & data rates may apply.`,
+    requiredVars: ['{{senderName}}', '{{contactName}}'],
+    blockingVars: ['{{senderName}}'],
+  },
+  {
+    name: 'SMS — Broker Referral',
+    tag: 'outreach',
+    category: 'Broker Outreach',
+    body: `Hi {{contactName}}, this is {{senderName}} with NAVEO Homes. We're partnering with licensed brokers for seller referrals under a written agreement. Reply YES to learn more, or STOP to opt out. Msg & data rates may apply.`,
+    requiredVars: ['{{senderName}}', '{{contactName}}'],
+    blockingVars: ['{{senderName}}'],
+  },
+  {
+    name: 'SMS — Owner Stays',
+    tag: 'outreach',
+    category: 'Owner Outreach',
+    body: `Hi {{contactName}}, this is {{senderName}} with NAVEO Stays. We help owners list rentals with clear pricing and no guest fees. Free analysis available. Reply YES to continue, or STOP to opt out. Msg & data rates may apply.`,
+    requiredVars: ['{{senderName}}', '{{contactName}}'],
+    blockingVars: ['{{senderName}}'],
+  },
+  {
+    name: 'SMS — Owner Homes',
+    tag: 'outreach',
+    category: 'Owner Outreach',
+    body: `Hi {{contactName}}, this is {{senderName}} with NAVEO Homes. Free preliminary sale + rental review. Licensed brokers handle representation. Reply YES to continue, or STOP to opt out. Msg & data rates may apply. Not an offer to sell.`,
+    requiredVars: ['{{senderName}}', '{{contactName}}'],
+    blockingVars: ['{{senderName}}'],
+  },
+  // Send only after the contact replies YES; keep a record of that reply.
+  {
+    name: 'SMS — Opt-In Confirmation',
+    tag: 'follow up',
+    category: 'Opt-In Confirmation',
+    body: `Thanks {{contactName}}. You're confirmed to receive messages from NAVEO about this opportunity. Reply STOP at any time to opt out.`,
+    requiredVars: ['{{contactName}}'],
+    blockingVars: [],
   },
 ];
 
