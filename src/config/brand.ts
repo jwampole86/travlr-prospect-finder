@@ -13,6 +13,8 @@ export const BRAND = {
   valueProposition: 'Find more high-value homeowners and turn them into management contracts.',
   logo: '/brand/avyro-logo.png',
   logoMark: '/brand/avyro-icon.png',
+  // Static 1200x630 link-preview image; referenced explicitly because pages that set openGraph drop inherited images.
+  ogImage: { url: '/brand/avyro-og.png', width: 1200, height: 630, alt: 'AVYRO AI' },
   favicon: '/favicon.ico',
   appUrl: process.env.NEXT_PUBLIC_APP_URL || 'https://avyropro.ai',
   supportEmail: 'support@avyropro.ai',

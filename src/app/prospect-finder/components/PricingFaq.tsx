@@ -74,6 +74,21 @@ const FAQS: Array<{ q: string; a: string }> = [
   },
 ];
 
+const DUAL_ANALYSIS_FAQS: Array<{ q: string; a: string }> = [
+  {
+    q: 'How does the dual analysis work?',
+    a: 'AVYRO AI runs two independent assessments on every property: a sales analysis (value range, comps, time-to-offer and net proceeds after typical selling costs) and a temporary rental / management analysis (eligibility, projected revenue, operating costs and net temporary income). Neither assumes the other is correct. The two are then compared against local rules and the owner\'s timeline to recommend a path: sell only, sell + earn, rent while preparing to list, or investor exit.',
+  },
+  {
+    q: 'How reliable are the estimates?',
+    a: 'Estimates are illustrative projections based on market data and stated assumptions. They are not offers to rent, appraisals, or guarantees of income or sale price. Rental income is more variable than sale value, so we show the key assumptions and a sensitivity range (for example lower occupancy, lower nightly rate, higher costs) alongside the base case. Actual results depend on demand, pricing, local regulations, operating costs, and the sale timeline.',
+  },
+  {
+    q: 'How do you decide whether a property can be rented short-term?',
+    a: 'Eligibility is checked against local permit, zoning, and HOA rules before any rental income is projected. A property can be eligible, not eligible (for example an HOA prohibition), or conditional. If it is not eligible, the rental income shown is $0 and the recommendation is to sell only.',
+  },
+];
+
 function FaqItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
@@ -90,10 +105,11 @@ function FaqItem({ q, a }: { q: string; a: string }) {
   );
 }
 
-export default function PricingFaq() {
+export default function PricingFaq({ includeDualAnalysis = false }: { includeDualAnalysis?: boolean }) {
+  const items = includeDualAnalysis ? [...FAQS.slice(0, 3), ...DUAL_ANALYSIS_FAQS, ...FAQS.slice(3)] : FAQS;
   return (
     <div className="max-w-3xl mx-auto space-y-1">
-      {FAQS.map((item) => (
+      {items.map((item) => (
         <FaqItem key={item.q} q={item.q} a={item.a} />
       ))}
     </div>

@@ -5,13 +5,14 @@ import MarketingHeader from '@/app/prospect-finder/components/MarketingHeader';
 import MarketingFooter from '@/app/prospect-finder/components/MarketingFooter';
 import PricingFaq from '@/app/prospect-finder/components/PricingFaq';
 import ProductShowcase from '@/app/welcome/components/ProductShowcase';
+import DualAnalysisSection from '@/app/welcome/components/DualAnalysisSection';
 import { BRAND } from '@/config/brand';
 
 export const metadata: Metadata = {
   title: `${BRAND.name} | ${BRAND.tagline}`,
   description: BRAND.tagline,
-  openGraph: { title: BRAND.name, description: BRAND.tagline },
-  twitter: { card: 'summary_large_image', title: BRAND.name, description: BRAND.tagline },
+  openGraph: { title: BRAND.name, description: BRAND.tagline, images: [BRAND.ogImage] },
+  twitter: { card: 'summary_large_image', title: BRAND.name, description: BRAND.tagline, images: [BRAND.ogImage.url] },
 };
 
 const MODULES = [
@@ -74,6 +75,10 @@ export default function WelcomePage() {
             </h1>
             <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto lg:mx-0 leading-relaxed">
               AVYRO AI helps you find high-value homeowners, match them to the right outcome (management, sale, or both), and run the workflows that follow, all in one system of record.
+            </p>
+            <p className="mt-3 text-sm sm:text-base text-foreground/80 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              Independent sale and temporary rental analysis on every property, so you see both paths clearly before deciding.{' '}
+              <a href="#dual-analysis" className="font-medium text-primary hover:underline">See the methodology</a>.
             </p>
             <p className="mt-3 text-sm text-muted-foreground max-w-2xl mx-auto lg:mx-0">
               Powers{' '}
@@ -283,6 +288,8 @@ export default function WelcomePage() {
         </div>
       </section>
 
+      <DualAnalysisSection />
+
       {/* Responsible Data & Compliance */}
       <section className="max-w-4xl mx-auto px-5 sm:px-6 pb-16">
         <div className="bg-card border border-border rounded-2xl p-5 sm:p-10">
@@ -313,7 +320,7 @@ export default function WelcomePage() {
         <div className="text-center mb-6">
           <h2 className="text-2xl sm:text-3xl font-bold text-foreground">Frequently Asked Questions</h2>
         </div>
-        <PricingFaq />
+        <PricingFaq includeDualAnalysis />
       </section>
 
       {/* CTA banner */}
