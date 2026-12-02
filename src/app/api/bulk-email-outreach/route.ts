@@ -5,9 +5,13 @@ import { resolveVariables } from '@/lib/services/variableResolutionService';
 import { getResendClient, getResendFrom } from '@/lib/email/resend';
 import { requireAdminActor } from '@/lib/auth/apiAuthorization';
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
+import { DUAL_TEMPLATES_BY_ID, renderDualTemplate, type DualTemplate } from '@/lib/dualAnalysis/templates';
+import { isSendable, usesDualAnalysis, type DualAnalysisRecord } from '@/lib/dualAnalysis/leadDualAnalysis';
 
 interface BulkEmailPayload {
-  templateId: string;
+  templateId?: string;
+  /** Send a launch dual-analysis template from the library (src/lib/dualAnalysis/templates.ts) instead of a saved template. */
+  dualTemplateId?: string;
   leadIds: string[];
   senderName?: string;
   senderEmail?: string;
@@ -102,12 +106,16 @@ export async function POST(req: NextRequest) {
     const authorization = await requireAdminActor(req);
     if (!authorization.actor) return NextResponse.json({ success: false, error: authorization.error }, { status: authorization.status });
     const body: BulkEmailPayload = await req.json();
-    const { templateId, leadIds, senderName: requestedSender, dryRun = false } = body;
+    const { templateId, dualTemplateId, leadIds, senderName: requestedSender, dryRun = false } = body;
     const resend = getResendClient();
     // The sender name is the NAVEO that matches the property (Stays for rent, Homes for sale) unless a person typed one in.
 
-    if (!templateId || !leadIds?.length) {
+    if ((!templateId && !dualTemplateId) || !leadIds?.length) {
       return NextResponse.json({ success: false, error: 'Missing templateId or leadIds' }, { status: 400 });
+    }
+    const dualTpl: DualTemplate | undefined = dualTemplateId ? DUAL_TEMPLATES_BY_ID[dualTemplateId] : undefined;
+    if (dualTemplateId && (!dualTpl || dualTpl.channel !== 'email' || dualTpl.step === 'opt_out_confirmation')) {
+      return NextResponse.json({ success: false, error: 'Unknown dual-analysis email template' }, { status: 400 });
     }
 
     if (leadIds.length > 500) {
@@ -117,17 +125,27 @@ export async function POST(req: NextRequest) {
     const supabase = getSupabaseAdmin();
 
     // Fetch template
-    const { data: template, error: tplErr } = await supabase
-      .from('email_templates')
-      .select('id, name, subject, body, category, portfolio')
-      .eq('id', templateId)
-      .single();
+    let tpl: EmailTemplate;
+    if (dualTpl) {
+      tpl = { id: dualTpl.id, name: dualTpl.name, subject: dualTpl.subject ?? '', body: dualTpl.body, category: dualTpl.step, portfolio: 'MASTER' };
+    } else {
+      const { data: template, error: tplErr } = await supabase
+        .from('email_templates')
+        .select('id, name, subject, body, category, portfolio')
+        .eq('id', templateId!)
+        .single();
 
-    if (tplErr || !template) {
-      return NextResponse.json({ success: false, error: 'Template not found' }, { status: 404 });
+      if (tplErr || !template) {
+        return NextResponse.json({ success: false, error: 'Template not found' }, { status: 404 });
+      }
+      tpl = template as EmailTemplate;
+      // A saved template that quotes dual-analysis numbers would go out with raw {{fields}} here; those go through the library template instead.
+      if (usesDualAnalysis(`${tpl.subject}\n${extractTemplateText(tpl.body)}`)) {
+        return NextResponse.json({ success: false, error: 'This template uses dual-analysis fields. Send it with dualTemplateId so the analysis is checked and filled in.' }, { status: 400 });
+      }
     }
-
-    const tpl = template as EmailTemplate;
+    // outreach_history.template_id is a saved-template id; library templates have none.
+    const historyTemplateId = dualTpl ? null : tpl.id;
 
     // Fetch leads in batches of 100 (Supabase limit)
     const allLeads: Lead[] = [];
@@ -148,11 +166,43 @@ export async function POST(req: NextRequest) {
       return true;
     });
 
-    const skipped = allLeads.length - eligible.length;
+    // Library templates are filled per lead. Ones that quote numbers need an analysis a person has confirmed; a lead whose text cannot be
+    // completed (no address, no sender) is skipped instead of sent half filled.
+    const rendered = new Map<string, { subject: string; body: string }>();
+    const dualSkips = { noReviewedAnalysis: 0, cannotRender: 0 };
+    let sendable = eligible;
+    if (dualTpl) {
+      const analyses = new Map<string, DualAnalysisRecord>();
+      if (dualTpl.needsAnalysis) {
+        for (let i = 0; i < eligible.length; i += 100) {
+          const { data, error } = await supabase.from('leads').select('id, dual_analysis').in('id', eligible.slice(i, i + 100).map(l => l.id));
+          if (error) return NextResponse.json({ success: false, error: `Dual-analysis fields are not available on leads yet: ${error.message}` }, { status: 409 });
+          for (const row of data ?? []) if (row.dual_analysis) analyses.set(row.id as string, row.dual_analysis as DualAnalysisRecord);
+        }
+      }
+      sendable = eligible.filter(lead => {
+        const record = analyses.get(lead.id);
+        if (dualTpl.needsAnalysis && !isSendable(record)) { dualSkips.noReviewedAnalysis++; return false; }
+        const brand = outreachBrandFor(lead.price_type);
+        const out = renderDualTemplate(dualTpl, {
+          contactName: lead.contact_name, address: lead.address, senderName: requestedSender || brand.name, brand,
+          localBlurb: resolveVariables({ contactName: '', address: '', city: lead.city || '', state: lead.state || '' }, { senderName: '' }).localBlurb,
+          record,
+        });
+        if (!out.ok) { dualSkips.cannotRender++; return false; }
+        rendered.set(lead.id, { subject: out.subject ?? '', body: out.body });
+        return true;
+      });
+    }
+    const renderFor = (lead: Lead, senderName: string) => rendered.get(lead.id)
+      ?? { subject: fillVariables(tpl.subject, lead, senderName), body: fillVariables(extractTemplateText(tpl.body), lead, senderName) };
+
+    const skipped = allLeads.length - sendable.length;
     const skippedReasons = {
       noEmail: allLeads.filter(l => !l.email).length,
       doNotContact: allLeads.filter(l => l.do_not_contact === true).length,
       optedOut: allLeads.filter(l => l.email_opt_in === false && l.do_not_contact !== true && l.email).length,
+      ...(dualTpl ? dualSkips : {}),
     };
 
     if (dryRun) {
@@ -160,12 +210,12 @@ export async function POST(req: NextRequest) {
         success: true,
         dryRun: true,
         totalRequested: leadIds.length,
-        eligible: eligible.length,
+        eligible: sendable.length,
         skipped,
         skippedReasons,
         templateName: tpl.name,
-        sampleSubject: eligible[0] ? fillVariables(tpl.subject, eligible[0], requestedSender || outreachBrandFor(eligible[0].price_type).name) : tpl.subject,
-        sampleBody: eligible[0] ? fillVariables(extractTemplateText(tpl.body), eligible[0], requestedSender || outreachBrandFor(eligible[0].price_type).name) : extractTemplateText(tpl.body),
+        sampleSubject: sendable[0] ? renderFor(sendable[0], requestedSender || outreachBrandFor(sendable[0].price_type).name).subject : tpl.subject,
+        sampleBody: sendable[0] ? renderFor(sendable[0], requestedSender || outreachBrandFor(sendable[0].price_type).name).body : extractTemplateText(tpl.body),
       });
     }
 
@@ -175,12 +225,11 @@ export async function POST(req: NextRequest) {
     const deliveryEventRows: Record<string, unknown>[] = [];
     const campaignId: string | null = (body as unknown as Record<string, unknown>).campaignId as string | null || null;
 
-    for (const lead of eligible) {
+    for (const lead of sendable) {
       const brand = outreachBrandFor(lead.price_type);
       const senderName = requestedSender || brand.name;
       const from = getResendFrom(brand.name); // the sender name an owner sees is always the NAVEO that matches the property; {{senderName}} in the text is the person
-      const filledSubject = fillVariables(tpl.subject, lead, senderName);
-      const filledBody = fillVariables(extractTemplateText(tpl.body), lead, senderName);
+      const { subject: filledSubject, body: filledBody } = renderFor(lead, senderName);
       const html = buildHtml(filledBody).replace('{{unsubscribeUrl}}', '#');
       const eventTimestamp = new Date().toISOString();
 
@@ -209,7 +258,7 @@ export async function POST(req: NextRequest) {
             status: 'failed',
             failure_reason: emailErr.message,
             recipient_email: lead.email,
-            template_id: tpl.id,
+            template_id: historyTemplateId,
             sent_at: eventTimestamp,
           });
           // Log delivery event
@@ -236,7 +285,7 @@ export async function POST(req: NextRequest) {
             full_body: filledBody,
             status: 'sent',
             recipient_email: lead.email,
-            template_id: tpl.id,
+            template_id: historyTemplateId,
             sent_at: eventTimestamp,
           });
           // Log delivery event
@@ -265,7 +314,7 @@ export async function POST(req: NextRequest) {
           status: 'failed',
           failure_reason: msg,
           recipient_email: lead.email,
-          template_id: tpl.id,
+          template_id: historyTemplateId,
           sent_at: eventTimestamp,
         });
         if (campaignId) {
@@ -307,7 +356,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       totalRequested: leadIds.length,
-      eligible: eligible.length,
+      eligible: sendable.length,
       sent,
       failed,
       skipped,
