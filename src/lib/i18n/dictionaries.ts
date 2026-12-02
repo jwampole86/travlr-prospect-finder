@@ -3,6 +3,8 @@ import type { LangCode } from './languages';
 // English is the source of truth. Any key missing from another language falls back to English.
 const en = {
   'lang.label': 'Language',
+  'theme.toLight': 'Switch to light mode',
+  'theme.toDark': 'Switch to dark mode',
   'common.back': 'Back',
   'common.goBack': 'Go back',
   'common.openNav': 'Open navigation menu',
@@ -89,6 +91,8 @@ type Dictionary = Partial<Record<TranslationKey, string>>;
 
 const es: Dictionary = {
   'lang.label': 'Idioma',
+  'theme.toLight': 'Cambiar a modo claro',
+  'theme.toDark': 'Cambiar a modo oscuro',
   'common.back': 'Atrás',
   'common.goBack': 'Volver',
   'common.openNav': 'Abrir menú de navegación',
@@ -172,6 +176,8 @@ const es: Dictionary = {
 
 const fr: Dictionary = {
   'lang.label': 'Langue',
+  'theme.toLight': 'Passer en mode clair',
+  'theme.toDark': 'Passer en mode sombre',
   'common.back': 'Retour',
   'common.goBack': 'Revenir en arrière',
   'common.openNav': 'Ouvrir le menu de navigation',
@@ -255,6 +261,8 @@ const fr: Dictionary = {
 
 const zh: Dictionary = {
   'lang.label': '语言',
+  'theme.toLight': '切换到浅色模式',
+  'theme.toDark': '切换到深色模式',
   'common.back': '返回',
   'common.goBack': '返回上一页',
   'common.openNav': '打开导航菜单',

@@ -1,7 +1,8 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { DEFAULT_LANG, LANGUAGES, LANG_STORAGE_KEY, isLangCode, matchBrowserLang, type LangCode } from '@/lib/i18n/languages';
+import { DEFAULT_LANG, LANGUAGES, LANG_STORAGE_KEY, type LangCode } from '@/lib/i18n/languages';
+import { detectInitialLang, readCountryCookie } from '@/lib/i18n/region';
 import { translate, type TranslationKey } from '@/lib/i18n/dictionaries';
 
 interface LanguageContextValue {
@@ -18,9 +19,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(LANG_STORAGE_KEY);
-      const initial = isLangCode(saved) ? saved : matchBrowserLang(navigator.language);
-      if (initial) setLangState(initial);
+      const initial = detectInitialLang({
+        saved: localStorage.getItem(LANG_STORAGE_KEY),
+        browserLanguages: navigator.languages?.length ? navigator.languages : [navigator.language],
+        country: readCountryCookie(document.cookie),
+      });
+      if (initial !== DEFAULT_LANG) setLangState(initial);
     } catch { /* storage unavailable: stay on the default language */ }
   }, []);
 

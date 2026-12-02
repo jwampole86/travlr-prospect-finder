@@ -221,7 +221,7 @@ async function checkSession(req: NextRequest): Promise<{ ok: boolean; response: 
   }
 }
 
-export async function middleware(req: NextRequest) {
+async function authMiddleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const requestStart = Date.now();
 
@@ -259,6 +259,16 @@ export async function middleware(req: NextRequest) {
   }
 
   return NextResponse.next();
+}
+
+/** Remembers the visitor's country (sent by the host) so the site can open in a matching language. Pages only; one cookie, set once. */
+export async function middleware(req: NextRequest) {
+  const res = await authMiddleware(req);
+  const country = req.headers.get('x-vercel-ip-country') || req.headers.get('cf-ipcountry');
+  if (country && /^[A-Za-z]{2}$/.test(country) && !req.nextUrl.pathname.startsWith('/api/') && !req.cookies.get('avyro_country')) {
+    res.cookies.set('avyro_country', country.toUpperCase(), { path: '/', maxAge: 60 * 60 * 24 * 30, sameSite: 'lax' });
+  }
+  return res;
 }
 
 export const config = {
