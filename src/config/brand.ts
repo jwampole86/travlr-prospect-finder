@@ -8,6 +8,9 @@ export const BRAND = {
   name: 'AVYRO AI',
   legalProductName: 'AVYRO AI',
   tagline: 'The Operating System for Property Acquisition and Management.',
+  // Link-preview (Open Graph / Twitter) text: says what the product does, not just its name.
+  shareTitle: 'AVYRO AI: Property Acquisition & Management Platform',
+  shareDescription: 'Find high-value homeowners, compare a sale against a temporary rental for each property, and run outreach, pipeline and follow-up in one system.',
   shortTagline: 'Growth & Operations Intelligence',
   description: 'Find high-value homeowners, match them to management, sale, or both, and run the workflows that follow.',
   valueProposition: 'Find more high-value homeowners and turn them into management contracts.',

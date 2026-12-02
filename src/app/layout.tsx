@@ -22,14 +22,14 @@ export const metadata: Metadata = {
   title: `${BRAND.name} | ${BRAND.tagline}`,
   description: BRAND.tagline,
   openGraph: {
-    title: BRAND.name,
-    description: BRAND.tagline,
+    title: BRAND.shareTitle,
+    description: BRAND.shareDescription,
     images: [BRAND.ogImage],
   },
   twitter: {
     card: 'summary_large_image',
-    title: BRAND.name,
-    description: BRAND.tagline,
+    title: BRAND.shareTitle,
+    description: BRAND.shareDescription,
     images: [BRAND.ogImage.url],
   },
 };
