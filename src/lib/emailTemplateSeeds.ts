@@ -8,6 +8,7 @@
 
 import { PORTFOLIO_STATES } from './localBlurbs';
 import { COLLAB_TEMPLATES } from './collabTemplateSeeds';
+import { INSURANCE_PARTNER_TEMPLATES } from './insurancePartnerTemplateSeeds';
 
 export interface TemplateSeed {
   name: string;
@@ -1047,6 +1048,7 @@ export const ALL_TEMPLATE_SEEDS: TemplateSeed[] = [
   ...ADJACENT_TEMPLATES,
   ...OWNER_TEMPLATES,
   ...COLLAB_TEMPLATES,
+  ...INSURANCE_PARTNER_TEMPLATES,
 ];
 
 function buildMarketTemplates(portfolio: string, label: string): TemplateSeed[] {

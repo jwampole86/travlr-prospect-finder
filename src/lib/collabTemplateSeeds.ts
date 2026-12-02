@@ -5,7 +5,7 @@ import type { TemplateSeed } from './emailTemplateSeeds';
  * {{contactName}} and {{senderName}} are filled in when sent. Anything in [square brackets] is for the sender to write per recipient
  * (a specific video or topic, contact details) and must be replaced before the email goes out.
  */
-const SIGNOFF = `{{senderName}}
+export const COLLAB_SIGNOFF = `{{senderName}}
 CEO & Founder, OUEDRAOGO HOLDINGS / NAVEO Homes
 [Phone] | [Email] | [Website]`;
 
@@ -23,7 +23,7 @@ I'm building the NAVEO Homes YouTube channel in a similar educational style to s
 The goal is practical investor education rather than a pure sales pitch. Would you be open to a quick 15-minute call to see if it makes sense?
 
 Thanks,
-${SIGNOFF}`,
+${COLLAB_SIGNOFF}`,
   },
   {
     name: 'Collab — Referral Partnership Introduction',
@@ -38,7 +38,7 @@ Given your deep experience with [Summit County STR rules / investment properties
 Would you be open to a short conversation about how we might collaborate on the right opportunities? Happy to share a one-pager on our approach.
 
 Best regards,
-${SIGNOFF}`,
+${COLLAB_SIGNOFF}`,
   },
   {
     name: 'Collab — Joint Tip Video Follow-Up',

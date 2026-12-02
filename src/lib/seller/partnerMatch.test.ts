@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchPartners, type MatchLead, type MatchPartner, type MatchStats } from './partnerMatch';
+import { isSalePartner, matchPartners, type MatchLead, type MatchPartner, type MatchStats } from './partnerMatch';
 import { scorePartner } from './partnerReferrals';
 
 const partner = (over: Partial<MatchPartner> = {}): MatchPartner => ({
@@ -64,5 +64,16 @@ describe('ranking', () => {
   it('adds a manual boost and an exclusive territory, and ties break by name', () => {
     const r = run([partner({ id: 'a', name: 'Zed', match_boost: 5 }), partner({ id: 'b', name: 'Amy', exclusive_territory: 'Tucson, Oro Valley' }), partner({ id: 'c', name: 'Bob' })], { a: stats(), b: stats(), c: stats() });
     expect(r.suggestions.map((s) => s.partner.id)).toEqual(['b', 'a', 'c']);
+  });
+});
+
+describe('isSalePartner', () => {
+  it('counts sale partners and older records with no services, never insurance or other vendors', () => {
+    expect(isSalePartner({ services: ['sale_partner'] })).toBe(true);
+    expect(isSalePartner({ services: ['sale_partner', 'str_insurance'] })).toBe(true);
+    expect(isSalePartner({ services: [] })).toBe(true);
+    expect(isSalePartner({ services: null })).toBe(true);
+    expect(isSalePartner({})).toBe(true);
+    expect(isSalePartner({ services: ['str_insurance'] })).toBe(false);
   });
 });

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fail, sellerContext } from '@/lib/seller/api';
 import { ALREADY_LISTED_EXPLANATION, alreadyListed, currentListing, LISTING_COLUMNS } from '@/lib/seller/alreadyListed';
-import { matchPartners, type MatchPartner, type MatchStats } from '@/lib/seller/partnerMatch';
+import { isSalePartner, matchPartners, type MatchPartner, type MatchStats } from '@/lib/seller/partnerMatch';
 import { isFinal, scorePartner, type ReferralStatus } from '@/lib/seller/partnerReferrals';
 import { partnerCoversState, stateBlockers } from '@/lib/seller/stateActivation';
 
@@ -17,7 +17,8 @@ export async function GET(req: NextRequest) {
 
   let pq = ctx.db.from('service_partners').select('*').neq('relationship_status', 'ended').limit(500);
   if (ctx.orgId) pq = pq.eq('organization_id', ctx.orgId);
-  const { data: partners } = await pq;
+  const { data: allPartners } = await pq;
+  const partners = (allPartners ?? []).filter(isSalePartner);
   let rq = ctx.db.from('partner_referrals').select('partner_id,status,sent_at,status_at').limit(5000);
   if (ctx.orgId) rq = rq.eq('organization_id', ctx.orgId);
   const { data: refs } = await rq;

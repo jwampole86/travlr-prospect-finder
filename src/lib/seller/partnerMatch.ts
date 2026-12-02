@@ -18,6 +18,14 @@ export interface Rejection { partner: MatchPartner; why: string[] }
 const norm = (s: string | null | undefined) => (s ?? '').toLowerCase().replace(/\bcounty\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const inList = (list: string[], v: string | null | undefined) => !!v && list.some((x) => norm(x) === norm(v));
 
+/**
+ * Whether a partner may be offered for a sale. Vendors such as insurance advisors (services = str_insurance) are never routed a seller lead.
+ * A partner with no services listed is an older record from before services were tracked, and still counts as a sale partner.
+ */
+export function isSalePartner(p: { services?: string[] | null }): boolean {
+  return !p.services || p.services.length === 0 || p.services.includes('sale_partner');
+}
+
 /** Hard rules. An empty markets list means the partner has not said where they work, which counts for less when ranking. */
 export function hardFailures(p: MatchPartner, lead: MatchLead, st: MatchStats): string[] {
   const why: string[] = [];

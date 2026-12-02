@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-02-b4b9dbd3",
+  "version": "2026-12-02-8dd65aed",
   "generatedFrom": [
     "src/app/help-center/page.tsx",
     "src/components/OnboardingTourEngine.tsx",
@@ -1725,18 +1725,26 @@
       "title": "Where are the Colorado collaboration and referral outreach emails?",
       "route": "/email-templates",
       "keywords": [
+        "agents outreach",
+        "brackets",
         "collab",
         "collaboration",
         "guest session",
-        "youtube",
-        "referral partnership",
+        "insurance partner",
+        "insurance referral",
         "joint tip video",
-        "agents outreach",
+        "mitigation discount",
         "partner outreach",
+        "proper insurance",
+        "referral partnership",
         "refresh defaults",
-        "brackets"
+        "steadily",
+        "str guard",
+        "str insurance",
+        "wildfire",
+        "youtube"
       ],
-      "answer": "Three templates for reaching Colorado agents and teams are in the Email Templates seeds: Collab, Guest Session Request (YouTube), Collab, Referral Partnership Introduction, and Collab, Joint Tip Video Follow-Up. They load into the Email Templates screen when an admin presses Refresh defaults. The name and sender fill in automatically; anything in [square brackets], such as the specific video or topic and your phone, email and website, must be written or replaced before sending, because the app sends the text as it stands. They are for one-to-one outreach to partners, not for sending to owner leads. For managers, lead with an operational partnership or a guest-content idea rather than a pure referral.",
+      "answer": "Three templates for reaching Colorado agents and teams are in the Email Templates seeds: Collab, Guest Session Request (YouTube), Collab, Referral Partnership Introduction, and Collab, Joint Tip Video Follow-Up. They load into the Email Templates screen when an admin presses Refresh defaults. The name and sender fill in automatically; anything in [square brackets], such as the specific video or topic and your phone, email and website, must be written or replaced before sending, because the app sends the text as it stands. They are for one-to-one outreach to partners, not for sending to owner leads. For managers, lead with an operational partnership or a guest-content idea rather than a pure referral. Insurance partners: five outreach templates (STR Guard, Proper and Steadily, warm and formal) are in Email Templates under the insurance partner category, and six insurance advisors (Proper, STR Guard, Steadily, Uncle Sheldon, DeLuca, Velaris) are in the Partners list as vendor prospects. They are never matched to a seller lead. Their referral terms are unconfirmed, so check them and have a lawyer review any referral fee before offering one; no owner is introduced to an insurer until an agreement and compliance review are in place. Suggested pick for a rental-path client: Proper for serious mountain rentals, STR Guard for complex or high-wildfire properties or an independent broker, Steadily for speed or mixed strategies, at most two choices. For wildfire context use the Colorado Forest Atlas and First Street Risk Factor, and ask the insurer which mitigation credits apply (defensible space and a Class A roof matter most; credits are rarely automatic and need documentation).",
       "source": "Email Templates",
       "kind": "guide"
     },
