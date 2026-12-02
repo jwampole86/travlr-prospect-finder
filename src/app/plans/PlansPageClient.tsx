@@ -794,7 +794,7 @@ export default function PlansPageClient() {
         <div className="text-center mb-6">
           <h2 className="text-2xl sm:text-3xl font-bold text-foreground">Frequently Asked Questions</h2>
         </div>
-        <PricingFaq />
+        <PricingFaq defaultGroup="plans" />
       </section>
 
       <StickyPlanCta

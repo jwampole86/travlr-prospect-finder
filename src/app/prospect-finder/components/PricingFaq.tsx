@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-const FAQS: Array<{ q: string; a: string }> = [
+type Faq = { q: string; a: string };
+export const FAQS: Faq[] = [
   {
     q: 'What is AVA?',
     a: 'AVA is the assistant built into AVYRO AI. She lives in the corner of every screen for your admins, owners and agents: ask her how something works, ask where a page is and she opens it, or have her walk you through the menu. She can search your leads, check follow-ups and give a daily briefing, and she asks for your approval before she changes anything. You can type to her, or turn on spoken replies and talk with her.',
@@ -74,7 +75,7 @@ const FAQS: Array<{ q: string; a: string }> = [
   },
 ];
 
-const DUAL_ANALYSIS_FAQS: Array<{ q: string; a: string }> = [
+export const DUAL_ANALYSIS_FAQS: Faq[] = [
   {
     q: 'How does the dual analysis work?',
     a: 'AVYRO AI runs two independent assessments for a property: a sales analysis (value range, comps, time-to-offer and net proceeds after typical selling costs) and a temporary rental / management analysis (eligibility, projected revenue, operating costs and net temporary income). Neither assumes the other is correct. The two are then compared against local rules and the owner\'s timeline to recommend a path: sell only, sell + earn, rent while preparing to list, or investor exit.',
@@ -89,29 +90,69 @@ const DUAL_ANALYSIS_FAQS: Array<{ q: string; a: string }> = [
   },
 ];
 
-function FaqItem({ q, a }: { q: string; a: string }) {
+/** Questions are shown one group at a time so the list is never a wall of twenty. A question not listed here falls into "More". */
+const GROUPS: Array<{ id: string; label: string; questions: string[]; welcomeOnly?: boolean }> = [
+  { id: 'about', label: 'About AVYRO AI', questions: ['What is AVYRO AI?', 'What is AVA?', 'How does AVYRO AI work with NAVEO Homes and NAVEO Stays?', 'What is the Co-Host program?'] },
+  { id: 'dual', label: 'Dual analysis', welcomeOnly: true, questions: ['How does the dual analysis work?', 'How reliable are the estimates?', 'How do you decide whether a property can be rented short-term?'] },
+  { id: 'plans', label: 'Plans', questions: ['Can I change plans later?', 'Does every plan include AI tools?', 'Which plans include luxury leads?', 'Which plan includes the complete platform?', 'Can I add more users?'] },
+  { id: 'leads', label: 'Leads & outreach', questions: ['What counts as a lead?', 'Why are the monthly lead allowances limited?', 'What happens if I reach my plan limit?', 'Does AVYRO AI include homeowner data?', 'How do text campaigns work?'] },
+  { id: 'enterprise', label: 'Enterprise & API', questions: ['How does Enterprise pricing work?', 'Does Enterprise include custom integrations?', 'Is there an API?'] },
+];
+
+export function groupFaqs(items: Faq[], includeDualAnalysis: boolean): Array<{ id: string; label: string; items: Faq[] }> {
+  const byQuestion = new Map(items.map((f) => [f.q, f]));
+  const placed = new Set<string>();
+  const groups = GROUPS.filter((g) => includeDualAnalysis || !g.welcomeOnly).map((g) => {
+    const list = g.questions.flatMap((q) => { const f = byQuestion.get(q); if (!f) return []; placed.add(q); return [f]; });
+    return { id: g.id, label: g.label, items: list };
+  }).filter((g) => g.items.length > 0);
+  const rest = items.filter((f) => !placed.has(f.q));
+  return rest.length > 0 ? [...groups, { id: 'more', label: 'More', items: rest }] : groups;
+}
+
+function FaqItem({ q, a }: Faq) {
   const [open, setOpen] = useState(false);
   return (
     <div className="border-b border-border">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between gap-4 py-6 text-left min-h-[56px]"
+        aria-expanded={open}
+        className="w-full flex items-center justify-between gap-4 py-5 text-left min-h-[56px]"
       >
         <span className="text-sm sm:text-base font-semibold text-foreground">{q}</span>
         <ChevronDown className={`w-4 h-4 text-muted-foreground flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && <p className="text-sm text-muted-foreground leading-relaxed pb-6 pr-8">{a}</p>}
+      {open && <p className="text-sm text-muted-foreground leading-relaxed pb-5 pr-8">{a}</p>}
     </div>
   );
 }
 
-export default function PricingFaq({ includeDualAnalysis = false }: { includeDualAnalysis?: boolean }) {
-  const items = includeDualAnalysis ? [...FAQS.slice(0, 3), ...DUAL_ANALYSIS_FAQS, ...FAQS.slice(3)] : FAQS;
+export default function PricingFaq({ includeDualAnalysis = false, defaultGroup }: { includeDualAnalysis?: boolean; defaultGroup?: string }) {
+  const groups = groupFaqs(includeDualAnalysis ? [...FAQS, ...DUAL_ANALYSIS_FAQS] : FAQS, includeDualAnalysis);
+  const [active, setActive] = useState(groups.some((g) => g.id === defaultGroup) ? defaultGroup! : groups[0].id);
+  const current = groups.find((g) => g.id === active) ?? groups[0];
   return (
-    <div className="max-w-3xl mx-auto space-y-1">
-      {items.map((item) => (
-        <FaqItem key={item.q} q={item.q} a={item.a} />
-      ))}
+    <div className="max-w-3xl mx-auto">
+      <div role="tablist" aria-label="Question topics" className="flex flex-wrap justify-center gap-2 mb-4">
+        {groups.map((g) => (
+          <button
+            key={g.id}
+            role="tab"
+            aria-selected={g.id === current.id}
+            onClick={() => setActive(g.id)}
+            className={`px-3.5 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-medium border transition-colors ${
+              g.id === current.id ? 'bg-foreground text-background border-foreground' : 'bg-card text-muted-foreground border-border hover:text-foreground hover:bg-muted'
+            }`}
+          >
+            {g.label} <span className="opacity-60">{g.items.length}</span>
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" className="space-y-1">
+        {current.items.map((item) => (
+          <FaqItem key={item.q} q={item.q} a={item.a} />
+        ))}
+      </div>
     </div>
   );
 }
