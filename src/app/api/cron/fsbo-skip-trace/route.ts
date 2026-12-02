@@ -3,11 +3,32 @@ import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
 import { runFsboSkipTrace, UNDISCLOSED_ADDRESS_PREFIX } from '@/lib/services/fsboSkipTraceService';
 import { skipTracePace } from '@/lib/services/skipTraceQuota';
 import { finishCronRun, startCronRun } from '@/lib/recordCronRun';
+import { SCORING_LEAD_COLUMNS } from '@/lib/scoring/prospectScoring';
+import { scoreLeadRows, writeScores } from '@/lib/services/leadScoringService';
+import { loadScoreSignals } from '@/lib/services/leadScoreSignals';
 
 /** A lead with no resident found is looked at again after this long, in case the listing or the public records changed. */
 const RECHECK_NO_MATCH_DAYS = 45;
 
 export const maxDuration = 300;
+
+/** A new name and phone change a lead's score, so leads traced in this run are rescored now instead of waiting for the daily pass. */
+async function rescoreTraced(db: ReturnType<typeof getSupabaseAdmin>, since: string): Promise<number> {
+  try {
+    const { data } = await db.from('leads')
+      .select(`id,prospect_score,score_model_version,${SCORING_LEAD_COLUMNS}`)
+      .in('skip_trace_status', ['FOUND', 'POSSIBLE_MATCH'])
+      .gte('skip_traced_at', since)
+      .limit(100);
+    const rows = (data ?? []) as unknown as Array<Record<string, unknown>>;
+    if (rows.length === 0) return 0;
+    const signals = await loadScoreSignals(db, rows.map(r => String(r.id))).catch(() => undefined);
+    return await writeScores(db, scoreLeadRows(rows, signals));
+  } catch (e) {
+    console.warn('[fsbo-skip-trace] rescore failed:', (e as Error).message);
+    return 0;
+  }
+}
 
 /**
  * GET /api/cron/fsbo-skip-trace
@@ -126,16 +147,18 @@ export async function GET(request: NextRequest) {
   }
 
   const run = await startCronRun('fsbo-skip-trace', { paced, leadId: leadId ?? null });
+  const runStartedAt = new Date().toISOString();
   try {
     const summary = await runFsboSkipTrace(db, { limit: leadId ? limit : paced, leadId, deadlineMs: 240_000 });
+    const rescored = summary.found + summary.possible > 0 ? await rescoreTraced(db, runStartedAt) : 0;
     await finishCronRun(run, {
       status: summary.stoppedEarly === 'RATE_LIMITED' ? 'partial' : 'success',
       leadsScanned: summary.claimed,
       errorCount: summary.errors,
       errors: summary.stopReason ? [summary.stopReason] : [],
-      metadata: { paced, enqueued, enqueuedListings, enqueuedLuxury, requeuedNoMatch, ...summary },
+      metadata: { paced, enqueued, enqueuedListings, enqueuedLuxury, requeuedNoMatch, rescored, ...summary },
     });
-    return NextResponse.json({ ok: true, paced, enqueued, enqueuedListings, enqueuedLuxury, requeuedNoMatch, ...summary });
+    return NextResponse.json({ ok: true, paced, enqueued, enqueuedListings, enqueuedLuxury, requeuedNoMatch, rescored, ...summary });
   } catch (e) {
     await finishCronRun(run, { status: 'failed', errorCount: 1, errors: [(e as Error).message] });
     throw e;

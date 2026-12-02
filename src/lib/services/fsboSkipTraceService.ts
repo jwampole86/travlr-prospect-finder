@@ -81,7 +81,7 @@ export async function runFsboSkipTrace(
     if (!error && candidates.length < limit) {
       const seen = new Set(candidates.map(c => c.id));
       const others = await db.from('leads').select(columns).or(queueFilter)
-        .order('luxury', { ascending: false, nullsFirst: false }).order('created_at').limit(limit + seen.size);
+        .order('luxury', { ascending: false, nullsFirst: false }).order('prospect_score', { ascending: false, nullsFirst: false }).order('created_at').limit(limit + seen.size);
       error = others.error;
       candidates = [...candidates, ...(others.data ?? []).filter(c => !seen.has(c.id))].slice(0, limit);
     }

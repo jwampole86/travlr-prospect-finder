@@ -52,6 +52,9 @@ export async function skipTracePace(key: string | undefined, max: number, opts: 
     const client = db(); if (!client) return fallback;
     const { data } = await client.from('api_quota_state').select('remaining,resets_at,observed_at').eq('service', serviceId(key)).maybeSingle();
     if (!data) return fallback;
+    // The allowance has renewed since this reading, so it says nothing about now. A small run records the new allowance (from the
+    // provider's response headers) and the next run is paced normally, instead of waiting for the slow re-check below.
+    if (data.resets_at && Date.parse(data.resets_at) < Date.now()) return fallback;
     const remaining = Number(data.remaining) - SKIPTRACE_RESERVE - (opts.held ?? 0);
     // A low reading that has not been refreshed for a while may be from before an upgrade, so let one small run re-check it.
     if (remaining <= 0) return Date.now() - Date.parse(data.observed_at) > PROBE_MINUTES * 60_000 ? 1 : 0;
