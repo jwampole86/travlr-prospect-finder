@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fail, sellerContext } from '@/lib/seller/api';
 import { parseSettingsPatch } from '@/lib/dualAnalysis/campaignSettings';
-import { effectiveReadiness, loadSettings, saveSettings } from '@/lib/dualAnalysis/campaignService';
+import { effectiveReadiness, loadSettings, preflight, saveSettings } from '@/lib/dualAnalysis/campaignService';
 
 const who = (actor: { user: { email?: string | null; id: string } }) => String(actor.user.email || actor.user.id);
 
@@ -11,7 +11,8 @@ export async function GET(req: NextRequest) {
   if ('error' in ctx) return ctx.error;
   const settings = await loadSettings(ctx.db, ctx.orgId);
   const checklist = effectiveReadiness(settings);
-  return NextResponse.json({ settings, checklist, blockers: checklist.filter((c) => c.blocking && !c.done).map((c) => c.label), postalAddressFromEnv: !settings.postalAddress && !!process.env.COMPANY_POSTAL_ADDRESS }, { headers: { 'cache-control': 'no-store' } });
+  const readiness = await preflight(ctx.db, settings, ctx.orgId).catch(() => null);
+  return NextResponse.json({ settings, checklist, blockers: checklist.filter((c) => c.blocking && !c.done).map((c) => c.label), postalAddressFromEnv: !settings.postalAddress && !!process.env.COMPANY_POSTAL_ADDRESS, preflight: readiness }, { headers: { 'cache-control': 'no-store' } });
 }
 
 /**
@@ -27,5 +28,6 @@ export async function PUT(req: NextRequest) {
   try { await saveSettings(ctx.db, ctx.orgId, parsed.patch, who(ctx.actor)); } catch (e) { return fail(e instanceof Error ? e.message : 'Could not save the settings.', 500); }
   const settings = await loadSettings(ctx.db, ctx.orgId);
   const checklist = effectiveReadiness(settings);
-  return NextResponse.json({ settings, checklist, blockers: checklist.filter((c) => c.blocking && !c.done).map((c) => c.label) });
+  const readiness = await preflight(ctx.db, settings, ctx.orgId).catch(() => null);
+  return NextResponse.json({ settings, checklist, blockers: checklist.filter((c) => c.blocking && !c.done).map((c) => c.label), postalAddressFromEnv: !settings.postalAddress && !!process.env.COMPANY_POSTAL_ADDRESS, preflight: readiness });
 }

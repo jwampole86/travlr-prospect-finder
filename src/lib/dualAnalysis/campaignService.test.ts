@@ -67,7 +67,9 @@ class Query {
   async single() { const r = this.run(); return { data: r.data?.[0] ?? null, error: r.error }; }
   then(resolve: (v: unknown) => void) { resolve(this.run()); }
 }
-const db = { from: (t: string) => new Query(t) };
+const rpcCalls: Array<{ fn: string; args: Record<string, unknown> }> = [];
+let rpcResult: unknown = [];
+const db = { from: (t: string) => new Query(t), rpc: async (fn: string, args: Record<string, unknown>) => { rpcCalls.push({ fn, args }); return { data: rpcResult, error: null }; } };
 
 // ─── Mocks for everything outside the database ─────────────────────────────────────────────────────────────────────
 vi.mock('server-only', () => ({}));
@@ -78,7 +80,7 @@ let windowOpen = true;
 vi.mock('@/lib/services/estimateOutreachSms', () => ({ inSendWindow: () => windowOpen, firstNameOf: (l: { owner_name?: string | null; verified_owner?: boolean }) => (l.verified_owner && l.owner_name ? l.owner_name.split(' ')[0] : null) }));
 vi.mock('@/lib/services/smsConsent', () => ({ toE164: (v: string) => (/^\+?\d{10,}$/.test(v.replace(/\D/g, '')) ? `+1${v.replace(/\D/g, '').slice(-10)}` : null) }));
 
-import { approveMessage, enrollLeads, loadSettings, onAnalysisConfirmed, pickLeadsToEnroll, runTick, saveSettings, skipMessage, stopEnrollment } from './campaignService';
+import { approveBatch, approveMessage, capRemaining, enrollLeads, preflight, sendTestEmail, loadSettings, onAnalysisConfirmed, pickLeadsToEnroll, runTick, saveSettings, skipMessage, stopEnrollment } from './campaignService';
 
 const DAY = 86_400_000;
 const T0 = new Date('2026-12-01T15:00:00Z');
@@ -97,6 +99,7 @@ const completeSettings = () => saveSettings(db as never, null, { mode: 'approval
 
 beforeEach(() => {
   for (const k of Object.keys(store)) delete store[k];
+  rpcCalls.length = 0; rpcResult = [];
   counter = 0; windowOpen = true; send.mockReset(); send.mockResolvedValue({ data: { id: 'resend-1' }, error: null });
   vi.unstubAllGlobals();
   delete process.env.COMPANY_POSTAL_ADDRESS;
@@ -136,10 +139,27 @@ describe('enrollLeads', () => {
     expect(store.campaign_enrollments[0]).toMatchObject({ lead_id: 'B', path: 'sell_only' });
   });
 
-  it('picks the best leads: highest score first, with an email, not unsubscribed, not contacted, not already enrolled', async () => {
-    store.leads = [leadRow({ id: 'low', prospect_score: 20 }), leadRow({ id: 'high', prospect_score: 90 }), leadRow({ id: 'unsub', prospect_score: 99, email_opt_in: false }), leadRow({ id: 'contacted', prospect_score: 95, outreach_status: 'CONTACTED' }), leadRow({ id: 'mid', prospect_score: 50 }), leadRow({ id: 'enrolled', prospect_score: 97 })];
-    await enrollLeads(db as never, { orgId: null, sequence: 'seq1', leadIds: ['enrolled'], by: 'a' });
-    expect(await pickLeadsToEnroll(db as never, { orgId: null, sequence: 'seq1', limit: 2 })).toEqual(['high', 'mid']);
+  it('picks leads through the database function, using the audience policy from the settings', async () => {
+    rpcResult = [{ lead_id: 'high' }, { lead_id: 'mid' }];
+    await saveSettings(db as never, null, { audiencePolicy: 'current_residents' }, 'a');
+    expect(await pickLeadsToEnroll(db as never, { orgId: null, sequence: 'seq1', limit: 2, state: 'CO' })).toEqual(['high', 'mid']);
+    expect(rpcCalls[0]).toEqual({ fn: 'campaign_pick_leads', args: { p_sequence: 'seq1', p_limit: 2, p_state: 'CO', p_policy: 'current_residents' } });
+    expect(await pickLeadsToEnroll(db as never, { orgId: null, sequence: 'seq2', limit: 5, policy: 'verified_owners' })).toEqual(['high', 'mid']);
+    expect(rpcCalls[1].args).toMatchObject({ p_sequence: 'seq2', p_state: null, p_policy: 'verified_owners' });
+  });
+
+  it('uses a traced email only when the audience policy allows it', async () => {
+    const traced = (over: Row = {}): Row => leadRow({ owner_email: null, verified_owner: false, skip_trace_result: { confidence: 'MEDIUM', primary: { matchType: 'CURRENT_RESIDENT', emails: ['resident@example.com'] } }, ...over });
+    store.leads = [traced({ id: 'R' }), traced({ id: 'V', verified_owner: true }), traced({ id: 'P', skip_trace_result: { confidence: 'LOW', primary: { matchType: 'PREVIOUS_RESIDENT', emails: ['old@example.com'] } } })];
+    const strict = await enrollLeads(db as never, { orgId: null, sequence: 'seq1', leadIds: ['R', 'V', 'P'], by: 'a', policy: 'verified_owners' });
+    expect(strict.enrolled).toBe(1);
+    expect(strict.skipped.map((x) => x.leadId).sort()).toEqual(['P', 'R']);
+    expect(strict.skipped.find((x) => x.leadId === 'R')?.reason).toMatch(/owner is not verified/);
+    const broad = await enrollLeads(db as never, { orgId: null, sequence: 'seq1', leadIds: ['R', 'V', 'P'], by: 'a', policy: 'current_residents' });
+    expect(broad.enrolled).toBe(1);
+    expect(broad.alreadyEnrolled).toBe(1);
+    expect(broad.skipped.map((x) => x.leadId)).toEqual(['P']);
+    expect(broad.skipped[0].reason).toMatch(/previous resident or a low-confidence/);
   });
 });
 
@@ -380,6 +400,138 @@ describe('skipMessage and stopEnrollment', () => {
     await stopEnrollment(db as never, store.campaign_enrollments[0].id as string, 'call_booked', at(3.2));
     expect(store.campaign_messages.find((m) => m.id === pendingId)).toMatchObject({ status: 'skipped' });
     expect(store.campaign_enrollments[0]).toMatchObject({ status: 'stopped', stop_event: 'call_booked' });
+  });
+});
+
+// ─── Launch readiness: caps, batches, test sends, readiness data ───────────────────────────────────────────────────
+describe('daily caps', () => {
+  async function queueMany(n: number) {
+    await completeSettings();
+    store.leads = Array.from({ length: n }, (_, i) => leadRow({ id: `B${i}`, owner_email: `lead${i}@example.com`, prospect_score: 100 - i }));
+    await enrollLeads(db as never, { orgId: null, sequence: 'seq1', leadIds: store.leads.map((l) => String(l.id)), by: 'a', now: T0 });
+    await runTick(db as never, { orgId: null, now: at(0) });
+  }
+
+  it('counts what was sent in the last 24 hours only, per channel', async () => {
+    const settings = await loadSettings(db as never, null);
+    store.campaign_messages = [
+      { id: 'a', channel: 'email', status: 'sent', sent_at: at(0).toISOString() }, { id: 'b', channel: 'email', status: 'sent', sent_at: at(-2).toISOString() },
+      { id: 'c', channel: 'sms', status: 'sent', sent_at: at(0).toISOString() }, { id: 'd', channel: 'email', status: 'failed', sent_at: at(0).toISOString() },
+    ];
+    expect(await capRemaining(db as never, { ...settings, dailyEmailCap: 10 }, 'email', null, at(0.5))).toEqual({ cap: 10, sent: 1, remaining: 9 });
+    expect(await capRemaining(db as never, { ...settings, dailySmsCap: 1 }, 'sms', null, at(0.5))).toEqual({ cap: 1, sent: 1, remaining: 0 });
+  });
+
+  it('refuses to send past the daily email cap, and leaves the message waiting', async () => {
+    await queueMany(3);
+    await saveSettings(db as never, null, { dailyEmailCap: 1 }, 'a');
+    const ids = store.campaign_messages.map((m) => m.id as string);
+    expect(await approveMessage(db as never, { id: ids[0], orgId: null, by: 'a', req: req(), now: at(0.1) })).toMatchObject({ ok: true });
+    const second = await approveMessage(db as never, { id: ids[1], orgId: null, by: 'a', req: req(), now: at(0.2) });
+    expect(second).toMatchObject({ ok: false, status: 429 });
+    expect((second as { error: string }).error).toMatch(/limit of 1 per 24 hours/);
+    expect(store.campaign_messages.find((m) => m.id === ids[1])).toMatchObject({ status: 'pending_approval', decided_at: null });
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows a cap of 0 to pause all sending', async () => {
+    await queueMany(1);
+    await saveSettings(db as never, null, { dailyEmailCap: 0 }, 'a');
+    expect(await approveMessage(db as never, { id: store.campaign_messages[0].id as string, orgId: null, by: 'a', req: req(), now: at(0.1) })).toMatchObject({ ok: false, status: 429 });
+  });
+});
+
+describe('approveBatch', () => {
+  async function queueMany(n: number) {
+    await completeSettings();
+    store.leads = Array.from({ length: n }, (_, i) => leadRow({ id: `B${i}`, owner_email: `lead${i}@example.com`, prospect_score: 100 - i }));
+    await enrollLeads(db as never, { orgId: null, sequence: 'seq1', leadIds: store.leads.map((l) => String(l.id)), by: 'a', now: T0 });
+    await runTick(db as never, { orgId: null, now: at(0) });
+  }
+
+  it('sends the next messages in order, up to the limit, and reports the result', async () => {
+    await queueMany(5);
+    const r = await approveBatch(db as never, { orgId: null, by: 'admin', req: req(), limit: 3, now: at(0.1), paceMs: 0 });
+    expect(r).toEqual({ attempted: 3, sent: 3, failed: 0, skipped: 0, stoppedBecause: null });
+    expect(send).toHaveBeenCalledTimes(3);
+    expect(store.campaign_messages.filter((m) => m.status === 'sent')).toHaveLength(3);
+    expect(store.campaign_messages.filter((m) => m.status === 'pending_approval')).toHaveLength(2);
+  });
+
+  it('stops when the daily cap is reached instead of trying every message', async () => {
+    await queueMany(5);
+    await saveSettings(db as never, null, { dailyEmailCap: 2 }, 'a');
+    const r = await approveBatch(db as never, { orgId: null, by: 'admin', req: req(), limit: 5, now: at(0.1), paceMs: 0 });
+    expect(r.sent).toBe(2);
+    expect(r.stoppedBecause).toMatch(/limit of 2 per 24 hours/);
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops at once, sending nothing, while the launch checklist is incomplete', async () => {
+    await queueMany(3);
+    await saveSettings(db as never, null, { attorneyReviewed: false }, 'a');
+    const r = await approveBatch(db as never, { orgId: null, by: 'admin', req: req(), limit: 3, now: at(0.1), paceMs: 0 });
+    expect(r).toMatchObject({ sent: 0, attempted: 1 });
+    expect(r.stoppedBecause).toMatch(/checklist/i);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('counts a provider failure and carries on with the rest', async () => {
+    await queueMany(3);
+    send.mockResolvedValueOnce({ data: null, error: { message: 'rate limited' } });
+    const r = await approveBatch(db as never, { orgId: null, by: 'admin', req: req(), limit: 3, now: at(0.1), paceMs: 0 });
+    expect(r).toMatchObject({ attempted: 3, sent: 2, failed: 1, stoppedBecause: null });
+  });
+
+  it('limits one batch to 100 messages and does nothing when the queue is empty', async () => {
+    expect(await approveBatch(db as never, { orgId: null, by: 'admin', req: req(), limit: 500, paceMs: 0 })).toEqual({ attempted: 0, sent: 0, failed: 0, skipped: 0, stoppedBecause: null });
+  });
+});
+
+describe('sendTestEmail', () => {
+  it('sends a clearly marked sample to the given address, and never touches a lead or the log', async () => {
+    await completeSettings();
+    const r = await sendTestEmail(db as never, { orgId: null, to: 'me@avyropro.ai', stepId: 's2-email-1', variant: 'B' });
+    expect(r).toMatchObject({ ok: true, messageId: 'resend-1' });
+    const arg = send.mock.calls[0][0];
+    expect(arg.to).toEqual(['me@avyropro.ai']);
+    expect(arg.subject).toBe('[TEST] Sell + Earn is the stronger option for your property');
+    expect(arg.text).toContain('This is a test with an invented sample property.');
+    expect(arg.text).toContain('Recommended path: Sell + Earn');
+    expect(arg.html).toContain('1 Main St, Denver, CO 80202');
+    expect(store.outreach_history ?? []).toHaveLength(0);
+    expect(store.campaign_messages ?? []).toHaveLength(0);
+    expect(store.email_unsubscribe_tokens ?? []).toHaveLength(0);
+  });
+
+  it('says what is missing instead of sending a half-filled email', async () => {
+    const r = await sendTestEmail(db as never, { orgId: null, to: 'me@avyropro.ai', stepId: 's1-email-1', variant: 'A' });
+    expect(r).toMatchObject({ ok: false });
+    expect((r as { errors: string[] }).errors.join(' ')).toMatch(/postal address|ctaUrl/);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('only sends email steps, and reports a provider error', async () => {
+    await completeSettings();
+    expect(await sendTestEmail(db as never, { orgId: null, to: 'me@avyropro.ai', stepId: 's1-sms-1', variant: 'A' })).toMatchObject({ ok: false });
+    send.mockResolvedValueOnce({ data: null, error: { message: 'domain not verified' } });
+    expect(await sendTestEmail(db as never, { orgId: null, to: 'me@avyropro.ai', stepId: 's1-email-1', variant: 'A' })).toEqual({ ok: false, errors: ['domain not verified'] });
+  });
+});
+
+describe('preflight', () => {
+  it('reports which configuration is present (never its values), the audience counts and what went out in 24 hours', async () => {
+    rpcResult = { emailable_now: 12, sms_consented: 0 };
+    process.env.RESEND_API_KEY = 'x'; process.env.RESEND_FROM_EMAIL_HOMES = 'a@b.co'; delete process.env.RESEND_WEBHOOK_SECRET; process.env.CRON_SECRET = 'y';
+    store.campaign_messages = [{ id: 'a', channel: 'email', status: 'sent', sent_at: new Date().toISOString() }];
+    const settings = await loadSettings(db as never, null);
+    const p = await preflight(db as never, { ...settings, audiencePolicy: 'current_residents' }, null);
+    expect(rpcCalls[0]).toEqual({ fn: 'campaign_audience_counts', args: { p_policy: 'current_residents' } });
+    expect(p.env).toMatchObject({ resendKey: true, sender: true, webhook: false, cron: true });
+    expect(JSON.stringify(p)).not.toContain('a@b.co');
+    expect(p.audience).toEqual({ emailable_now: 12, sms_consented: 0 });
+    expect(p.sent24h).toEqual({ email: 1, sms: 0 });
+    expect(p.caps).toEqual({ email: 100, sms: 50 });
   });
 });
 

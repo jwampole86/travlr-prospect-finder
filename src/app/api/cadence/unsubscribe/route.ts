@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
+import { outreachBrandFor } from '@/lib/brands';
 
 /**
  * GET /api/cadence/unsubscribe?token=xxx
@@ -26,14 +26,18 @@ export async function GET(req: NextRequest) {
     .single();
 
   if (tokenErr || !tokenRow) {
-    return new NextResponse(unsubscribePage('Invalid or expired unsubscribe link.', false), {
+    return new NextResponse(unsubscribePage('Invalid or expired unsubscribe link.', false, 'NAVEO'), {
       status: 404,
       headers: { 'Content-Type': 'text/html' },
     });
   }
 
+  // The page names the brand the person actually heard from: sale leads were written to as NAVEO Homes.
+  const { data: leadRow } = await supabase.from('leads').select('price_type').eq('id', tokenRow.lead_id).maybeSingle();
+  const brand = outreachBrandFor(leadRow?.price_type).name;
+
   if (tokenRow.used_at) {
-    return new NextResponse(unsubscribePage('You have already unsubscribed. No further emails will be sent.', true), {
+    return new NextResponse(unsubscribePage('You have already unsubscribed. No further emails will be sent.', true, brand), {
       status: 200,
       headers: { 'Content-Type': 'text/html' },
     });
@@ -56,16 +60,16 @@ export async function GET(req: NextRequest) {
     supabase.from('cadence_send_log').update({ unsubscribed_at: new Date().toISOString() }).eq('lead_id', tokenRow.lead_id).is('unsubscribed_at', null),
   ]);
 
-  return new NextResponse(unsubscribePage('You have been unsubscribed. You will no longer receive automated emails from NAVEO Stays.', true), {
+  return new NextResponse(unsubscribePage(`You have been unsubscribed. You will no longer receive automated emails from ${brand}.`, true, brand), {
     status: 200,
     headers: { 'Content-Type': 'text/html' },
   });
 }
 
-function unsubscribePage(message: string, success: boolean): string {
+function unsubscribePage(message: string, success: boolean, brand: string): string {
   return `<!DOCTYPE html>
 <html>
-<head><title>Unsubscribe — NAVEO Stays</title>
+<head><title>Unsubscribe — ${brand}</title>
 <style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#f9fafb}
 .card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:40px;max-width:400px;text-align:center}
 h2{margin:0 0 12px;font-size:20px;color:${success ? '#16a34a' : '#dc2626'}}

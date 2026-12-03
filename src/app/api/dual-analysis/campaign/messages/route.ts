@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fail, sellerContext } from '@/lib/seller/api';
-import { approveMessage, skipMessage } from '@/lib/dualAnalysis/campaignService';
+import { approveBatch, approveMessage, skipMessage } from '@/lib/dualAnalysis/campaignService';
 
 const STATUSES = ['pending_approval', 'blocked', 'sent', 'failed', 'skipped'] as const;
 
@@ -41,17 +41,25 @@ export async function GET(req: NextRequest) {
 }
 
 /**
- * POST { id, action: "approve" | "skip" }
+ * POST { id, action: "approve" | "skip" }  or  { action: "approve_batch", limit?: 1-100, channel?: "email" | "sms" }
  * A person approves or skips one queued message. Approving sends it, but only when the scheduler is in approval mode and the launch checklist has no
  * blockers, and only if the lead is still eligible at that moment. Admin only.
  */
+export const maxDuration = 300;
+
 export async function POST(req: NextRequest) {
   const ctx = await sellerContext(req);
   if ('error' in ctx) return ctx.error;
-  const body = (await req.json().catch(() => ({}))) as { id?: unknown; action?: unknown };
+  const body = (await req.json().catch(() => ({}))) as { id?: unknown; action?: unknown; limit?: unknown; channel?: unknown };
+  const by = String(ctx.actor.user.email || ctx.actor.user.id);
+  if (body.action === 'approve_batch') {
+    const limit = Math.round(Number(body.limit ?? 25));
+    if (!(limit >= 1 && limit <= 100)) return fail('limit must be between 1 and 100.');
+    const channel = body.channel === 'email' || body.channel === 'sms' ? body.channel : undefined;
+    return NextResponse.json(await approveBatch(ctx.db, { orgId: ctx.orgId, by, req, limit, channel }));
+  }
   const id = typeof body.id === 'string' ? body.id : '';
   if (!id) return fail('id is required.');
-  const by = String(ctx.actor.user.email || ctx.actor.user.id);
   if (body.action === 'skip') {
     return (await skipMessage(ctx.db, { id, orgId: ctx.orgId, by })) ? NextResponse.json({ ok: true }) : fail('This message was already handled.', 409);
   }

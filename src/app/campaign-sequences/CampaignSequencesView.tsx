@@ -6,13 +6,15 @@ import { Card, cx } from '@/app/campaigns/shared';
 import { Field, api, btnCls, inputCls, primaryBtnCls } from '@/app/seller-pipeline/ui';
 import type { CampaignSettings } from '@/lib/dualAnalysis/campaignSettings';
 import type { ReadinessItem } from '@/lib/dualAnalysis/launchCampaign';
+import type { Preflight } from '@/lib/dualAnalysis/campaignService';
+import ReadinessPanel from './ReadinessPanel';
 
 type Status = 'pending_approval' | 'blocked' | 'sent' | 'failed' | 'skipped';
 export interface Message {
   id: string; lead_id: string; step_id: string; variant: string; channel: 'email' | 'sms'; campaign_name: string; status: Status; subject: string | null; body: string | null;
   reasons: string[]; due_at: string; decided_by: string | null; decided_at: string | null; sent_at: string | null; address: string;
 }
-interface SettingsResponse { settings: CampaignSettings; checklist: ReadinessItem[]; blockers: string[]; postalAddressFromEnv: boolean }
+interface SettingsResponse { settings: CampaignSettings; checklist: ReadinessItem[]; blockers: string[]; postalAddressFromEnv: boolean; preflight: Preflight | null }
 interface MessagesResponse { items: Message[]; counts: Record<Status, number>; activeEnrollments: number }
 
 const TABS: Array<{ id: Status; label: string }> = [
@@ -109,6 +111,15 @@ export default function CampaignSequencesView() {
 
       {form && cfg && (
         <div className="grid lg:grid-cols-2 gap-5">
+          <ReadinessPanel
+            preflight={cfg.preflight}
+            policy={form.audiencePolicy} dailyEmailCap={form.dailyEmailCap} dailySmsCap={form.dailySmsCap}
+            onChange={(patch) => setForm({ ...form, ...patch })}
+            canSend={modeOn && !blocked} pendingEmails={data?.counts.pending_approval ?? 0}
+            onSent={(m) => { setError(null); setBlockers([]); setNotice(m); loadSettings(); loadMessages(tab); }}
+            onError={(m, b) => { setNotice(null); setError(m); setBlockers(b ?? []); }}
+            disabled={busy !== null}
+          />
           <Card className="p-5 space-y-3">
             <p className="text-sm font-semibold">Settings</p>
             <div className="flex gap-2" role="radiogroup" aria-label="Scheduler mode">
@@ -161,7 +172,7 @@ export default function CampaignSequencesView() {
                 <Field label="State" className="w-20"><input className={inputCls} value={pickState} maxLength={2} placeholder="All" onChange={(e) => setPickState(e.target.value.toUpperCase())} aria-label="State" /></Field>
                 <button type="button" className={btnCls} onClick={enroll} disabled={busy !== null}>{busy === 'enroll' ? <Loader2 size={14} className="animate-spin" /> : <UserPlus size={14} />}Enroll top leads</button>
               </div>
-              <p className="text-[11px] text-muted-foreground">Picks the highest-scoring leads with an email address who have not unsubscribed. Enrolling sends nothing. Agent outreach (sequence 3) is sent from the Partners tab.</p>
+              <p className="text-[11px] text-muted-foreground">Picks the highest-scoring leads that can be emailed under the audience policy above and have not unsubscribed. Enrolling sends nothing. Agent outreach (sequence 3) is sent from the Partners tab.</p>
               <button type="button" className={btnCls} onClick={runNow} disabled={busy !== null || !modeOn} title={!modeOn ? 'Turn the scheduler on first' : undefined}>{busy === 'run' ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />}Run the scheduler now</button>
             </Card>
           </div>

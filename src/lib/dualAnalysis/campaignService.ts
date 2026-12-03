@@ -6,13 +6,16 @@ import { getResendClient, getResendFrom } from '@/lib/email/resend';
 import { firstNameOf, inSendWindow } from '@/lib/services/estimateOutreachSms';
 import { toE164 } from '@/lib/services/smsConsent';
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
+import { EMAIL_REASON_TEXT, resolveEmail, type AudiencePolicy } from './campaignAudience';
 import { buildCampaignEmail } from './campaignEmail';
 import { evaluateEnrollment, stopEventFor, type RunnerEnrollment, type RunnerLead } from './campaignRunner';
 import { DEFAULT_SETTINGS, SETTING_COLUMNS, readinessFor, type CampaignSettings } from './campaignSettings';
 import { CAMPAIGN_STEPS_BY_ID, launchBlockers, renderLaunchStep, smsDecision, smsKindFor, type CampaignStep, type SequenceId, type StopEvent, type Variant } from './launchCampaign';
 import { LAUNCH_TEMPLATES_BY_ID } from './launchTemplates';
 import { METHODOLOGY_PATH, isSendable, type DualAnalysisRecord } from './leadDualAnalysis';
+import { buildFromInputs } from './draft';
 import type { DualPath } from './pathRecommendation';
+import { markReviewed } from './leadDualAnalysis';
 
 /**
  * The scheduler's database side: settings, enrollment, the tick that queues due messages for approval, and the approve-and-send path. In approval
@@ -24,7 +27,7 @@ type Db = ReturnType<typeof getSupabaseAdmin>;
 type Row = Record<string, unknown>;
 
 const DAY = 86_400_000;
-const LEAD_COLUMNS = 'id, owner_email, contact_phone, email_opt_in, sms_opt_in, sms_opted_out_at, state, city, price_type, street_address, address, owner_name, contact_name, verified_owner, deal_closed, prospect_score, last_contacted_at, dual_analysis, dual_path';
+const LEAD_COLUMNS = 'id, owner_email, verified_owner, ownership_record_verified, skip_trace_result, contact_phone, email_opt_in, sms_opt_in, sms_opted_out_at, state, city, price_type, street_address, address, owner_name, contact_name, verified_owner, deal_closed, prospect_score, last_contacted_at, dual_analysis, dual_path';
 const chunk = <T,>(items: T[], size = 100): T[][] => Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, i * size + size));
 const scoped = <Q,>(q: Q, orgId: string | null): Q => (orgId ? (q as unknown as { eq: (c: string, v: string) => Q }).eq('organization_id', orgId) : q);
 
@@ -38,6 +41,9 @@ export async function loadSettings(db: Db, orgId: string | null): Promise<Campai
     mode: r.mode === 'approval' ? 'approval' : 'off', senderName: String(r.sender_name ?? ''), analysisRequestUrl: String(r.analysis_request_url ?? ''), bookingUrl: String(r.booking_url ?? ''),
     postalAddress: String(r.postal_address ?? ''), smsOptInFormLive: r.sms_opt_in_form_live === true, stopHandlingTested: r.stop_handling_tested === true,
     attorneyReviewed: r.attorney_reviewed === true, utmLinksChecked: r.utm_links_checked === true,
+    audiencePolicy: r.audience_policy === 'current_residents' ? 'current_residents' : 'verified_owners',
+    dailyEmailCap: Number.isInteger(r.daily_email_cap) ? (r.daily_email_cap as number) : DEFAULT_SETTINGS.dailyEmailCap,
+    dailySmsCap: Number.isInteger(r.daily_sms_cap) ? (r.daily_sms_cap as number) : DEFAULT_SETTINGS.dailySmsCap,
   };
 }
 
@@ -61,11 +67,12 @@ export interface EnrollResult { enrolled: number; alreadyEnrolled: number; skipp
  * Enrolls leads in sequence 1 (owner outreach) or sequence 2 (analysis delivery, which needs a confirmed analysis). Leads already enrolled in that
  * sequence are left as they are. Sequence 3 is not scheduled here: agents are partners, not leads, and are emailed from the Partners tab.
  */
-export async function enrollLeads(db: Db, opts: { orgId: string | null; sequence: 'seq1' | 'seq2'; leadIds: string[]; by: string; now?: Date }): Promise<EnrollResult> {
+export async function enrollLeads(db: Db, opts: { orgId: string | null; sequence: 'seq1' | 'seq2'; leadIds: string[]; by: string; now?: Date; policy?: AudiencePolicy }): Promise<EnrollResult> {
   const result: EnrollResult = { enrolled: 0, alreadyEnrolled: 0, skipped: [] };
+  const policy = opts.policy ?? (await loadSettings(db, opts.orgId)).audiencePolicy;
   const startedAt = (opts.now ?? new Date()).toISOString();
   for (const ids of chunk([...new Set(opts.leadIds)])) {
-    const { data: leads } = await scoped(db.from('leads').select('id, owner_email, dual_path, dual_analysis, email_opt_in'), opts.orgId).in('id', ids);
+    const { data: leads } = await scoped(db.from('leads').select('id, owner_email, verified_owner, ownership_record_verified, skip_trace_result, dual_path, dual_analysis, email_opt_in'), opts.orgId).in('id', ids);
     const found = new Map((leads ?? []).map((l) => [String((l as Row).id), l as Row]));
     const { data: existing } = await db.from('campaign_enrollments').select('lead_id').eq('sequence', opts.sequence).in('lead_id', ids);
     const have = new Set((existing ?? []).map((e) => String((e as Row).lead_id)));
@@ -74,7 +81,8 @@ export async function enrollLeads(db: Db, opts: { orgId: string | null; sequence
       const l = found.get(id);
       if (!l) { result.skipped.push({ leadId: id, reason: 'Lead not found' }); continue; }
       if (have.has(id)) { result.alreadyEnrolled++; continue; }
-      if (!l.owner_email) { result.skipped.push({ leadId: id, reason: 'No email address' }); continue; }
+      const choice = resolveEmail(l as never, policy);
+      if (choice.email === null) { result.skipped.push({ leadId: id, reason: EMAIL_REASON_TEXT[choice.reason] }); continue; }
       if (l.email_opt_in === false) { result.skipped.push({ leadId: id, reason: 'Unsubscribed from email' }); continue; }
       if (opts.sequence === 'seq2' && !isSendable(l.dual_analysis as DualAnalysisRecord | null)) { result.skipped.push({ leadId: id, reason: 'The dual analysis has not been confirmed by a person' }); continue; }
       if (opts.sequence === 'seq1' && l.dual_path) { result.skipped.push({ leadId: id, reason: 'Already has a confirmed analysis: enroll in sequence 2 instead' }); continue; }
@@ -90,16 +98,11 @@ export async function enrollLeads(db: Db, opts: { orgId: string | null; sequence
 }
 
 /** The best leads to start sequence 1 or 2 with: highest prospect score first, with an email, not unsubscribed and not already in that sequence. */
-export async function pickLeadsToEnroll(db: Db, opts: { orgId: string | null; sequence: 'seq1' | 'seq2'; limit: number; state?: string }): Promise<string[]> {
-  let q = scoped(db.from('leads').select('id').neq('is_synthetic', true).or('email_opt_in.is.null,email_opt_in.eq.true').not('owner_email', 'is', null), opts.orgId);
-  q = opts.sequence === 'seq1' ? q.is('dual_path', null).eq('outreach_status', 'NOT_CONTACTED') : q.not('dual_path', 'is', null);
-  if (opts.state && /^[A-Z]{2}$/.test(opts.state)) q = q.eq('state', opts.state);
-  const { data } = await q.order('prospect_score', { ascending: false, nullsFirst: false }).limit(opts.limit * 3);
-  const ids = (data ?? []).map((r) => String((r as Row).id));
-  if (ids.length === 0) return [];
-  const { data: have } = await db.from('campaign_enrollments').select('lead_id').eq('sequence', opts.sequence).in('lead_id', ids);
-  const taken = new Set((have ?? []).map((r) => String((r as Row).lead_id)));
-  return ids.filter((id) => !taken.has(id)).slice(0, opts.limit);
+export async function pickLeadsToEnroll(db: Db, opts: { orgId: string | null; sequence: 'seq1' | 'seq2'; limit: number; state?: string; policy?: AudiencePolicy }): Promise<string[]> {
+  const policy = opts.policy ?? (await loadSettings(db, opts.orgId)).audiencePolicy;
+  const { data, error } = await db.rpc('campaign_pick_leads', { p_sequence: opts.sequence, p_limit: opts.limit, p_state: opts.state ?? null, p_policy: policy });
+  if (error) throw new Error(error.message);
+  return ((data ?? []) as Array<{ lead_id: string }>).map((r) => String(r.lead_id));
 }
 
 /** When a person confirms an analysis, a lead in sequence 1 moves to sequence 2. A lead that was never in sequence 1 is not enrolled automatically. */
@@ -123,7 +126,7 @@ export async function stopEnrollment(db: Db, enrollmentId: string, event: StopEv
 interface EnrollmentRow { id: string; lead_id: string; sequence: SequenceId; started_at: string; path: DualPath | null; organization_id: string | null }
 interface Snapshot { lead: RunnerLead; row: Row; record: DualAnalysisRecord | null }
 
-async function loadSnapshots(db: Db, enrollments: EnrollmentRow[], now: Date): Promise<Map<string, Snapshot>> {
+async function loadSnapshots(db: Db, enrollments: EnrollmentRow[], now: Date, policy: AudiencePolicy): Promise<Map<string, Snapshot>> {
   const leadIds = [...new Set(enrollments.map((e) => e.lead_id))];
   const enrollmentIds = enrollments.map((e) => e.id);
   const rows = new Map<string, Row>();
@@ -176,7 +179,7 @@ async function loadSnapshots(db: Db, enrollments: EnrollmentRow[], now: Date): P
     const lastInbound = inbound.get(e.lead_id);
     const lead: RunnerLead = {
       id: e.lead_id,
-      email: String(row.owner_email ?? '').trim() || null,
+      email: resolveEmail(row as never, policy).email,
       phone: toE164(String(row.contact_phone ?? '')) ?? null,
       emailOptedOut: row.email_opt_in === false,
       smsOptedOut: !!row.sms_opted_out_at,
@@ -212,14 +215,17 @@ async function loadSnapshots(db: Db, enrollments: EnrollmentRow[], now: Date): P
 const addressOf = (row: Row) => [row.street_address ?? row.address, row.city, row.state].filter(Boolean).join(', ');
 
 /** A renderer for one lead. The analysis link points at the public methodology page: there is no per-owner analysis page yet, and the numbers are in the email itself. */
-function rendererFor(settings: CampaignSettings, snap: Snapshot, sequence: SequenceId) {
-  const brand = outreachBrandFor(String(snap.row.price_type ?? '')) ?? OUTREACH_BRANDS.homes;
-  const methodology = `${BRAND.appUrl}${METHODOLOGY_PATH}`;
-  const links = {
-    ctaUrl: sequence === 'seq1' ? settings.analysisRequestUrl || undefined : methodology,
+function linksFor(settings: CampaignSettings, sequence: SequenceId) {
+  return {
+    ctaUrl: sequence === 'seq1' ? settings.analysisRequestUrl || undefined : `${BRAND.appUrl}${METHODOLOGY_PATH}`,
     secondaryUrl: settings.bookingUrl || undefined,
     postalAddress: settings.postalAddress || process.env.COMPANY_POSTAL_ADDRESS || undefined,
   };
+}
+
+function rendererFor(settings: CampaignSettings, snap: Snapshot, sequence: SequenceId) {
+  const brand = outreachBrandFor(String(snap.row.price_type ?? '')) ?? OUTREACH_BRANDS.homes;
+  const links = linksFor(settings, sequence);
   const contactName = firstNameOf({
     id: String(snap.row.id), address: null, city: null, state: null, zip: null, owner_name: (snap.row.owner_name as string | null) ?? null, contact_name: null, contact_phone: null,
     verified_owner: snap.row.verified_owner === true, verified_number: null, source: null, sms_opt_in: null, sms_opted_out_at: null,
@@ -242,7 +248,7 @@ export async function runTick(db: Db, opts: { orgId: string | null; now?: Date; 
   const enrollments = (data ?? []) as EnrollmentRow[];
   summary.enrollments = enrollments.length;
   if (enrollments.length === 0) return summary;
-  const snaps = await loadSnapshots(db, enrollments, now);
+  const snaps = await loadSnapshots(db, enrollments, now, settings.audiencePolicy);
 
   const handled = new Map<string, string[]>();
   for (const ids of chunk(enrollments.map((e) => e.id))) {
@@ -305,11 +311,15 @@ export async function approveMessage(db: Db, opts: { id: string; orgId: string |
   const enrollment = enr as (EnrollmentRow & { status: string }) | null;
   if (!enrollment || enrollment.status !== 'active') return await closeOut(db, m, 'skipped', ['The sequence is no longer active.'], opts.by, now);
 
-  const snap = (await loadSnapshots(db, [enrollment], now)).get(enrollment.id);
+  const snap = (await loadSnapshots(db, [enrollment], now, settings.audiencePolicy)).get(enrollment.id);
   if (!snap) return await closeOut(db, m, 'skipped', ['The lead no longer exists.'], opts.by, now);
   const stop = stopEventFor(enrollment.sequence, snap.lead);
   if (stop) { await stopEnrollment(db, enrollment.id, stop, now); return { ok: false, status: 409, error: `Not sent: the lead is no longer eligible (${stop.replace(/_/g, ' ')}).` }; }
   if (step.channel === 'email' && snap.lead.emailOptedOut) return await closeOut(db, m, 'skipped', ['The lead unsubscribed.'], opts.by, now);
+
+  const capCheck = await capRemaining(db, settings, step.channel, opts.orgId, now);
+  if (capCheck.remaining <= 0) return { ok: false, status: 429, error: `The ${step.channel === 'email' ? 'email' : 'text'} limit of ${capCheck.cap} per 24 hours is reached. Raise it in the settings when you are ready to send more.` };
+  if (step.channel === 'email' && !snap.lead.email) return await closeOut(db, m, 'skipped', ['No email address is allowed for this lead under the current audience policy.'], opts.by, now);
 
   // Claim the message so two people cannot send it at once.
   const { data: claimed } = await db.from('campaign_messages').update({ decided_by: opts.by, decided_at: now.toISOString() }).eq('id', opts.id).eq('status', 'pending_approval').is('decided_at', null).select('id');
@@ -372,6 +382,88 @@ async function release(db: Db, m: Row, reasons: string[], retryable: boolean): P
 export async function skipMessage(db: Db, opts: { id: string; orgId: string | null; by: string; now?: Date }): Promise<boolean> {
   const { data } = await scoped(db.from('campaign_messages').update({ status: 'skipped', reasons: ['Skipped by a person.'], decided_by: opts.by, decided_at: (opts.now ?? new Date()).toISOString() }).eq('id', opts.id).eq('status', 'pending_approval'), opts.orgId).select('id');
   return !!data && data.length > 0;
+}
+
+// ─── Caps, batches, test sends and the readiness snapshot ────────────────────
+
+/** How many more of a channel may go out in the rolling 24 hours. */
+export async function capRemaining(db: Db, settings: CampaignSettings, channel: 'email' | 'sms', orgId: string | null, now = new Date()): Promise<{ cap: number; sent: number; remaining: number }> {
+  const cap = channel === 'email' ? settings.dailyEmailCap : settings.dailySmsCap;
+  const since = new Date(now.getTime() - DAY).toISOString();
+  const { count } = await scoped(db.from('campaign_messages').select('id', { count: 'exact', head: true }).eq('channel', channel).eq('status', 'sent').gte('sent_at', since), orgId);
+  const sent = count ?? 0;
+  return { cap, sent, remaining: Math.max(0, cap - sent) };
+}
+
+export interface BatchResult { attempted: number; sent: number; failed: number; skipped: number; stoppedBecause: string | null }
+
+/**
+ * Approves the next queued messages one after another, for a campaign too big to approve one by one. Every message still passes every check
+ * (checklist, caps, the lead's current status), and the batch stops at the first thing that blocks everything: the checklist, the scheduler being
+ * off, or a daily cap. Emails are paced to stay within the email provider's rate limit.
+ */
+export async function approveBatch(db: Db, opts: { orgId: string | null; by: string; req: NextRequest; limit: number; channel?: 'email' | 'sms'; now?: Date; paceMs?: number }): Promise<BatchResult> {
+  const out: BatchResult = { attempted: 0, sent: 0, failed: 0, skipped: 0, stoppedBecause: null };
+  let q = scoped(db.from('campaign_messages').select('id, channel').eq('status', 'pending_approval'), opts.orgId);
+  if (opts.channel) q = q.eq('channel', opts.channel);
+  const { data } = await q.order('due_at').limit(Math.max(1, Math.min(opts.limit, 100)));
+  const pace = opts.paceMs ?? 500;
+  for (const row of (data ?? []) as Row[]) {
+    const r = await approveMessage(db, { id: String(row.id), orgId: opts.orgId, by: opts.by, req: opts.req, now: opts.now });
+    out.attempted++;
+    if (r.ok) { out.sent++; if (row.channel === 'email' && pace > 0) await new Promise((res) => setTimeout(res, pace)); continue; }
+    if (r.status === 422 || r.status === 429 || (r.status === 409 && /scheduler is off/i.test(r.error))) { out.stoppedBecause = r.error; break; }
+    if (r.status >= 500) out.failed++; else out.skipped++;
+  }
+  return out;
+}
+
+const SAMPLE_INPUTS = {
+  eligibility: 'eligible', conditionNote: '', conditionalShort: false, value: 820_000, months: 4, occupancy: 62, adr: 285, expenseRatio: 44, setup: 0,
+  ready: true, needsFastSale: false, investorBuyer: false, trailingNet12m: null,
+} as const;
+
+/**
+ * Sends one campaign email, filled with an invented sample property, to the signed-in admin only, so the real sender, the subject, the footer and the
+ * unsubscribe link can be checked in a real inbox before a big send. Never touches a lead and is not counted against the daily cap.
+ */
+export async function sendTestEmail(db: Db, opts: { orgId: string | null; to: string; stepId: string; variant: Variant }): Promise<{ ok: true; messageId: string | null; subject: string } | { ok: false; errors: string[] }> {
+  const settings = await loadSettings(db, opts.orgId);
+  const step = CAMPAIGN_STEPS_BY_ID[opts.stepId];
+  if (!step || step.channel !== 'email') return { ok: false, errors: ['Choose an email step.'] };
+  const sample = markReviewed(buildFromInputs({ ...SAMPLE_INPUTS }), { reviewer: 'test@avyropro.ai' });
+  const out = renderLaunchStep(step, opts.variant, { contactName: 'Dana', address: '12 Alpine Way, Breckenridge, CO (sample)', senderName: settings.senderName || 'Your name', brand: OUTREACH_BRANDS.homes, record: sample }, linksFor(settings, step.sequence));
+  if (!out.ok) return { ok: false, errors: out.errors };
+  const subject = `[TEST] ${out.subject ?? ''}`;
+  const { html, text } = buildCampaignEmail(`This is a test with an invented sample property. Nothing was sent to a lead.\n\n${out.body}`, `${BRAND.appUrl}/api/cadence/unsubscribe?token=test-message`);
+  try {
+    const sent = await getResendClient().emails.send({ from: getResendFrom(OUTREACH_BRANDS.homes.name), to: [opts.to], subject, html, text, tags: [{ name: 'campaign', value: `TEST-${out.campaignName}`.slice(0, 256) }] });
+    if (sent.error) return { ok: false, errors: [sent.error.message] };
+    return { ok: true, messageId: sent.data?.id ?? null, subject };
+  } catch (e) { return { ok: false, errors: [e instanceof Error ? e.message : 'The test email could not be sent.'] }; }
+}
+
+export interface Preflight {
+  env: { resendKey: boolean; sender: boolean; webhook: boolean; cron: boolean; twilio: boolean; siteUrl: string };
+  audience: Record<string, number> | null;
+  sent24h: { email: number; sms: number };
+  caps: { email: number; sms: number };
+}
+
+/** Everything the readiness panel shows besides the checklist: configuration present (never its values), audience size and what has gone out. */
+export async function preflight(db: Db, settings: CampaignSettings, orgId: string | null): Promise<Preflight> {
+  const { data } = await db.rpc('campaign_audience_counts', { p_policy: settings.audiencePolicy });
+  const [email, sms] = await Promise.all([capRemaining(db, settings, 'email', orgId), capRemaining(db, settings, 'sms', orgId)]);
+  const e = process.env;
+  return {
+    env: {
+      resendKey: !!e.RESEND_API_KEY, sender: !!(e.RESEND_FROM_EMAIL_HOMES || e.RESEND_FROM_EMAIL), webhook: !!e.RESEND_WEBHOOK_SECRET, cron: !!e.CRON_SECRET,
+      twilio: !!(e.TWILIO_ACCOUNT_SID && e.TWILIO_AUTH_TOKEN && (e.TWILIO_FROM_NUMBER || e.TWILIO_MESSAGING_SERVICE_SID)), siteUrl: BRAND.appUrl,
+    },
+    audience: (data as Record<string, number> | null) ?? null,
+    sent24h: { email: email.sent, sms: sms.sent },
+    caps: { email: email.cap, sms: sms.cap },
+  };
 }
 
 export type { SequenceId };

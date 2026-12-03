@@ -3,12 +3,12 @@ import { NextRequest } from 'next/server';
 
 const svc = {
   loadSettings: vi.fn(), saveSettings: vi.fn(), effectiveReadiness: vi.fn(), enrollLeads: vi.fn(), pickLeadsToEnroll: vi.fn(),
-  approveMessage: vi.fn(), skipMessage: vi.fn(), runTick: vi.fn(), stopEnrollment: vi.fn(),
+  approveMessage: vi.fn(), skipMessage: vi.fn(), runTick: vi.fn(), stopEnrollment: vi.fn(), preflight: vi.fn(), approveBatch: vi.fn(), sendTestEmail: vi.fn(),
 };
 vi.mock('@/lib/dualAnalysis/campaignService', () => ({
   loadSettings: (...a: unknown[]) => svc.loadSettings(...a), saveSettings: (...a: unknown[]) => svc.saveSettings(...a), effectiveReadiness: (...a: unknown[]) => svc.effectiveReadiness(...a),
   enrollLeads: (...a: unknown[]) => svc.enrollLeads(...a), pickLeadsToEnroll: (...a: unknown[]) => svc.pickLeadsToEnroll(...a), approveMessage: (...a: unknown[]) => svc.approveMessage(...a),
-  skipMessage: (...a: unknown[]) => svc.skipMessage(...a), runTick: (...a: unknown[]) => svc.runTick(...a), stopEnrollment: (...a: unknown[]) => svc.stopEnrollment(...a),
+  skipMessage: (...a: unknown[]) => svc.skipMessage(...a), preflight: (...a: unknown[]) => svc.preflight(...a), approveBatch: (...a: unknown[]) => svc.approveBatch(...a), sendTestEmail: (...a: unknown[]) => svc.sendTestEmail(...a), runTick: (...a: unknown[]) => svc.runTick(...a), stopEnrollment: (...a: unknown[]) => svc.stopEnrollment(...a),
 }));
 
 const chain = (result: unknown): unknown => new Proxy({}, { get: (_t, p: string) => (p === 'then' ? (res: (v: unknown) => void) => res(result) : () => chain(result)) });
@@ -25,6 +25,7 @@ import { GET as settingsGet, PUT as settingsPut } from './campaign/settings/rout
 import { POST as enroll } from './campaign/enroll/route';
 import { GET as messagesGet, POST as messagesPost } from './campaign/messages/route';
 import { POST as stop } from './campaign/stop/route';
+import { POST as testSend } from './campaign/test-send/route';
 import { POST as run } from './campaign/run/route';
 import { GET as cron } from '../cron/campaign-sequences/route';
 
@@ -36,6 +37,7 @@ beforeEach(() => {
   for (const f of Object.values(svc)) f.mockReset();
   denied = false;
   svc.loadSettings.mockResolvedValue({ mode: 'off', senderName: '' });
+  svc.preflight.mockResolvedValue({ env: { resendKey: true }, audience: { emailable_now: 1 }, sent24h: { email: 0, sms: 0 }, caps: { email: 100, sms: 50 } });
   svc.effectiveReadiness.mockReturnValue([{ id: 'postal-address', label: 'Postal address', done: false, blocking: true }, { id: 'utm-links', label: 'UTM links', done: false, blocking: false }]);
   dbResult.rows = []; dbResult.enrollmentRows = [];
 });
@@ -63,6 +65,24 @@ describe('campaign settings route', () => {
     expect((await as(settingsGet)(r('GET'))).status).toBe(403);
     expect((await as(settingsPut)(r('PUT', { mode: 'off' }))).status).toBe(403);
     expect(svc.saveSettings).not.toHaveBeenCalled();
+  });
+});
+
+describe('campaign settings route: readiness data and new settings', () => {
+  it('returns the readiness snapshot with the settings, and still answers if it cannot be computed', async () => {
+    expect((await j(await as(settingsGet)(r('GET')))).preflight).toMatchObject({ audience: { emailable_now: 1 }, caps: { email: 100 } });
+    svc.preflight.mockRejectedValue(new Error('rpc missing'));
+    const res = await as(settingsGet)(r('GET'));
+    expect(res.status).toBe(200);
+    expect((await j(res)).preflight).toBeNull();
+  });
+
+  it('accepts the audience policy and daily caps, and rejects bad ones', async () => {
+    expect((await as(settingsPut)(r('PUT', { audiencePolicy: 'current_residents', dailyEmailCap: 250, dailySmsCap: 0 }))).status).toBe(200);
+    expect(svc.saveSettings).toHaveBeenCalledWith(db, 'org-1', { audiencePolicy: 'current_residents', dailyEmailCap: 250, dailySmsCap: 0 }, 'admin@avyropro.ai');
+    for (const bad of [{ audiencePolicy: 'everyone' }, { dailyEmailCap: -1 }, { dailyEmailCap: 1.5 }, { dailySmsCap: 99999 }, { dailyEmailCap: '100' }]) {
+      expect((await as(settingsPut)(r('PUT', bad))).status, JSON.stringify(bad)).toBe(422);
+    }
   });
 });
 
@@ -141,6 +161,53 @@ describe('campaign messages route', () => {
     expect((await as(messagesPost)(r('POST', { id: 'm1', action: 'approve' }))).status).toBe(403);
     expect((await as(messagesGet)(r('GET'))).status).toBe(403);
     expect(svc.approveMessage).not.toHaveBeenCalled();
+  });
+});
+
+describe('campaign messages route: batch approval', () => {
+  it('approves the next messages in a batch, as the signed-in admin', async () => {
+    svc.approveBatch.mockResolvedValue({ attempted: 25, sent: 25, failed: 0, skipped: 0, stoppedBecause: null });
+    const req = r('POST', { action: 'approve_batch', limit: 25, channel: 'email' });
+    expect(await j(await as(messagesPost)(req))).toMatchObject({ sent: 25 });
+    expect(svc.approveBatch).toHaveBeenCalledWith(db, { orgId: 'org-1', by: 'admin@avyropro.ai', req, limit: 25, channel: 'email' });
+    expect(svc.approveMessage).not.toHaveBeenCalled();
+  });
+
+  it('defaults to 25, ignores an unknown channel, and rejects a limit outside 1 to 100', async () => {
+    svc.approveBatch.mockResolvedValue({ attempted: 0, sent: 0, failed: 0, skipped: 0, stoppedBecause: null });
+    await as(messagesPost)(r('POST', { action: 'approve_batch', channel: 'carrier-pigeon' }));
+    expect(svc.approveBatch).toHaveBeenCalledWith(db, expect.objectContaining({ limit: 25, channel: undefined }));
+    for (const limit of [0, 101, -5, 'lots']) expect((await as(messagesPost)(r('POST', { action: 'approve_batch', limit }))).status).toBe(400);
+  });
+
+  it('is admin only', async () => {
+    denied = true;
+    expect((await as(messagesPost)(r('POST', { action: 'approve_batch' }))).status).toBe(403);
+    expect(svc.approveBatch).not.toHaveBeenCalled();
+  });
+});
+
+describe('campaign test-send route', () => {
+  it('sends a test only to the signed-in admin, whatever the request says', async () => {
+    svc.sendTestEmail.mockResolvedValue({ ok: true, messageId: 'm1', subject: '[TEST] Hi' });
+    const res = await as(testSend)(r('POST', { stepId: 's1-email-1', variant: 'B', to: 'someone-else@example.com' }));
+    expect(await j(res)).toEqual({ ok: true, sentTo: 'admin@avyropro.ai', subject: '[TEST] Hi' });
+    expect(svc.sendTestEmail).toHaveBeenCalledWith(db, { orgId: 'org-1', to: 'admin@avyropro.ai', stepId: 's1-email-1', variant: 'B' });
+  });
+
+  it('reports what is missing when the email cannot be built, and rejects bad input', async () => {
+    svc.sendTestEmail.mockResolvedValue({ ok: false, errors: ['A physical postal address is required in every email.'] });
+    const res = await as(testSend)(r('POST', { stepId: 's1-email-1', variant: 'A' }));
+    expect(res.status).toBe(422);
+    expect(await j(res)).toMatchObject({ errors: ['A physical postal address is required in every email.'] });
+    expect((await as(testSend)(r('POST', { stepId: 's1-email-1', variant: 'Z' }))).status).toBe(400);
+    expect((await as(testSend)(r('POST', { variant: 'A' }))).status).toBe(400);
+  });
+
+  it('is admin only', async () => {
+    denied = true;
+    expect((await as(testSend)(r('POST', { stepId: 's1-email-1', variant: 'A' }))).status).toBe(403);
+    expect(svc.sendTestEmail).not.toHaveBeenCalled();
   });
 });
 
