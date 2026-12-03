@@ -48,6 +48,21 @@ export const INSURANCE_PARTNER_TEMPLATES: TemplateSeed[] = [
     body: FORMAL('Proper Insurance', 'I am the founder of NAVEO Homes, a dual-path analysis platform focused on Colorado mountain markets. We help property owners evaluate sale value alongside temporary rental potential, with eligibility checked first.', 'We are seeking a preferred insurance partner for clients who require dedicated short-term rental coverage. Proper\'s specialized policies and experience in markets such as Breckenridge and Vail appear to be a strong fit.'),
   },
   {
+    ...base, name: 'Insurance Partner — STR Guard (Formal)',
+    subject: 'Referral partnership inquiry – NAVEO Homes',
+    body: FORMAL('STR Guard', 'I am the founder of NAVEO Homes, a dual-path analysis platform focused on Colorado mountain markets. We help property owners evaluate sale value alongside temporary rental potential, with eligibility checked first.', "We are seeking an insurance partner for clients with complex or higher-risk mountain properties who want an independent broker. STR Guard's short-term-rental focus and experience with ski-season occupancy and wildfire exposure appear to be a strong fit."),
+  },
+  {
+    ...base, name: 'Insurance Partner — Uncle Sheldon (Warm)',
+    subject: 'Referral partnership discussion – NAVEO Homes (dual-path / Colorado STR)',
+    body: WARM('Uncle Sheldon', '', "Some of our clients want a consultative, independent broker to compare carriers for their short-term rental coverage while they weigh a temporary rental path. Your Airbnb and short-term-rental focus and Colorado experience look like a good fit."),
+  },
+  {
+    ...base, name: 'Insurance Partner — DeLuca Agency (Warm)',
+    subject: 'Referral partnership discussion – NAVEO Homes (dual-path / Colorado STR)',
+    body: WARM('DeLuca Agency', '', "Some of our clients prefer a traditional local agency for their Airbnb or Vrbo coverage while they evaluate a temporary rental path. Your Colorado office and experience with short-term-rental insurance look like a good fit."),
+  },
+  {
     ...base, name: 'Insurance Partner — Steadily (Warm)',
     subject: 'Partnership inquiry – dual-path real estate platform (Colorado + multi-state)',
     body: `Hi Steadily partnerships team,

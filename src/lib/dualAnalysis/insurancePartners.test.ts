@@ -7,6 +7,7 @@ describe('insurance partner outreach templates', () => {
   it('has a template per insurer and version, all in the insurance category', () => {
     expect(INSURANCE_PARTNER_TEMPLATES.map(t => t.name)).toEqual([
       'Insurance Partner — STR Guard (Warm)', 'Insurance Partner — Proper Insurance (Warm)', 'Insurance Partner — Proper Insurance (Formal)',
+      'Insurance Partner — STR Guard (Formal)', 'Insurance Partner — Uncle Sheldon (Warm)', 'Insurance Partner — DeLuca Agency (Warm)',
       'Insurance Partner — Steadily (Warm)', 'Insurance Partner — Steadily (Formal)',
     ]);
     for (const t of INSURANCE_PARTNER_TEMPLATES) expect(t.category).toBe('insurance_partner_outreach');
@@ -27,7 +28,12 @@ describe('insurance partner outreach templates', () => {
   it('name the right insurer and no other', () => {
     const proper = INSURANCE_PARTNER_TEMPLATES.filter(t => t.name.includes('Proper'));
     for (const t of proper) expect(t.body).toMatch(/Proper/);
-    expect(INSURANCE_PARTNER_TEMPLATES.find(t => t.name.includes('STR Guard'))!.body).not.toMatch(/Proper|Steadily/);
+    for (const t of INSURANCE_PARTNER_TEMPLATES.filter(t => t.name.includes('STR Guard'))) expect(t.body).not.toMatch(/Proper|Steadily|Sheldon|DeLuca/);
+    for (const name of ['Uncle Sheldon', 'DeLuca']) {
+      const t = INSURANCE_PARTNER_TEMPLATES.find(x => x.name.includes(name))!;
+      expect(t.body).toContain(`Hi ${name}`);
+      expect(t.body).not.toMatch(/Proper|Steadily|STR Guard/);
+    }
   });
 });
 
