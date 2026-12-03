@@ -14,6 +14,8 @@ interface RegulationPieChartProps {
   regulationBreakdown: RegulationCount[];
   /** State code or 'all'. When provided the chart loads per-state quality metrics; otherwise it shows counts only. */
   insightsState?: string;
+  /** Change this value to reload the per-state metrics, for example when the dashboard refreshes. */
+  refreshKey?: number | string;
 }
 
 interface InsightRow {
@@ -102,7 +104,7 @@ function Metric({ label, value, hint }: { label: string; value: string; hint?: s
   );
 }
 
-export default function RegulationPieChart({ regulationBreakdown, insightsState }: RegulationPieChartProps) {
+export default function RegulationPieChart({ regulationBreakdown, insightsState, refreshKey }: RegulationPieChartProps) {
   const router = useRouter();
   const [view, setView] = useState<View>('overview');
   const [includeUnknown, setIncludeUnknown] = useState(false);
@@ -117,7 +119,7 @@ export default function RegulationPieChart({ regulationBreakdown, insightsState 
       if (!cancelled && !error && Array.isArray(data)) setInsights(data as InsightRow[]);
     });
     return () => { cancelled = true; };
-  }, [insightsState]);
+  }, [insightsState, refreshKey]);
 
   // Counts-only fallback keeps the chart working where per-lead metrics are unavailable (previews, RPC errors).
   const rows: InsightRow[] = useMemo(

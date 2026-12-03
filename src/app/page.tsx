@@ -283,7 +283,7 @@ export default function DashboardPage() {
 
   const dashboardDataEnabled = !authLoading && Boolean(user);
 
-  const { topLeads: rawTopLeads, topLeadsCheckedAt, stats, stageBreakdown, regulationBreakdown, topLoading, statsLoading, topLeadsError, statsError, refresh, refreshTopLeads, refreshStats } = useDashboardLeads(portfolioState, dashboardDataEnabled);
+  const { topLeads: rawTopLeads, topLeadsCheckedAt, statsRefreshedAt, stats, stageBreakdown, regulationBreakdown, topLoading, statsLoading, topLeadsError, statsError, refresh, refreshTopLeads, refreshStats } = useDashboardLeads(portfolioState, dashboardDataEnabled);
 
   // Dual-path outcomes: independent too, so a failure here only hides the strip.
   const { counts: dualPathCounts, loading: dualPathLoading, error: dualPathError } = useDualPathCounts(portfolioState, dashboardDataEnabled);
@@ -527,7 +527,7 @@ export default function DashboardPage() {
           ) : statsError ? (
             <SectionError title="State Regulations" onRetry={refreshStats} />
           ) : (
-            <RegulationPieChart regulationBreakdown={regulationBreakdown} insightsState={portfolioState ?? 'all'} />
+            <RegulationPieChart regulationBreakdown={regulationBreakdown} insightsState={portfolioState ?? 'all'} refreshKey={statsRefreshedAt} />
           )}
         </CollapsibleSection>
 

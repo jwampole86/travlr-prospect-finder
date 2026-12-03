@@ -123,6 +123,8 @@ export interface UseDashboardLeadsResult {
   refreshTopLeads: () => void;
   /** When the Top Scored Leads list was last checked successfully. */
   topLeadsCheckedAt: Date | null;
+  /** Changes every time the dashboard stats finish refreshing (manual refresh, the 5-minute timer or a portfolio change). Panels that load their own data use it to reload with the dashboard. */
+  statsRefreshedAt: number;
   refreshStats: () => void;
 }
 
@@ -192,6 +194,7 @@ export function useDashboardLeads(portfolioState?: string, enabled = true): UseD
   // Independent error states
   const [topLeadsError, setTopLeadsError] = useState<string | null>(null);
   const [topLeadsCheckedAt, setTopLeadsCheckedAt] = useState<Date | null>(null);
+  const [statsRefreshedAt, setStatsRefreshedAt] = useState(0);
   const [statsError, setStatsError] = useState<string | null>(null);
   /**
    * @deprecated live_revenue is now handled by useLiveRevenue (separate hook).
@@ -379,6 +382,9 @@ export function useDashboardLeads(portfolioState?: string, enabled = true): UseD
           console.warn('[useDashboardLeads] regulation breakdown failed (non-blocking):', regulationResult.reason);
         }
       }
+
+      // Tell panels with their own queries (State Regulations insights) that fresh dashboard data is available.
+      if (mountedRef.current) setStatsRefreshedAt(Date.now());
 
       // ── Extract KPI values from summary RPC or fall back ─────────────────
       const summary = summaryRes.data as Record<string, number> | null;
@@ -694,6 +700,7 @@ export function useDashboardLeads(portfolioState?: string, enabled = true): UseD
     statsLoading,
     topLeadsError,
     topLeadsCheckedAt,
+    statsRefreshedAt,
     statsError,
     liveRevenueError,
     error,
