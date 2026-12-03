@@ -10,7 +10,14 @@ export interface StepCopy { name: string; body: string; points: string[] }
 
 export interface PagesCopy {
   product: { kicker: string; h1: string; sub: string; demo: string; how: string; pillars: PillarCopy[]; ctaTitle: string; ctaBody: string };
-  how: { kicker: string; h1: string; sub: string; step: string; anywhere: string; steps: StepCopy[]; ctaTitle: string; demo: string; explore: string };
+  how: {
+    kicker: string; h1: string; sub: string; step: string; anywhere: string; controlLabel: string;
+    steps: Array<StepCopy & { control: string }>;
+    journeyTitle: string; journeyIntro: string; journey: Array<{ title: string; body: string; who: 'avyro' | 'team' | 'together' | 'owner' }>; actors: Record<'avyro' | 'team' | 'together' | 'owner', string>;
+    autoTitle: string; auto: string[]; peopleTitle: string; people: string[];
+    faqTitle: string; faq: Array<{ q: string; a: string }>;
+    ctaTitle: string; demo: string; explore: string;
+  };
   about: {
     kicker: string; h1: string; sub: string; whatTitle: string; whatBody: string;
     pillarsTitle: string; pillars: Array<{ title: string; body: string }>;
@@ -67,21 +74,147 @@ const en: PagesCopy = {
     ctaTitle: 'See it on your own market', ctaBody: 'Tell us how you find and onboard owners today, and we will show you where AVYRO fits.',
   },
   how: {
-    kicker: 'How it works', h1: 'Find. Onboard. Operate. Grow.', sub: 'One system from the first list of homes to a running portfolio, with AVA, your built-in assistant, to show you the way.',
-    step: 'Step', anywhere: 'Anywhere',
-    steps: [
-      { name: 'Find', body: 'AVYRO builds your owner pipeline from property and listing data, then enriches and scores every lead. Owner and phone data is verified, bad numbers are screened out, and the leads worth a call float to the top.',
-        points: ['Lead scoring and prioritization', 'Verified owner and phone data', 'Sale vs. temporary-rental analysis, with rental eligibility checked first', 'Co-Host matching from public license records'] },
-      { name: 'Onboard', body: 'Compliant text and email outreach opens the conversation, replies are read and routed, and calls are scheduled by text. When an owner says yes, checklists, agreements and DocuSign take them to signed.',
-        points: ['Campaigns with quiet hours, opt-outs and a no-repeat window', 'Call scheduling by text', 'Onboarding checklists and e-signature'] },
-      { name: 'Operate', body: 'Once a property is live, tasks, alerts and coordination tools keep the work moving, and owners follow their progress in a portal.',
-        points: ['Follow-up tasks and personal alerts', 'Cleaner and job coordination', 'Owner portal for progress and documents'] },
-      { name: 'Grow', body: 'See what is actually converting: the acquisition funnel, agent performance and market data, with every number tied back to the people behind it.',
-        points: ['Acquisition funnel and campaign results', 'Dual-path outcomes and rental eligibility on your dashboard', 'Agent performance and coaching', 'Market and regulation intelligence'] },
-      { name: 'Ask AVA', body: 'At every step, AVA is there. She is the assistant built into each screen: she answers how-to questions, opens the page you need, walks you through the menu, finds leads and follow-ups, and can speak and listen. When something should change she asks you first, and only reports it done once it really is.',
-        points: ["Answers from your help center and your team's own notes", 'Opens pages, points at them and runs guided tours', 'Available to admins, owners and agents, within their role'] },
+    "kicker": "How it works",
+    "h1": "Find. Onboard. Operate. Grow.",
+    "sub": "One system from the first list of homes to a running portfolio, with AVA, your built-in assistant, to show you the way.",
+    "step": "Step",
+    "anywhere": "Anywhere",
+    "steps": [
+      {
+        "name": "Find",
+        "body": "AVYRO builds your owner pipeline from property and listing data, then enriches and scores every lead. Owner and phone data is verified, bad numbers are screened out, and the leads worth a call float to the top.",
+        "points": [
+          "Lead scoring and prioritization",
+          "Verified owner and phone data",
+          "Sale vs. temporary-rental analysis, with rental eligibility checked first",
+          "Co-Host matching from public license records"
+        ],
+        "control": "Your team decides which leads to pursue. The score and the checks only help it start with the best."
+      },
+      {
+        "name": "Onboard",
+        "body": "Compliant text and email outreach opens the conversation, replies are read and routed, and calls are scheduled by text. When an owner says yes, checklists, agreements and DocuSign take them to signed.",
+        "points": [
+          "Campaigns with quiet hours, opt-outs and a no-repeat window",
+          "Call scheduling by text",
+          "Onboarding checklists and e-signature"
+        ],
+        "control": "Opt-outs are honored automatically, and your team decides who is contacted and what is offered."
+      },
+      {
+        "name": "Operate",
+        "body": "Once a property is live, tasks, alerts and coordination tools keep the work moving, and owners follow their progress in a portal.",
+        "points": [
+          "Follow-up tasks and personal alerts",
+          "Cleaner and job coordination",
+          "Owner portal for progress and documents"
+        ],
+        "control": "Your team and the owner do the work and make the decisions. The tools make sure nothing waits on someone remembering."
+      },
+      {
+        "name": "Grow",
+        "body": "See what is actually converting: the acquisition funnel, agent performance and market data, with every number tied back to the people behind it.",
+        "points": [
+          "Acquisition funnel and campaign results",
+          "Dual-path outcomes and rental eligibility on your dashboard",
+          "Agent performance and coaching",
+          "Market and regulation intelligence"
+        ],
+        "control": "Every number opens the people behind it, so you can act on it rather than just read it."
+      },
+      {
+        "name": "Ask AVA",
+        "body": "At every step, AVA is there. She is the assistant built into each screen: she answers how-to questions, opens the page you need, walks you through the menu, finds leads and follow-ups, and can speak and listen. When something should change she asks you first, and only reports it done once it really is.",
+        "points": [
+          "Answers from your help center and your team's own notes",
+          "Opens pages, points at them and runs guided tours",
+          "Available to admins, owners and agents, within their role"
+        ],
+        "control": "AVA asks before she changes anything, and reports it done only once it is saved."
+      }
     ],
-    ctaTitle: 'Want to see the flow with your data?', demo: 'Request a demo', explore: 'Explore the product',
+    "ctaTitle": "Want to see the flow with your data?",
+    "demo": "Request a demo",
+    "explore": "Explore the product",
+    "controlLabel": "You stay in control",
+    "journeyTitle": "One property, start to finish",
+    "journeyIntro": "An illustrative path for a single home. Which steps you use, and in what order, depends on your business.",
+    "journey": [
+      {
+        "title": "A lead is scored",
+        "body": "The property enters your pipeline and gets a score from property, market and engagement signals.",
+        "who": "avyro"
+      },
+      {
+        "title": "The owner and phone are checked",
+        "body": "Owner and contact data is enriched and verified. Landlines and bad numbers are screened out before anyone is texted.",
+        "who": "avyro"
+      },
+      {
+        "title": "Sale and rental are compared",
+        "body": "Short-term rental eligibility is checked first, then a sale estimate and a temporary rental estimate are prepared. A person reviews and confirms the recommended path.",
+        "who": "together"
+      },
+      {
+        "title": "Outreach opens the conversation",
+        "body": "A text or email goes out inside quiet hours, with opt-outs honored and no repeat inside the window.",
+        "who": "together"
+      },
+      {
+        "title": "Replies are read and routed",
+        "body": "Replies are read and sent to the right person, and a call can be booked by text.",
+        "who": "together"
+      },
+      {
+        "title": "The owner says yes",
+        "body": "Checklists, contract templates and DocuSign take the owner from yes to signed. For a sale, a licensed partner brokerage represents the owner.",
+        "who": "team"
+      },
+      {
+        "title": "The property is running",
+        "body": "Tasks, alerts and cleaner coordination keep work moving, and the owner follows progress, documents and statements in the portal.",
+        "who": "owner"
+      }
+    ],
+    "actors": {
+      "avyro": "AVYRO",
+      "team": "Your team",
+      "together": "AVYRO + your team",
+      "owner": "The owner"
+    },
+    "autoTitle": "What AVYRO does for you",
+    "auto": [
+      "Scores and enriches every lead",
+      "Screens out landlines and bad numbers before anyone is texted",
+      "Applies quiet hours, opt-outs and a no-repeat window to every campaign",
+      "Checks dashboard numbers against the database with the KPI Monitor"
+    ],
+    "peopleTitle": "What stays with people",
+    "people": [
+      "Confirming every dual-path recommendation before it is shared with an owner",
+      "Approving any change AVA prepares, such as a follow-up or a stage change",
+      "Deciding who to contact and what to offer",
+      "Representing the owner in a sale, which is done by a licensed partner brokerage"
+    ],
+    "faqTitle": "Common questions about the flow",
+    "faq": [
+      {
+        "q": "Is AVYRO a channel manager?",
+        "a": "No. AVYRO is the growth, intelligence and operating layer for vacation rental businesses: finding, qualifying, onboarding and running properties."
+      },
+      {
+        "q": "What if a home cannot be rented short-term?",
+        "a": "Eligibility is checked first. If rentals are not allowed, for example under an HOA rule, no rental income is projected and the answer is Sell only."
+      },
+      {
+        "q": "Who confirms the recommended path?",
+        "a": "A person on your team reviews and confirms every recommendation before it is used with an owner. All figures are illustrative estimates, not offers, appraisals or guarantees."
+      },
+      {
+        "q": "Can I see the flow on my own market?",
+        "a": "Yes. Request a demo, tell us how you find and onboard owners today, and we will walk through the flow with your market."
+      }
+    ]
   },
   about: {
     "kicker": "About",
@@ -241,21 +374,147 @@ const es: PagesCopy = {
     ctaTitle: 'Velo en tu propio mercado', ctaBody: 'Cuéntanos cómo encuentras e incorporas propietarios hoy y te mostraremos dónde encaja AVYRO.',
   },
   how: {
-    kicker: 'Cómo funciona', h1: 'Encuentra. Incorpora. Opera. Crece.', sub: 'Un solo sistema desde la primera lista de viviendas hasta una cartera en marcha, con AVA, tu asistente integrado, para mostrarte el camino.',
-    step: 'Paso', anywhere: 'En todo momento',
-    steps: [
-      { name: 'Encuentra', body: 'AVYRO crea tu pipeline de propietarios a partir de datos de propiedades y anuncios, y luego enriquece y puntúa cada lead. Los datos de propietario y teléfono se verifican, los números erróneos se descartan y los leads que valen una llamada suben al principio.',
-        points: ['Puntuación y priorización de leads', 'Datos verificados de propietario y teléfono', 'Análisis de venta frente a alquiler temporal, con la elegibilidad verificada primero', 'Emparejamiento de Co-Host con registros públicos de licencias'] },
-      { name: 'Incorpora', body: 'La comunicación conforme por texto y correo abre la conversación, las respuestas se leen y se dirigen, y las llamadas se programan por mensaje. Cuando un propietario dice que sí, las listas, los contratos y DocuSign lo llevan hasta la firma.',
-        points: ['Campañas con horas de silencio, bajas y ventana sin repetición', 'Programación de llamadas por texto', 'Listas de incorporación y firma electrónica'] },
-      { name: 'Opera', body: 'Cuando una propiedad ya está activa, las tareas, alertas y herramientas de coordinación mantienen el trabajo en marcha, y los propietarios siguen su progreso en un portal.',
-        points: ['Tareas de seguimiento y alertas personales', 'Coordinación de limpieza y trabajos', 'Portal del propietario con progreso y documentos'] },
-      { name: 'Crece', body: 'Mira qué está convirtiendo de verdad: el embudo de captación, el rendimiento de los agentes y los datos de mercado, con cada cifra vinculada a las personas que hay detrás.',
-        points: ['Embudo de captación y resultados de campañas', 'Resultados de ruta dual y elegibilidad para alquilar en tu panel', 'Rendimiento y coaching de agentes', 'Inteligencia de mercado y normativa'] },
-      { name: 'Pregunta a AVA', body: 'En cada paso, AVA está ahí. Es el asistente integrado en cada pantalla: responde dudas de uso, abre la página que necesitas, te guía por el menú, encuentra leads y seguimientos, y puede hablar y escuchar. Cuando algo debe cambiar, te pregunta primero y solo informa de que está hecho cuando realmente lo está.',
-        points: ['Respuestas de tu centro de ayuda y de las notas de tu equipo', 'Abre páginas, las señala y realiza recorridos guiados', 'Disponible para administradores, propietarios y agentes, según su rol'] },
+    "kicker": "Cómo funciona",
+    "h1": "Encuentra. Incorpora. Opera. Crece.",
+    "sub": "Un solo sistema desde la primera lista de viviendas hasta una cartera en marcha, con AVA, tu asistente integrado, para mostrarte el camino.",
+    "step": "Paso",
+    "anywhere": "En todo momento",
+    "steps": [
+      {
+        "name": "Encuentra",
+        "body": "AVYRO crea tu pipeline de propietarios a partir de datos de propiedades y anuncios, y luego enriquece y puntúa cada lead. Los datos de propietario y teléfono se verifican, los números erróneos se descartan y los leads que valen una llamada suben al principio.",
+        "points": [
+          "Puntuación y priorización de leads",
+          "Datos verificados de propietario y teléfono",
+          "Análisis de venta frente a alquiler temporal, con la elegibilidad verificada primero",
+          "Emparejamiento de Co-Host con registros públicos de licencias"
+        ],
+        "control": "Tu equipo decide qué leads trabajar. La puntuación y las verificaciones solo ayudan a empezar por los mejores."
+      },
+      {
+        "name": "Incorpora",
+        "body": "La comunicación conforme por texto y correo abre la conversación, las respuestas se leen y se dirigen, y las llamadas se programan por mensaje. Cuando un propietario dice que sí, las listas, los contratos y DocuSign lo llevan hasta la firma.",
+        "points": [
+          "Campañas con horas de silencio, bajas y ventana sin repetición",
+          "Programación de llamadas por texto",
+          "Listas de incorporación y firma electrónica"
+        ],
+        "control": "Las bajas se respetan automáticamente, y tu equipo decide a quién se contacta y qué se ofrece."
+      },
+      {
+        "name": "Opera",
+        "body": "Cuando una propiedad ya está activa, las tareas, alertas y herramientas de coordinación mantienen el trabajo en marcha, y los propietarios siguen su progreso en un portal.",
+        "points": [
+          "Tareas de seguimiento y alertas personales",
+          "Coordinación de limpieza y trabajos",
+          "Portal del propietario con progreso y documentos"
+        ],
+        "control": "Tu equipo y el propietario hacen el trabajo y toman las decisiones. Las herramientas evitan que algo dependa de que alguien se acuerde."
+      },
+      {
+        "name": "Crece",
+        "body": "Mira qué está convirtiendo de verdad: el embudo de captación, el rendimiento de los agentes y los datos de mercado, con cada cifra vinculada a las personas que hay detrás.",
+        "points": [
+          "Embudo de captación y resultados de campañas",
+          "Resultados de ruta dual y elegibilidad para alquilar en tu panel",
+          "Rendimiento y coaching de agentes",
+          "Inteligencia de mercado y normativa"
+        ],
+        "control": "Cada cifra abre a las personas que hay detrás, para que puedas actuar en lugar de solo leerla."
+      },
+      {
+        "name": "Pregunta a AVA",
+        "body": "En cada paso, AVA está ahí. Es el asistente integrado en cada pantalla: responde dudas de uso, abre la página que necesitas, te guía por el menú, encuentra leads y seguimientos, y puede hablar y escuchar. Cuando algo debe cambiar, te pregunta primero y solo informa de que está hecho cuando realmente lo está.",
+        "points": [
+          "Respuestas de tu centro de ayuda y de las notas de tu equipo",
+          "Abre páginas, las señala y realiza recorridos guiados",
+          "Disponible para administradores, propietarios y agentes, según su rol"
+        ],
+        "control": "AVA pregunta antes de cambiar nada, y solo informa de que está hecho cuando ya se guardó."
+      }
     ],
-    ctaTitle: '¿Quieres ver el flujo con tus datos?', demo: 'Solicitar una demo', explore: 'Explorar el producto',
+    "ctaTitle": "¿Quieres ver el flujo con tus datos?",
+    "demo": "Solicitar una demo",
+    "explore": "Explorar el producto",
+    "controlLabel": "Tú mantienes el control",
+    "journeyTitle": "Una propiedad, de principio a fin",
+    "journeyIntro": "Un recorrido ilustrativo de una sola vivienda. Qué pasos usas, y en qué orden, depende de tu negocio.",
+    "journey": [
+      {
+        "title": "Se puntúa un lead",
+        "body": "La propiedad entra en tu pipeline y recibe una puntuación según señales de la propiedad, el mercado y la interacción.",
+        "who": "avyro"
+      },
+      {
+        "title": "Se verifican el propietario y el teléfono",
+        "body": "Los datos del propietario y del contacto se enriquecen y se verifican. Los teléfonos fijos y los números erróneos se descartan antes de enviar un mensaje.",
+        "who": "avyro"
+      },
+      {
+        "title": "Se comparan venta y alquiler",
+        "body": "Primero se verifica la elegibilidad para alquiler de corta estancia; luego se preparan una estimación de venta y una de alquiler temporal. Una persona revisa y confirma la ruta recomendada.",
+        "who": "together"
+      },
+      {
+        "title": "La comunicación abre la conversación",
+        "body": "Un texto o correo sale dentro de las horas permitidas, respetando las bajas y sin repetir dentro de la ventana.",
+        "who": "together"
+      },
+      {
+        "title": "Las respuestas se leen y se dirigen",
+        "body": "Las respuestas se leen y se envían a la persona adecuada, y se puede programar una llamada por mensaje de texto.",
+        "who": "together"
+      },
+      {
+        "title": "El propietario dice que sí",
+        "body": "Listas, plantillas de contrato y DocuSign llevan al propietario del sí a la firma. En una venta, una correduría asociada con licencia representa al propietario.",
+        "who": "team"
+      },
+      {
+        "title": "La propiedad está en marcha",
+        "body": "Las tareas, alertas y la coordinación de limpieza mantienen el trabajo en marcha, y el propietario sigue el progreso, los documentos y los estados de cuenta en el portal.",
+        "who": "owner"
+      }
+    ],
+    "actors": {
+      "avyro": "AVYRO",
+      "team": "Tu equipo",
+      "together": "AVYRO + tu equipo",
+      "owner": "El propietario"
+    },
+    "autoTitle": "Lo que AVYRO hace por ti",
+    "auto": [
+      "Puntúa y enriquece cada lead",
+      "Descarta teléfonos fijos y números erróneos antes de enviar un mensaje",
+      "Aplica horas de silencio, bajas y una ventana sin repetición a cada campaña",
+      "Comprueba las cifras del panel con la base de datos mediante el KPI Monitor"
+    ],
+    "peopleTitle": "Lo que queda en manos de las personas",
+    "people": [
+      "Confirmar cada recomendación de ruta dual antes de compartirla con un propietario",
+      "Aprobar cualquier cambio que AVA prepare, como un seguimiento o un cambio de etapa",
+      "Decidir a quién contactar y qué ofrecer",
+      "Representar al propietario en una venta, algo que hace una correduría asociada con licencia"
+    ],
+    "faqTitle": "Preguntas frecuentes sobre el flujo",
+    "faq": [
+      {
+        "q": "¿AVYRO es un channel manager?",
+        "a": "No. AVYRO es la capa de crecimiento, inteligencia y operaciones para negocios de alquiler vacacional: encontrar, calificar, incorporar y gestionar propiedades."
+      },
+      {
+        "q": "¿Qué pasa si una vivienda no se puede alquilar a corto plazo?",
+        "a": "La elegibilidad se verifica primero. Si no se permite alquilar, por ejemplo por una regla de la HOA, no se proyectan ingresos de alquiler y la respuesta es Venta únicamente."
+      },
+      {
+        "q": "¿Quién confirma la ruta recomendada?",
+        "a": "Una persona de tu equipo revisa y confirma cada recomendación antes de usarla con un propietario. Todas las cifras son estimaciones ilustrativas, no ofertas, tasaciones ni garantías."
+      },
+      {
+        "q": "¿Puedo ver el flujo en mi propio mercado?",
+        "a": "Sí. Solicita una demo, cuéntanos cómo encuentras e incorporas propietarios hoy y recorreremos el flujo con tu mercado."
+      }
+    ]
   },
   about: {
     "kicker": "Acerca de",
@@ -415,21 +674,147 @@ const fr: PagesCopy = {
     ctaTitle: 'Voyez-le sur votre propre marché', ctaBody: "Dites-nous comment vous trouvez et intégrez des propriétaires aujourd'hui, et nous vous montrerons où AVYRO s'intègre.",
   },
   how: {
-    kicker: 'Fonctionnement', h1: 'Trouvez. Intégrez. Exploitez. Développez.', sub: "Un seul système, de la première liste de logements à un portefeuille en activité, avec AVA, votre assistante intégrée, pour vous montrer le chemin.",
-    step: 'Étape', anywhere: 'À tout moment',
-    steps: [
-      { name: 'Trouver', body: "AVYRO construit votre pipeline de propriétaires à partir de données de biens et d'annonces, puis enrichit et note chaque lead. Les données de propriétaire et de téléphone sont vérifiées, les mauvais numéros écartés, et les leads qui valent un appel remontent en tête.",
-        points: ['Notation et priorisation des leads', 'Données propriétaire et téléphone vérifiées', "Analyse vente ou location temporaire, avec l'éligibilité vérifiée d'abord", 'Mise en relation Co-Host à partir des registres publics de licences'] },
-      { name: 'Intégrer', body: "Une prospection conforme par SMS et e-mail ouvre la conversation, les réponses sont lues et acheminées, et les appels sont planifiés par SMS. Quand un propriétaire dit oui, listes, contrats et DocuSign le mènent jusqu'à la signature.",
-        points: ['Campagnes avec heures de silence, désinscriptions et fenêtre anti-répétition', 'Planification des appels par SMS', "Listes d'intégration et signature électronique"] },
-      { name: 'Exploiter', body: "Une fois le bien en ligne, tâches, alertes et outils de coordination font avancer le travail, et les propriétaires suivent leur progression dans un portail.",
-        points: ['Tâches de suivi et alertes personnelles', 'Coordination du ménage et des interventions', 'Portail propriétaire pour la progression et les documents'] },
-      { name: 'Développer', body: "Voyez ce qui convertit réellement : l'entonnoir d'acquisition, la performance des agents et les données de marché, chaque chiffre étant relié aux personnes qui sont derrière.",
-        points: ["Entonnoir d'acquisition et résultats des campagnes", "Résultats du parcours dual et éligibilité à la location sur votre tableau de bord", 'Performance et coaching des agents', 'Veille de marché et réglementaire'] },
-      { name: 'Demander à AVA', body: "À chaque étape, AVA est là. C'est l'assistante intégrée à chaque écran : elle répond aux questions d'usage, ouvre la page voulue, vous guide dans le menu, trouve leads et relances, et peut parler et écouter. Quand quelque chose doit changer, elle vous demande d'abord, et ne le signale comme fait que lorsque c'est vraiment le cas.",
-        points: ["Réponses issues de votre centre d'aide et des notes de votre équipe", 'Ouvre des pages, les désigne et lance des visites guidées', 'Disponible pour les administrateurs, propriétaires et agents, selon leur rôle'] },
+    "kicker": "Fonctionnement",
+    "h1": "Trouvez. Intégrez. Exploitez. Développez.",
+    "sub": "Un seul système, de la première liste de logements à un portefeuille en activité, avec AVA, votre assistante intégrée, pour vous montrer le chemin.",
+    "step": "Étape",
+    "anywhere": "À tout moment",
+    "steps": [
+      {
+        "name": "Trouver",
+        "body": "AVYRO construit votre pipeline de propriétaires à partir de données de biens et d'annonces, puis enrichit et note chaque lead. Les données de propriétaire et de téléphone sont vérifiées, les mauvais numéros écartés, et les leads qui valent un appel remontent en tête.",
+        "points": [
+          "Notation et priorisation des leads",
+          "Données propriétaire et téléphone vérifiées",
+          "Analyse vente ou location temporaire, avec l'éligibilité vérifiée d'abord",
+          "Mise en relation Co-Host à partir des registres publics de licences"
+        ],
+        "control": "Votre équipe décide quels leads poursuivre. La note et les vérifications l'aident seulement à commencer par les meilleurs."
+      },
+      {
+        "name": "Intégrer",
+        "body": "Une prospection conforme par SMS et e-mail ouvre la conversation, les réponses sont lues et acheminées, et les appels sont planifiés par SMS. Quand un propriétaire dit oui, listes, contrats et DocuSign le mènent jusqu'à la signature.",
+        "points": [
+          "Campagnes avec heures de silence, désinscriptions et fenêtre anti-répétition",
+          "Planification des appels par SMS",
+          "Listes d'intégration et signature électronique"
+        ],
+        "control": "Les désinscriptions sont respectées automatiquement, et votre équipe décide qui est contacté et ce qui est proposé."
+      },
+      {
+        "name": "Exploiter",
+        "body": "Une fois le bien en ligne, tâches, alertes et outils de coordination font avancer le travail, et les propriétaires suivent leur progression dans un portail.",
+        "points": [
+          "Tâches de suivi et alertes personnelles",
+          "Coordination du ménage et des interventions",
+          "Portail propriétaire pour la progression et les documents"
+        ],
+        "control": "Votre équipe et le propriétaire font le travail et prennent les décisions. Les outils font en sorte que rien n'attende qu'on s'en souvienne."
+      },
+      {
+        "name": "Développer",
+        "body": "Voyez ce qui convertit réellement : l'entonnoir d'acquisition, la performance des agents et les données de marché, chaque chiffre étant relié aux personnes qui sont derrière.",
+        "points": [
+          "Entonnoir d'acquisition et résultats des campagnes",
+          "Résultats du parcours dual et éligibilité à la location sur votre tableau de bord",
+          "Performance et coaching des agents",
+          "Veille de marché et réglementaire"
+        ],
+        "control": "Chaque chiffre ouvre sur les personnes qui sont derrière, pour que vous puissiez agir plutôt que simplement lire."
+      },
+      {
+        "name": "Demander à AVA",
+        "body": "À chaque étape, AVA est là. C'est l'assistante intégrée à chaque écran : elle répond aux questions d'usage, ouvre la page voulue, vous guide dans le menu, trouve leads et relances, et peut parler et écouter. Quand quelque chose doit changer, elle vous demande d'abord, et ne le signale comme fait que lorsque c'est vraiment le cas.",
+        "points": [
+          "Réponses issues de votre centre d'aide et des notes de votre équipe",
+          "Ouvre des pages, les désigne et lance des visites guidées",
+          "Disponible pour les administrateurs, propriétaires et agents, selon leur rôle"
+        ],
+        "control": "AVA demande avant de modifier quoi que ce soit, et ne signale l'action comme faite qu'une fois enregistrée."
+      }
     ],
-    ctaTitle: 'Envie de voir le flux avec vos données ?', demo: 'Demander une démo', explore: 'Explorer le produit',
+    "ctaTitle": "Envie de voir le flux avec vos données ?",
+    "demo": "Demander une démo",
+    "explore": "Explorer le produit",
+    "controlLabel": "Vous gardez la main",
+    "journeyTitle": "Un bien, du début à la fin",
+    "journeyIntro": "Un parcours illustratif pour un seul logement. Les étapes que vous utilisez, et leur ordre, dépendent de votre activité.",
+    "journey": [
+      {
+        "title": "Un lead est noté",
+        "body": "Le bien entre dans votre pipeline et reçoit une note issue de signaux sur le bien, le marché et l'engagement.",
+        "who": "avyro"
+      },
+      {
+        "title": "Le propriétaire et le téléphone sont vérifiés",
+        "body": "Les données du propriétaire et du contact sont enrichies et vérifiées. Les lignes fixes et les mauvais numéros sont écartés avant tout SMS.",
+        "who": "avyro"
+      },
+      {
+        "title": "Vente et location sont comparées",
+        "body": "L'éligibilité à la location courte durée est vérifiée d'abord, puis une estimation de vente et une estimation de location temporaire sont préparées. Une personne examine et confirme le parcours recommandé.",
+        "who": "together"
+      },
+      {
+        "title": "La prospection ouvre la conversation",
+        "body": "Un SMS ou un e-mail part dans les heures autorisées, avec les désinscriptions respectées et sans répétition dans la fenêtre.",
+        "who": "together"
+      },
+      {
+        "title": "Les réponses sont lues et acheminées",
+        "body": "Les réponses sont lues et envoyées à la bonne personne, et un appel peut être planifié par SMS.",
+        "who": "together"
+      },
+      {
+        "title": "Le propriétaire dit oui",
+        "body": "Listes, modèles de contrat et DocuSign mènent le propriétaire du oui à la signature. Pour une vente, une agence partenaire titulaire d'une licence représente le propriétaire.",
+        "who": "team"
+      },
+      {
+        "title": "Le bien est en activité",
+        "body": "Tâches, alertes et coordination du ménage font avancer le travail, et le propriétaire suit la progression, les documents et les relevés dans le portail.",
+        "who": "owner"
+      }
+    ],
+    "actors": {
+      "avyro": "AVYRO",
+      "team": "Votre équipe",
+      "together": "AVYRO + votre équipe",
+      "owner": "Le propriétaire"
+    },
+    "autoTitle": "Ce qu'AVYRO fait pour vous",
+    "auto": [
+      "Note et enrichit chaque lead",
+      "Écarte les lignes fixes et les mauvais numéros avant tout SMS",
+      "Applique heures de silence, désinscriptions et fenêtre anti-répétition à chaque campagne",
+      "Vérifie les chiffres du tableau de bord avec la base de données grâce au KPI Monitor"
+    ],
+    "peopleTitle": "Ce qui reste aux personnes",
+    "people": [
+      "Confirmer chaque recommandation de parcours dual avant de la partager avec un propriétaire",
+      "Approuver toute modification qu'AVA prépare, comme une relance ou un changement d'étape",
+      "Décider qui contacter et que proposer",
+      "Représenter le propriétaire lors d'une vente, ce que fait une agence partenaire titulaire d'une licence"
+    ],
+    "faqTitle": "Questions fréquentes sur le déroulement",
+    "faq": [
+      {
+        "q": "AVYRO est-il un channel manager ?",
+        "a": "Non. AVYRO est la couche de croissance, d'intelligence et d'exploitation des entreprises de location saisonnière : trouver, qualifier, intégrer et gérer des biens."
+      },
+      {
+        "q": "Et si un logement ne peut pas être loué en courte durée ?",
+        "a": "L'éligibilité est vérifiée d'abord. Si la location n'est pas autorisée, par exemple à cause d'une règle de HOA, aucun revenu locatif n'est projeté et la réponse est Vente seule."
+      },
+      {
+        "q": "Qui confirme le parcours recommandé ?",
+        "a": "Une personne de votre équipe examine et confirme chaque recommandation avant son utilisation auprès d'un propriétaire. Tous les chiffres sont des estimations illustratives, pas des offres, des évaluations ni des garanties."
+      },
+      {
+        "q": "Puis-je voir le déroulement sur mon propre marché ?",
+        "a": "Oui. Demandez une démo, dites-nous comment vous trouvez et intégrez des propriétaires aujourd'hui, et nous parcourrons le déroulement avec votre marché."
+      }
+    ]
   },
   about: {
     "kicker": "À propos",
@@ -589,21 +974,147 @@ const zh: PagesCopy = {
     ctaTitle: '在您自己的市场上体验', ctaBody: '告诉我们您目前如何寻找和接入房东，我们将向您展示 AVYRO 的用武之地。',
   },
   how: {
-    kicker: '工作原理', h1: '发现。接入。运营。增长。', sub: '从第一份房屋清单到运转中的房产组合，一个系统全程覆盖，内置助手 AVA 为您指路。',
-    step: '步骤', anywhere: '随时',
-    steps: [
-      { name: '发现', body: 'AVYRO 根据房产和房源数据建立您的房东管道，然后补全并为每条线索评分。房东和电话数据经过验证，无效号码被剔除，值得一打的线索排在最前面。',
-        points: ['线索评分与优先级排序', '已验证的房东和电话数据', '出售与临时租赁分析，并优先核查租赁资格', '基于公开许可证记录的 Co-Host 匹配'] },
-      { name: '接入', body: '合规的短信和邮件触达开启对话，回复被阅读并分派，通话通过短信预约。房东同意后，清单、协议和 DocuSign 带他们走到签约。',
-        points: ['带静默时段、退订和防重复窗口的活动', '通过短信预约通话', '接入清单和电子签名'] },
-      { name: '运营', body: '房产上线后，任务、提醒和协调工具让工作持续推进，房东可在门户中查看进度。',
-        points: ['跟进任务和个人提醒', '保洁和工作协调', '用于进度和文件的房东门户'] },
-      { name: '增长', body: '看清真正带来转化的是什么：获客漏斗、经纪人表现和市场数据，每个数字都能追溯到背后的人。',
-        points: ['获客漏斗和活动结果', '仪表板上的双路径结果和租赁资格', '经纪人表现与辅导', '市场和法规智能'] },
-      { name: '问问 AVA', body: '每一步都有 AVA。她是内置在每个页面里的助手：解答操作问题、打开您需要的页面、带您浏览菜单、查找线索和跟进，还能说话和倾听。需要改动时她会先征求您的同意，只有真正完成才会报告已完成。',
-        points: ['依据您的帮助中心和团队备注作答', '打开页面、指出位置并进行引导式导览', '管理员、所有者和经纪人均可按其角色使用'] },
+    "kicker": "工作原理",
+    "h1": "发现。接入。运营。增长。",
+    "sub": "从第一份房屋清单到运转中的房产组合，一个系统全程覆盖，内置助手 AVA 为您指路。",
+    "step": "步骤",
+    "anywhere": "随时",
+    "steps": [
+      {
+        "name": "发现",
+        "body": "AVYRO 根据房产和房源数据建立您的房东管道，然后补全并为每条线索评分。房东和电话数据经过验证，无效号码被剔除，值得一打的线索排在最前面。",
+        "points": [
+          "线索评分与优先级排序",
+          "已验证的房东和电话数据",
+          "出售与临时租赁分析，并优先核查租赁资格",
+          "基于公开许可证记录的 Co-Host 匹配"
+        ],
+        "control": "由您的团队决定跟进哪些线索。评分和核查只是帮助从最好的线索开始。"
+      },
+      {
+        "name": "接入",
+        "body": "合规的短信和邮件触达开启对话，回复被阅读并分派，通话通过短信预约。房东同意后，清单、协议和 DocuSign 带他们走到签约。",
+        "points": [
+          "带静默时段、退订和防重复窗口的活动",
+          "通过短信预约通话",
+          "接入清单和电子签名"
+        ],
+        "control": "退订会被自动遵守，由您的团队决定联系谁、提供什么。"
+      },
+      {
+        "name": "运营",
+        "body": "房产上线后，任务、提醒和协调工具让工作持续推进，房东可在门户中查看进度。",
+        "points": [
+          "跟进任务和个人提醒",
+          "保洁和工作协调",
+          "用于进度和文件的房东门户"
+        ],
+        "control": "由您的团队和房东完成工作并做出决定。这些工具确保不会有事情因为谁忘了而被搁置。"
+      },
+      {
+        "name": "增长",
+        "body": "看清真正带来转化的是什么：获客漏斗、经纪人表现和市场数据，每个数字都能追溯到背后的人。",
+        "points": [
+          "获客漏斗和活动结果",
+          "仪表板上的双路径结果和租赁资格",
+          "经纪人表现与辅导",
+          "市场和法规智能"
+        ],
+        "control": "每个数字都能点开背后的人，让您可以据此行动，而不只是阅读。"
+      },
+      {
+        "name": "问问 AVA",
+        "body": "每一步都有 AVA。她是内置在每个页面里的助手：解答操作问题、打开您需要的页面、带您浏览菜单、查找线索和跟进，还能说话和倾听。需要改动时她会先征求您的同意，只有真正完成才会报告已完成。",
+        "points": [
+          "依据您的帮助中心和团队备注作答",
+          "打开页面、指出位置并进行引导式导览",
+          "管理员、所有者和经纪人均可按其角色使用"
+        ],
+        "control": "AVA 在改动任何内容之前都会先询问，并且只有保存之后才会报告已完成。"
+      }
     ],
-    ctaTitle: '想用您的数据看看整个流程吗？', demo: '预约演示', explore: '探索产品',
+    "ctaTitle": "想用您的数据看看整个流程吗？",
+    "demo": "预约演示",
+    "explore": "探索产品",
+    "controlLabel": "由您掌控",
+    "journeyTitle": "一处房产，从头到尾",
+    "journeyIntro": "一套房屋的示意流程。您使用哪些步骤、按什么顺序，取决于您的业务。",
+    "journey": [
+      {
+        "title": "线索获得评分",
+        "body": "房产进入您的管道，并根据房产、市场和互动信号获得评分。",
+        "who": "avyro"
+      },
+      {
+        "title": "核查房东和电话",
+        "body": "房东和联系人数据经过补全和验证。座机和无效号码会在发送短信之前被剔除。",
+        "who": "avyro"
+      },
+      {
+        "title": "比较出售与租赁",
+        "body": "先核查短租资格，然后准备出售估算和临时租赁估算。由人工审核并确认推荐路径。",
+        "who": "together"
+      },
+      {
+        "title": "触达开启对话",
+        "body": "短信或邮件在允许的时段内发出，遵守退订，并且在窗口期内不重复发送。",
+        "who": "together"
+      },
+      {
+        "title": "阅读并分派回复",
+        "body": "回复会被阅读并发送给合适的人，通话可通过短信预约。",
+        "who": "together"
+      },
+      {
+        "title": "房东同意",
+        "body": "清单、合同模板和 DocuSign 带房东从同意走到签约。如果是出售，由持牌合作经纪公司代表房东。",
+        "who": "team"
+      },
+      {
+        "title": "房产投入运营",
+        "body": "任务、提醒和保洁协调让工作持续推进，房东可在门户中查看进度、文件和账单。",
+        "who": "owner"
+      }
+    ],
+    "actors": {
+      "avyro": "AVYRO",
+      "team": "您的团队",
+      "together": "AVYRO + 您的团队",
+      "owner": "房东"
+    },
+    "autoTitle": "AVYRO 为您做的事",
+    "auto": [
+      "为每条线索评分并补全信息",
+      "在发送短信之前剔除座机和无效号码",
+      "对每个活动应用静默时段、退订和防重复窗口",
+      "通过 KPI Monitor 将仪表板数字与数据库核对"
+    ],
+    "peopleTitle": "仍由人来负责的事",
+    "people": [
+      "在与房东分享之前，确认每条双路径推荐",
+      "批准 AVA 准备的任何改动，例如跟进或阶段变更",
+      "决定联系谁、提供什么",
+      "在出售中代表房东，这由持牌合作经纪公司负责"
+    ],
+    "faqTitle": "关于流程的常见问题",
+    "faq": [
+      {
+        "q": "AVYRO 是渠道管理器吗？",
+        "a": "不是。AVYRO 是度假租赁业务的增长、智能和运营层：发现、筛选、接入并运营房产。"
+      },
+      {
+        "q": "如果房屋不能短租怎么办？",
+        "a": "先核查资格。如果不允许出租，例如受 HOA 规定限制，就不会预测租赁收入，答案是仅出售。"
+      },
+      {
+        "q": "谁来确认推荐路径？",
+        "a": "您团队中的一位成员会审核并确认每条推荐，然后才用于房东。所有数字均为示意性估算，不是报价、评估或保证。"
+      },
+      {
+        "q": "我能在自己的市场上看到这个流程吗？",
+        "a": "可以。预约演示，告诉我们您目前如何寻找和接入房东，我们会结合您的市场演示整个流程。"
+      }
+    ]
   },
   about: {
     "kicker": "关于",

@@ -58,7 +58,7 @@ for (const s of evalLiteral(stripped)) {
 
 // 4. How it works
 // The English steps live in the page copy file (the page itself is translated from it).
-const howStart = text.how.indexOf('steps: [', text.how.indexOf('const en: PagesCopy'));
+const howStart = text.how.indexOf('"steps": [', text.how.indexOf('const en: PagesCopy'));
 const howArr = text.how.indexOf('[', howStart);
 depth = 0; end = howArr;
 for (let i = howArr; i < text.how.length; i++) {

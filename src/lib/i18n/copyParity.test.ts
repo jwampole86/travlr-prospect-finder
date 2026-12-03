@@ -60,6 +60,16 @@ describe('translation parity', () => {
     expect(a.dualPoints).toHaveLength(4);
     for (const text of [a.whatBody, a.dualBody, ...a.dualPoints, ...a.status.flatMap(g => g.items)]) expect(text.trim().length).toBeGreaterThan(4);
   });
+  it.each(codes)('%s How it works copy has the steps, journey, lists and FAQ the page expects', (c) => {
+    const h = PAGES_COPY[c].how;
+    expect(h.steps).toHaveLength(5);
+    for (const st of h.steps) { expect(st.control.length).toBeGreaterThan(4); expect(st.points.length).toBeGreaterThan(0); }
+    expect(h.journey).toHaveLength(7);
+    for (const j of h.journey) expect(Object.keys(h.actors)).toContain(j.who);
+    expect(h.auto).toHaveLength(4);
+    expect(h.people).toHaveLength(4);
+    expect(h.faq).toHaveLength(4);
+  });
   it('renders the footer in English without a provider', () => {
     const html = renderToStaticMarkup(createElement(MarketingFooter));
     expect(html).toContain('All rights reserved.');
