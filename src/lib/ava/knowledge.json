@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-02-8dd65aed",
+  "version": "2026-12-03-509a5643",
   "generatedFrom": [
     "src/app/help-center/page.tsx",
     "src/components/OnboardingTourEngine.tsx",
@@ -1597,21 +1597,24 @@
     {
       "id": "dual-analysis-status",
       "title": "Can I run a dual analysis on a lead, and where do the numbers come from?",
-      "route": "/seller-pipeline",
+      "route": "/dual-review",
       "keywords": [
-        "run dual analysis",
+        "confirm path",
+        "draft analyses",
         "dual analysis",
         "dual assessment",
-        "path recommendation",
-        "sale net",
-        "rental net",
-        "sensitivity",
-        "review",
-        "confirm path",
+        "dual-path review",
         "override",
-        "seller opportunity"
+        "path recommendation",
+        "rental net",
+        "review",
+        "review screen",
+        "run dual analysis",
+        "sale net",
+        "seller opportunity",
+        "sensitivity"
       ],
-      "answer": "Today the live place to compare a sale with a temporary rental is the dual assessment on a seller opportunity in Seller & owner services (see how AVYRO chooses between the four paths). A newer lead-level dual analysis record and path rules also exist behind the scenes: they store a sale analysis (value range, selling costs, net proceeds), a rental analysis (eligibility, gross revenue, operating costs, net temporary income), a sensitivity check and a suggested path on the lead, and a person must confirm the path, or override it with a written reason, before it counts or any message quotes its numbers. A conditional eligibility needs a note explaining the condition before it can be confirmed. There is no screen yet to enter or review these on a lead, so the dashboard path tiles stay at 0 until that is built. Nothing is ever sent automatically from a suggestion.",
+      "answer": "Today the live place to compare a sale with a temporary rental is the dual assessment on a seller opportunity in Seller & owner services (see how AVYRO chooses between the four paths). A newer lead-level dual analysis record and path rules also exist behind the scenes: they store a sale analysis (value range, selling costs, net proceeds), a rental analysis (eligibility, gross revenue, operating costs, net temporary income), a sensitivity check and a suggested path on the lead, and a person must confirm the path, or override it with a written reason, before it counts or any message quotes its numbers. A conditional eligibility needs a note explaining the condition before it can be confirmed. Admins review them on the Dual-Path Review page (Sidebar, under Seller & Owner Services): Draft analyses builds drafts from lead data for the top-scoring leads (a sale price, researched rental rules and a rental estimate are needed), each lead shows the suggested path, the sale and rental numbers, which numbers were assumed, and an optional AI second opinion, and the reviewer can edit the inputs, then confirm or override with a reason. Confirming adds it to the dashboard path tiles. Nothing is ever sent automatically from a suggestion.",
       "source": "Dual analysis",
       "kind": "guide"
     },
@@ -3062,6 +3065,21 @@
       "answer": "Seller & Owner Services: Seller replies, permissions and partners Find it in the Outreach menu, at /seller-pipeline. Available to admins and owners.",
       "source": "Menu: Seller & Owner Services",
       "route": "/seller-pipeline",
+      "kind": "page"
+    },
+    {
+      "id": "page-dual-path-review-dual-review",
+      "title": "Where is Dual-Path Review and what is it for?",
+      "keywords": [
+        "Dual-Path Review",
+        "Dual-Path",
+        "Review",
+        "dual-review",
+        "Outreach"
+      ],
+      "answer": "Dual-Path Review: Confirm the sale-versus-rental path for each lead Find it in the Outreach menu, at /dual-review. Available to admins and owners.",
+      "source": "Menu: Dual-Path Review",
+      "route": "/dual-review",
       "kind": "page"
     },
     {
@@ -4841,6 +4859,7 @@
         "Campaigns",
         "Co-Host Pipeline",
         "Seller & Owner Services",
+        "Dual-Path Review",
         "SMS Campaign Analytics",
         "Inbound Threads",
         "Bulk Outreach Composer",
@@ -4855,7 +4874,7 @@
         "Alerts Inbox",
         "Info-Request Links"
       ],
-      "answer": "The Outreach menu for admins and owners has 28 pages: Email Templates (Branded outreach emails); Auth Email Templates (Sign-in and invite emails); Message Templates (Reusable SMS and email messages); Template Editor (Create and edit templates); Template Ratings (Which templates agents rate best); Template AI Suggestions (AI rewrites to lift replies); Cadence Engine (Build multi-step outreach cadences); Cadence Performance (Reply and conversion by cadence); Cadence AI Insights (AI tips to improve cadences); Escalated Leads (Leads needing a human follow-up); Follow-Up Sequences (Automated follow-up steps); SMS Delivery (Delivery status for every text); Campaigns (Plan and launch campaigns); Co-Host Pipeline (Co-host prospects and offers); Seller & Owner Services (Seller replies, permissions and partners); SMS Campaign Analytics (Texting results by campaign); Inbound Threads (Replies from homeowners); Bulk Outreach Composer (Send to many leads at once); Bulk Email Outreach (Bulk email with tracking); Email Campaigns (Email campaign builder); SMS Cadence Templates (Text templates for cadences); Delivery KPIs (Delivery, bounce and opt-out rates); Outreach History (Every message sent to a lead); Outreach Tracking (Opens, clicks and replies); Retry Queue (Failed sends waiting to retry); Alert Hub (System and outreach alerts); Alerts Inbox (Your unread alerts); Info-Request Links (Homeowner info-request links).",
+      "answer": "The Outreach menu for admins and owners has 29 pages: Email Templates (Branded outreach emails); Auth Email Templates (Sign-in and invite emails); Message Templates (Reusable SMS and email messages); Template Editor (Create and edit templates); Template Ratings (Which templates agents rate best); Template AI Suggestions (AI rewrites to lift replies); Cadence Engine (Build multi-step outreach cadences); Cadence Performance (Reply and conversion by cadence); Cadence AI Insights (AI tips to improve cadences); Escalated Leads (Leads needing a human follow-up); Follow-Up Sequences (Automated follow-up steps); SMS Delivery (Delivery status for every text); Campaigns (Plan and launch campaigns); Co-Host Pipeline (Co-host prospects and offers); Seller & Owner Services (Seller replies, permissions and partners); Dual-Path Review (Confirm the sale-versus-rental path for each lead); SMS Campaign Analytics (Texting results by campaign); Inbound Threads (Replies from homeowners); Bulk Outreach Composer (Send to many leads at once); Bulk Email Outreach (Bulk email with tracking); Email Campaigns (Email campaign builder); SMS Cadence Templates (Text templates for cadences); Delivery KPIs (Delivery, bounce and opt-out rates); Outreach History (Every message sent to a lead); Outreach Tracking (Opens, clicks and replies); Retry Queue (Failed sends waiting to retry); Alert Hub (System and outreach alerts); Alerts Inbox (Your unread alerts); Info-Request Links (Homeowner info-request links).",
       "source": "Menu: Outreach",
       "kind": "menu"
     },
@@ -5024,7 +5043,7 @@
         "overview",
         "admins and owners"
       ],
-      "answer": "Admins and owners see 9 menu categories on the left: Core (10), Leads & Pipeline (14), Property Operations (2), Data & Sync (19), Outreach (28), Calls (21), Analytics & Reports (21), Agents & Team (18), Tools & Admin (25). Each category opens to show its pages. I can open any page for you and point at it in the menu, or walk you through a whole category.",
+      "answer": "Admins and owners see 9 menu categories on the left: Core (10), Leads & Pipeline (14), Property Operations (2), Data & Sync (19), Outreach (29), Calls (21), Analytics & Reports (21), Agents & Team (18), Tools & Admin (25). Each category opens to show its pages. I can open any page for you and point at it in the menu, or walk you through a whole category.",
       "source": "Menu overview",
       "kind": "menu"
     },

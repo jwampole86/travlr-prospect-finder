@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import { Scale, Home, KeyRound, ShieldAlert, RotateCcw, CheckCircle2 } from 'lucide-react';
-import { buildDualAnalysis, type DualAnalysisRecord } from '@/lib/dualAnalysis/leadDualAnalysis';
+import type { DualAnalysisRecord } from '@/lib/dualAnalysis/leadDualAnalysis';
+import { buildFromInputs } from '@/lib/dualAnalysis/draft';
 import { useLang } from '@/contexts/LanguageContext';
 import { PATH_NAMES, dualLang } from '@/lib/i18n/dualCopy';
 import { SIM_COPY } from '@/lib/i18n/simCopy';
@@ -39,19 +40,10 @@ export const PRESETS: Array<{ id: string; label: string; state: SimState }> = [
 
 /** Runs the engine for a slider state. The sale range is the midpoint plus or minus 5 percent. */
 export function simulate(s: SimState): DualAnalysisRecord {
-  return buildDualAnalysis({
-    sale: { valueLow: s.value * 0.95, valueHigh: s.value * 1.05 },
-    path: {
-      eligibility: s.eligibility,
-      conditionNote: s.eligibility === 'conditional' ? 'Illustrative: a permit is pending' : undefined,
-      conditionalPathIsShort: s.eligibility === 'conditional',
-      rental: s.eligibility === 'not_eligible' ? null : { occupancy: s.occupancy / 100, adr: s.adr, windowDays: s.months * 30, expenseRatio: s.expenseRatio / 100, setupCost: s.setup },
-      saleTimelineMonths: s.months,
-      propertyReady: s.ready,
-      preListingWindow: s.months > 6,
-      owner: { needsUnencumberedSale: s.needsFastSale, investorBuyerPreference: s.investorBuyer },
-      trailing: s.history ? { months: 12, netIncome: 24_000 } : null,
-    },
+  return buildFromInputs({
+    eligibility: s.eligibility, conditionNote: s.eligibility === 'conditional' ? 'Illustrative: a permit is pending' : '', conditionalShort: s.eligibility === 'conditional',
+    value: s.value, months: s.months, occupancy: s.occupancy, adr: s.adr, expenseRatio: s.expenseRatio, setup: s.setup, ready: s.ready,
+    needsFastSale: s.needsFastSale, investorBuyer: s.investorBuyer, trailingNet12m: s.history ? 24_000 : null,
   });
 }
 

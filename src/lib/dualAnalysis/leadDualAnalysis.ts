@@ -11,6 +11,7 @@ import {
   type Sensitivity,
 } from './pathRecommendation';
 import type { AiReview } from './aiReview';
+import type { DraftMeta } from './draft';
 
 /**
  * The dual-analysis record stored in leads.dual_analysis, plus the merge fields campaigns pull from it.
@@ -73,6 +74,8 @@ export interface DualAnalysisRecord {
   review: DualAnalysisReview;
   /** An AI second opinion, saved for the person who confirms the path. Advisory only: it never confirms or changes the path. */
   aiReview?: AiReview;
+  /** Set when the analysis was drafted from lead data: which numbers were assumed rather than known. */
+  draft?: DraftMeta;
 }
 
 export interface BuildDualAnalysisInput {

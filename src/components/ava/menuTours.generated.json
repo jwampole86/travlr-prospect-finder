@@ -552,6 +552,9 @@
    "seller",
    "owner",
    "services",
+   "dual",
+   "path",
+   "review",
    "sms",
    "campaign",
    "analytics",
@@ -562,9 +565,7 @@
    "composer",
    "bulk",
    "email",
-   "outreach",
-   "email",
-   "campaigns"
+   "outreach"
   ],
   "steps": [
    {
@@ -593,6 +594,11 @@
     "say": "Seller & Owner Services. Seller replies, permissions and partners"
    },
    {
+    "id": "dual-review",
+    "anchor": "nav-dual-review",
+    "say": "Dual-Path Review. Confirm the sale-versus-rental path for each lead"
+   },
+   {
     "id": "sms-campaign-analytics",
     "anchor": "nav-sms-campaign-analytics",
     "say": "SMS Campaign Analytics. Texting results by campaign"
@@ -611,11 +617,6 @@
     "id": "bulk-email-outreach",
     "anchor": "nav-bulk-email-outreach",
     "say": "Bulk Email Outreach. Bulk email with tracking"
-   },
-   {
-    "id": "email-campaigns",
-    "anchor": "nav-email-campaigns",
-    "say": "Email Campaigns. Email campaign builder"
    }
   ]
  },
@@ -634,6 +635,8 @@
    "sidebar",
    "where",
    "outreach",
+   "email",
+   "campaigns",
    "sms",
    "cadence",
    "templates",
@@ -654,6 +657,11 @@
    "links"
   ],
   "steps": [
+   {
+    "id": "email-campaigns",
+    "anchor": "nav-email-campaigns",
+    "say": "Email Campaigns. Email campaign builder"
+   },
    {
     "id": "sms-cadence-templates",
     "anchor": "nav-sms-cadence-templates",

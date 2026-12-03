@@ -286,13 +286,12 @@ const en: PagesCopy = {
           "Co-Host matching, a live pipeline board and map, onboarding and e-signature",
           "Owner portal, tasks, alerts, the Executive Overview and KPI Monitor",
           "AVA, the built-in assistant",
-          "Dual-path analysis with human confirmation, and the dashboard view of outcomes and rental eligibility"
+          "Dual-path analysis with a review screen where a person confirms each lead's path, and the dashboard view of outcomes and rental eligibility"
         ]
       },
       {
         "label": "Planned",
         "items": [
-          "A review screen for confirming dual-path recommendations lead by lead",
           "Scheduled, automatic sending of the launch email and text sequences"
         ]
       },
@@ -586,13 +585,12 @@ const es: PagesCopy = {
           "Emparejamiento de Co-Host, tablero de pipeline y mapa en vivo, incorporación y firma electrónica",
           "Portal del propietario, tareas, alertas, Resumen Ejecutivo y KPI Monitor",
           "AVA, el asistente integrado",
-          "Análisis de ruta dual con confirmación humana, y la vista en el panel de resultados y elegibilidad para alquilar"
+          "Análisis de ruta dual con una pantalla de revisión donde una persona confirma la ruta de cada lead, y la vista en el panel de resultados y elegibilidad para alquilar"
         ]
       },
       {
         "label": "Planificado",
         "items": [
-          "Una pantalla de revisión para confirmar las recomendaciones de ruta dual lead por lead",
           "Envío programado y automático de las secuencias de lanzamiento por correo y texto"
         ]
       },
@@ -886,13 +884,12 @@ const fr: PagesCopy = {
           "Mise en relation Co-Host, tableau de pipeline et carte en direct, intégration et signature électronique",
           "Portail propriétaire, tâches, alertes, Vue d'ensemble exécutive et KPI Monitor",
           "AVA, l'assistante intégrée",
-          "Analyse en parcours dual avec confirmation humaine, et vue des résultats et de l'éligibilité à la location sur le tableau de bord"
+          "Analyse en parcours dual avec un écran de revue où une personne confirme le parcours de chaque lead, et vue des résultats et de l'éligibilité à la location sur le tableau de bord"
         ]
       },
       {
         "label": "Prévu",
         "items": [
-          "Un écran de revue pour confirmer les recommandations de parcours dual lead par lead",
           "L'envoi programmé et automatique des séquences de lancement par e-mail et SMS"
         ]
       },
@@ -1186,13 +1183,12 @@ const zh: PagesCopy = {
           "Co-Host 匹配、实时管道看板和地图、接入和电子签名",
           "房东门户、任务、提醒、高管总览和 KPI Monitor",
           "内置助手 AVA",
-          "带人工确认的双路径分析，以及仪表板上的结果和租赁资格视图"
+          "双路径分析，配有由人工逐条确认线索路径的审核页面，以及仪表板上的结果和租赁资格视图"
         ]
       },
       {
         "label": "计划中",
         "items": [
-          "逐条线索确认双路径推荐的审核页面",
           "启动邮件和短信序列的定时自动发送"
         ]
       },

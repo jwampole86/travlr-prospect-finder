@@ -5,6 +5,7 @@
     { "q": "Is there a light mode for the public pages?", "entry": "site-light-dark-toggle" },
     { "q": "When does the launch campaign send its follow-up texts and what stops them?", "entry": "dual-launch-templates" },
     { "q": "Which insurance partner is suggested for a rental client, Proper or STR Guard?", "entry": "collab-outreach-templates" },
+    { "q": "Where do I review and confirm a lead's dual-path recommendation?", "entry": "dual-analysis-status" },
     { "q": "How long does the first data sync usually take?", "entry": "faq-how-long-does-initial-data-sync-take" },
     { "q": "Is it possible to bring in leads from a CSV?", "entry": "faq-can-i-import-leads-from-a-csv-file" },
     { "q": "What's the difference between agents and managers?", "entry": "faq-what-is-the-difference-between-an-agent-and-a-ma" },
