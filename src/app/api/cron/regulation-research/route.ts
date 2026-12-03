@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
 import { rescoreLeadsByIds } from '@/lib/services/leadScoringService';
+import { researchCap } from '@/lib/services/regulationResearchBudget';
 
 export const maxDuration = 300;
 
@@ -12,7 +13,6 @@ const VALID_STATUSES = [
 type RegStatus = (typeof VALID_STATUSES)[number];
 
 const MODEL = process.env.REGULATION_RESEARCH_MODEL || 'claude-sonnet-4-6';
-const DEFAULT_CAP = 300;
 const RESCORE_LEAD_LIMIT = 3000;
 
 interface Research {
@@ -144,7 +144,7 @@ async function researchOne(client: Anthropic, j: QueueItem) {
  *
  * Query: limit (1-25, default 4), minLeads (default 2), state (e.g. CO), concurrency (1-4, default 3),
  *        dryRun=true (list the queue only), rescore=false.
- * Env:   REGULATION_RESEARCH_MAX_CITIES (default 300) caps total AI-researched rules,
+ * Env:   REGULATION_RESEARCH_MAX_CITIES (default 2500, see regulationResearchBudget.ts) caps total AI-researched rules,
  *        REGULATION_RESEARCH_MODEL overrides the model.
  */
 export async function GET(request: NextRequest) {
@@ -163,8 +163,7 @@ export async function GET(request: NextRequest) {
   const state = (q.get('state') || '').toUpperCase() || null;
   const dryRun = q.get('dryRun') === 'true';
   const doRescore = q.get('rescore') !== 'false';
-  const cap = Number.isFinite(Number(process.env.REGULATION_RESEARCH_MAX_CITIES))
-    ? Number(process.env.REGULATION_RESEARCH_MAX_CITIES) : DEFAULT_CAP;
+  const cap = researchCap(process.env.REGULATION_RESEARCH_MAX_CITIES);
 
   const db = getSupabaseAdmin();
 
