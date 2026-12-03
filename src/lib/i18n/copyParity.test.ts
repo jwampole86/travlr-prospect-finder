@@ -8,6 +8,7 @@ import { PAGES_COPY, splitPlaceholders } from './pagesCopy';
 import { DUAL_SECTION_COPY, HERO_COPY, PATH_NAMES } from './dualCopy';
 import { FAQS, DUAL_ANALYSIS_FAQS } from '@/app/prospect-finder/components/PricingFaq';
 import MarketingFooter from '@/app/prospect-finder/components/MarketingFooter';
+import { PILLAR_ICONS } from '@/app/product/components/ProductContent';
 
 /** Describes the shape of a value (keys, array lengths, types) so a translation cannot silently drop or add a field. */
 function shape(v: unknown): unknown {
@@ -69,6 +70,17 @@ describe('translation parity', () => {
     expect(h.auto).toHaveLength(4);
     expect(h.people).toHaveLength(4);
     expect(h.faq).toHaveLength(4);
+  });
+  it.each(codes)('%s Product copy has an icon for every pillar and item, and its reused FAQ answers', (c) => {
+    const pr = PAGES_COPY[c].product;
+    expect(pr.pillars).toHaveLength(PILLAR_ICONS.length);
+    pr.pillars.forEach((p, i) => expect(PILLAR_ICONS[i].items, `${c} pillar ${i + 1} (${p.name})`).toHaveLength(p.items.length));
+    expect(pr.compliance).toHaveLength(6);
+    expect(pr.roles).toHaveLength(3);
+    for (const key of ['What is AVA?', 'Does AVYRO AI include homeowner data?', 'Is there an API?', 'How reliable are the estimates?']) {
+      expect([...FAQS, ...DUAL_ANALYSIS_FAQS].some(f => f.q === key), key).toBe(true);
+      if (c !== 'en') expect(WELCOME_COPY[c].faq[key], `${c}: ${key}`).toBeTruthy();
+    }
   });
   it('renders the footer in English without a provider', () => {
     const html = renderToStaticMarkup(createElement(MarketingFooter));

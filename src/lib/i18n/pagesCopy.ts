@@ -9,7 +9,14 @@ export interface PillarCopy { name: string; tagline: string; items: Array<{ titl
 export interface StepCopy { name: string; body: string; points: string[] }
 
 export interface PagesCopy {
-  product: { kicker: string; h1: string; sub: string; demo: string; how: string; pillars: PillarCopy[]; ctaTitle: string; ctaBody: string };
+  product: {
+    kicker: string; h1: string; sub: string; demo: string; how: string; pillars: PillarCopy[]; ctaTitle: string; ctaBody: string;
+    dualTitle: string; dualIntro: string; dualLink: string;
+    complianceTitle: string; complianceIntro: string; compliance: string[];
+    rolesTitle: string; roles: Array<{ title: string; body: string }>;
+    accessTitle: string; accessBody: string; plansLink: string; salesLink: string;
+    faqTitle: string;
+  };
   how: {
     kicker: string; h1: string; sub: string; step: string; anywhere: string; controlLabel: string;
     steps: Array<StepCopy & { control: string }>;
@@ -41,37 +48,190 @@ export function splitPlaceholders(text: string): string[] { return text.split(/(
 
 const en: PagesCopy = {
   product: {
-    kicker: 'Product', h1: 'Acquire owners. Run operations. Scale with confidence.',
-    sub: 'AVYRO AI is not a channel manager. It is the growth, intelligence and operating layer for vacation rental businesses: the tools that help you find, qualify, onboard and run properties.',
-    demo: 'Request a demo', how: 'See how it works',
-    pillars: [
-      { name: 'Acquisition', tagline: 'Find the owners worth calling, and reach them properly.', items: [
-        { title: 'Lead scoring', body: 'Every lead gets a score from property, market and engagement signals, so your team starts with the best opportunities.' },
-        { title: 'Verified owners and phones', body: 'Owner and contact data is enriched and checked, with landlines and bad numbers screened out before anyone is texted.' },
-        { title: 'Compliant text and email campaigns', body: 'Audience rules, quiet hours, opt-out handling and a no-repeat window are built in. Replies are read and routed, and call times can be scheduled by text.' },
-        { title: 'Co-Host matching', body: 'Match Airbnb and Vrbo listings to the owners behind them through public license records.' },
-        { title: 'Pipeline and map views', body: 'See every lead move through your stages on a board and a map, with assignments and follow-ups in one place.' },
-      ] },
-      { name: 'Intelligence', tagline: 'Walk into every conversation prepared.', items: [
-        { title: 'Revenue estimates', body: 'A property-level estimate of what a home could earn as a managed vacation rental, using market data for its area.' },
-        { title: 'Dual-path analysis', body: 'Compare a sale with a temporary rental for a property, with short-term rental eligibility checked first. A person confirms the recommended path: Sell + Earn, Rent while preparing to list, Sell only or Investor exit. Your dashboard shows the outcomes and rental eligibility across your leads. All figures are illustrative estimates, not offers or guarantees.' },
-        { title: 'Regulation research', body: 'City-level short-term rental rules, kept current, so you know whether a home is worth pursuing before you call.' },
-        { title: 'Property reports', body: 'Listing quality scoring and property reports that give an owner conversation something concrete to start from.' },
-      ] },
-      { name: 'Operations', tagline: 'Onboard owners and keep the business running.', items: [
-        { title: 'Onboarding and agreements', body: 'Onboarding checklists, contract templates and DocuSign workflows take an owner from yes to signed.' },
-        { title: 'Owner portal', body: 'Owners see onboarding progress, documents and statements in one place.' },
-        { title: 'Tasks, alerts and coordination', body: 'Follow-up tasks, personal alerts, and cleaner job coordination keep nothing waiting on a person to remember.' },
-      ] },
-      { name: 'AVA, your assistant', tagline: 'Nobody on your team gets stuck.', items: [
-        { title: 'Answers about every screen', body: 'AVA answers from your approved help center and the notes your own team adds, and tells you plainly when she does not know.' },
-        { title: 'Shows you the way', body: 'Ask where something is and she opens the page, points at it in the menu, or walks you through a whole menu category item by item.' },
-        { title: 'Finds and counts your leads', body: 'Search leads, check follow-ups, get a daily briefing and see counts by stage, source, state or skip-trace result, within your role.' },
-        { title: 'Acts only with your approval', body: 'She can prepare a follow-up or a stage change, but nothing changes until you approve it, and she reports it done only once it is saved.' },
-        { title: 'Talks and listens', body: 'Turn on spoken replies and have a conversation, or say "Hey AVA". Captions and typing always work.' },
-      ] },
+    "kicker": "Product",
+    "h1": "Acquire owners. Run operations. Scale with confidence.",
+    "sub": "AVYRO AI is not a channel manager. It is the growth, intelligence and operating layer for vacation rental businesses: the tools that help you find, qualify, onboard and run properties.",
+    "demo": "Request a demo",
+    "how": "See how it works",
+    "pillars": [
+      {
+        "name": "Acquisition",
+        "tagline": "Find the owners worth calling, and reach them properly.",
+        "items": [
+          {
+            "title": "Lead scoring",
+            "body": "Every lead gets a score from property, market and engagement signals, so your team starts with the best opportunities."
+          },
+          {
+            "title": "Verified owners and phones",
+            "body": "Owner and contact data is enriched and checked, with landlines and bad numbers screened out before anyone is texted."
+          },
+          {
+            "title": "Compliant text and email campaigns",
+            "body": "Audience rules, quiet hours, opt-out handling and a no-repeat window are built in. Replies are read and routed, and call times can be scheduled by text."
+          },
+          {
+            "title": "Co-Host matching",
+            "body": "Match Airbnb and Vrbo listings to the owners behind them through public license records."
+          },
+          {
+            "title": "Pipeline and map views",
+            "body": "See every lead move through your stages on a board and a map, with assignments and follow-ups in one place."
+          },
+          {
+            "title": "Luxury lead tiers",
+            "body": "Market-aware luxury tiers and quick views show which high-value homes to pursue first, and which are ready to text right now."
+          },
+          {
+            "title": "Skip tracing and enrichment",
+            "body": "Owner names, phone numbers and addresses are traced and checked from your enabled data sources, and the result is recorded on every lead. Not every lead can be traced, and the app says so."
+          }
+        ]
+      },
+      {
+        "name": "Intelligence",
+        "tagline": "Walk into every conversation prepared.",
+        "items": [
+          {
+            "title": "Revenue estimates",
+            "body": "A property-level estimate of what a home could earn as a managed vacation rental, using market data for its area."
+          },
+          {
+            "title": "Dual-path analysis",
+            "body": "Compare a sale with a temporary rental for a property, with short-term rental eligibility checked first. A person confirms the recommended path: Sell + Earn, Rent while preparing to list, Sell only or Investor exit. Your dashboard shows the outcomes and rental eligibility across your leads. All figures are illustrative estimates, not offers or guarantees."
+          },
+          {
+            "title": "Regulation research",
+            "body": "City-level short-term rental rules, kept current, so you know whether a home is worth pursuing before you call."
+          },
+          {
+            "title": "Property reports",
+            "body": "Listing quality scoring and property reports that give an owner conversation something concrete to start from."
+          },
+          {
+            "title": "Human-confirmed recommendations",
+            "body": "Draft analyses are built from lead data and a person reviews every one: check the inputs, see the sale and rental numbers, get an optional AI second opinion, then confirm or override with a written reason."
+          }
+        ]
+      },
+      {
+        "name": "Operations",
+        "tagline": "Onboard owners and keep the business running.",
+        "items": [
+          {
+            "title": "Onboarding and agreements",
+            "body": "Onboarding checklists, contract templates and DocuSign workflows take an owner from yes to signed."
+          },
+          {
+            "title": "Owner portal",
+            "body": "Owners see onboarding progress, documents and statements in one place."
+          },
+          {
+            "title": "Tasks, alerts and coordination",
+            "body": "Follow-up tasks, personal alerts, and cleaner job coordination keep nothing waiting on a person to remember."
+          },
+          {
+            "title": "Managed properties and owner statements",
+            "body": "Property records and monthly owner statements keep the books for every property you manage."
+          },
+          {
+            "title": "Turnover and cleaner check-in",
+            "body": "Turnover scheduling and cleaner check-in with photos keep each stay ready."
+          }
+        ]
+      },
+      {
+        "name": "Oversight and team",
+        "tagline": "See the whole operation and trust the numbers.",
+        "items": [
+          {
+            "title": "Executive Overview",
+            "body": "Every panel drills into the people behind the number, so a figure is something you can act on."
+          },
+          {
+            "title": "KPI Monitor",
+            "body": "Checks every dashboard number against the database and flags a count that does not match, instead of trusting it."
+          },
+          {
+            "title": "System status",
+            "body": "A live status page shows whether the platform and its data feeds are healthy."
+          },
+          {
+            "title": "Team Chat",
+            "body": "Keep teammates on the same page without leaving the platform."
+          },
+          {
+            "title": "Agent performance and coaching",
+            "body": "See how each agent is doing and where coaching would help."
+          },
+          {
+            "title": "AI-assisted hiring",
+            "body": "Structured AI candidate interviews and interview intelligence help you find who deserves a human conversation."
+          }
+        ]
+      },
+      {
+        "name": "AVA, your assistant",
+        "tagline": "Nobody on your team gets stuck.",
+        "items": [
+          {
+            "title": "Answers about every screen",
+            "body": "AVA answers from your approved help center and the notes your own team adds, and tells you plainly when she does not know."
+          },
+          {
+            "title": "Shows you the way",
+            "body": "Ask where something is and she opens the page, points at it in the menu, or walks you through a whole menu category item by item."
+          },
+          {
+            "title": "Finds and counts your leads",
+            "body": "Search leads, check follow-ups, get a daily briefing and see counts by stage, source, state or skip-trace result, within your role."
+          },
+          {
+            "title": "Acts only with your approval",
+            "body": "She can prepare a follow-up or a stage change, but nothing changes until you approve it, and she reports it done only once it is saved."
+          },
+          {
+            "title": "Talks and listens",
+            "body": "Turn on spoken replies and have a conversation, or say \"Hey AVA\". Captions and typing always work."
+          }
+        ]
+      }
     ],
-    ctaTitle: 'See it on your own market', ctaBody: 'Tell us how you find and onboard owners today, and we will show you where AVYRO fits.',
+    "ctaTitle": "See it on your own market",
+    "ctaBody": "Tell us how you find and onboard owners today, and we will show you where AVYRO fits.",
+    "dualTitle": "Dual-path analysis: four possible answers",
+    "dualIntro": "Every property is compared two ways, a sale and a temporary rental, with rental eligibility checked first. The recommended path is one of these four, and a person confirms it.",
+    "dualLink": "Read the methodology and a worked example",
+    "complianceTitle": "Compliance is built in, not bolted on",
+    "complianceIntro": "The product enforces these rules itself, so they do not depend on someone remembering.",
+    "compliance": [
+      "Texts only go out between 9am and 8pm in the owner's time zone.",
+      "STOP, unsubscribe and do-not-contact end a sequence and cancel anything waiting to go out.",
+      "No one is texted twice in the same window, and landlines and invalid numbers are screened out first.",
+      "Scheduled launch emails carry a working unsubscribe link, the required footer and a postal address. A message that would break a rule is blocked, not sent.",
+      "Texts need recorded consent, with its date, source and the exact wording shown.",
+      "A person approves each scheduled launch message, and sending stays blocked until a compliance checklist is complete."
+    ],
+    "rolesTitle": "What each person sees",
+    "roles": [
+      {
+        "title": "Admins and account owners",
+        "body": "Settings, approvals, the Executive Overview, the KPI Monitor, system status, and the review and approval queues."
+      },
+      {
+        "title": "Agents",
+        "body": "Their leads, the pipeline board and map, follow-up tasks and outreach, with AVA to answer questions and open pages."
+      },
+      {
+        "title": "Property owners",
+        "body": "A portal with onboarding progress, documents and statements."
+      }
+    ],
+    "accessTitle": "Plans, access and integrations",
+    "accessBody": "Plans scale by users, portfolios, monthly leads and AI usage. Enterprise adds multi-market rollups, custom roles, audit logs, SSO, API access and custom integrations. E-signature runs through DocuSign.",
+    "plansLink": "Compare plans",
+    "salesLink": "Talk to sales about Enterprise",
+    "faqTitle": "Product questions"
   },
   how: {
     "kicker": "How it works",
@@ -341,37 +501,190 @@ const en: PagesCopy = {
 
 const es: PagesCopy = {
   product: {
-    kicker: 'Producto', h1: 'Capta propietarios. Gestiona operaciones. Crece con confianza.',
-    sub: 'AVYRO AI no es un channel manager. Es la capa de crecimiento, inteligencia y operaciones para negocios de alquiler vacacional: las herramientas que te ayudan a encontrar, calificar, incorporar y gestionar propiedades.',
-    demo: 'Solicitar una demo', how: 'Ver cómo funciona',
-    pillars: [
-      { name: 'Captación', tagline: 'Encuentra a los propietarios que vale la pena llamar y contáctalos como se debe.', items: [
-        { title: 'Puntuación de leads', body: 'Cada lead recibe una puntuación basada en señales de la propiedad, el mercado y la interacción, para que tu equipo empiece por las mejores oportunidades.' },
-        { title: 'Propietarios y teléfonos verificados', body: 'Los datos del propietario y del contacto se enriquecen y se comprueban, y los teléfonos fijos y números erróneos se descartan antes de enviar un mensaje.' },
-        { title: 'Campañas de texto y correo conformes', body: 'Reglas de audiencia, horas de silencio, gestión de bajas y una ventana sin repetición vienen integradas. Las respuestas se leen y se dirigen, y las llamadas se pueden programar por mensaje de texto.' },
-        { title: 'Emparejamiento de Co-Host', body: 'Relaciona anuncios de Airbnb y Vrbo con los propietarios que están detrás mediante registros públicos de licencias.' },
-        { title: 'Vistas de pipeline y mapa', body: 'Ve cómo cada lead avanza por tus etapas en un tablero y en un mapa, con asignaciones y seguimientos en un solo lugar.' },
-      ] },
-      { name: 'Inteligencia', tagline: 'Entra preparado a cada conversación.', items: [
-        { title: 'Estimaciones de ingresos', body: 'Una estimación por propiedad de lo que podría generar una vivienda como alquiler vacacional gestionado, con datos del mercado de su zona.' },
-        { title: 'Análisis de ruta dual', body: 'Compara una venta con un alquiler temporal para una propiedad, verificando primero la elegibilidad para alquiler de corta estancia. Una persona confirma la ruta recomendada: Venta + Ingresos temporales, Alquilar mientras se prepara la venta, Venta únicamente o Salida de inversor. Tu panel muestra los resultados y la elegibilidad para alquilar en todos tus leads. Todas las cifras son estimaciones ilustrativas, no ofertas ni garantías.' },
-        { title: 'Investigación normativa', body: 'Reglas de alquiler de corta estancia a nivel de ciudad, siempre actualizadas, para saber si vale la pena ir tras una vivienda antes de llamar.' },
-        { title: 'Informes de propiedad', body: 'Puntuación de calidad del anuncio e informes de propiedad que dan a la conversación con el propietario algo concreto de lo que partir.' },
-      ] },
-      { name: 'Operaciones', tagline: 'Incorpora propietarios y mantén el negocio en marcha.', items: [
-        { title: 'Incorporación y contratos', body: 'Listas de incorporación, plantillas de contrato y flujos de DocuSign llevan al propietario del sí a la firma.' },
-        { title: 'Portal del propietario', body: 'Los propietarios ven el avance de su incorporación, sus documentos y sus estados de cuenta en un solo lugar.' },
-        { title: 'Tareas, alertas y coordinación', body: 'Tareas de seguimiento, alertas personales y coordinación de limpiezas evitan que algo dependa de que alguien se acuerde.' },
-      ] },
-      { name: 'AVA, tu asistente', tagline: 'Nadie de tu equipo se queda atascado.', items: [
-        { title: 'Respuestas sobre cada pantalla', body: 'AVA responde a partir de tu centro de ayuda aprobado y de las notas que añade tu propio equipo, y te dice con claridad cuando no sabe algo.' },
-        { title: 'Te muestra el camino', body: 'Pregúntale dónde está algo y abre la página, la señala en el menú o te guía por una categoría completa del menú, elemento por elemento.' },
-        { title: 'Encuentra y cuenta tus leads', body: 'Busca leads, revisa seguimientos, recibe un resumen diario y consulta recuentos por etapa, fuente, estado o resultado de skip trace, según tu rol.' },
-        { title: 'Actúa solo con tu aprobación', body: 'Puede preparar un seguimiento o un cambio de etapa, pero nada cambia hasta que lo apruebes, y solo informa de que está hecho cuando ya se guardó.' },
-        { title: 'Habla y escucha', body: 'Activa las respuestas habladas y conversa, o di «Hey AVA». Los subtítulos y escribir siempre funcionan.' },
-      ] },
+    "kicker": "Producto",
+    "h1": "Capta propietarios. Gestiona operaciones. Crece con confianza.",
+    "sub": "AVYRO AI no es un channel manager. Es la capa de crecimiento, inteligencia y operaciones para negocios de alquiler vacacional: las herramientas que te ayudan a encontrar, calificar, incorporar y gestionar propiedades.",
+    "demo": "Solicitar una demo",
+    "how": "Ver cómo funciona",
+    "pillars": [
+      {
+        "name": "Captación",
+        "tagline": "Encuentra a los propietarios que vale la pena llamar y contáctalos como se debe.",
+        "items": [
+          {
+            "title": "Puntuación de leads",
+            "body": "Cada lead recibe una puntuación basada en señales de la propiedad, el mercado y la interacción, para que tu equipo empiece por las mejores oportunidades."
+          },
+          {
+            "title": "Propietarios y teléfonos verificados",
+            "body": "Los datos del propietario y del contacto se enriquecen y se comprueban, y los teléfonos fijos y números erróneos se descartan antes de enviar un mensaje."
+          },
+          {
+            "title": "Campañas de texto y correo conformes",
+            "body": "Reglas de audiencia, horas de silencio, gestión de bajas y una ventana sin repetición vienen integradas. Las respuestas se leen y se dirigen, y las llamadas se pueden programar por mensaje de texto."
+          },
+          {
+            "title": "Emparejamiento de Co-Host",
+            "body": "Relaciona anuncios de Airbnb y Vrbo con los propietarios que están detrás mediante registros públicos de licencias."
+          },
+          {
+            "title": "Vistas de pipeline y mapa",
+            "body": "Ve cómo cada lead avanza por tus etapas en un tablero y en un mapa, con asignaciones y seguimientos en un solo lugar."
+          },
+          {
+            "title": "Niveles de leads de lujo",
+            "body": "Niveles de lujo adaptados al mercado y vistas rápidas muestran qué viviendas de alto valor perseguir primero y cuáles están listas para recibir un mensaje ahora."
+          },
+          {
+            "title": "Skip tracing y enriquecimiento",
+            "body": "Los nombres, teléfonos y direcciones de los propietarios se localizan y se comprueban con tus fuentes de datos activadas, y el resultado queda registrado en cada lead. No todos los leads se pueden localizar, y la aplicación lo indica."
+          }
+        ]
+      },
+      {
+        "name": "Inteligencia",
+        "tagline": "Entra preparado a cada conversación.",
+        "items": [
+          {
+            "title": "Estimaciones de ingresos",
+            "body": "Una estimación por propiedad de lo que podría generar una vivienda como alquiler vacacional gestionado, con datos del mercado de su zona."
+          },
+          {
+            "title": "Análisis de ruta dual",
+            "body": "Compara una venta con un alquiler temporal para una propiedad, verificando primero la elegibilidad para alquiler de corta estancia. Una persona confirma la ruta recomendada: Venta + Ingresos temporales, Alquilar mientras se prepara la venta, Venta únicamente o Salida de inversor. Tu panel muestra los resultados y la elegibilidad para alquilar en todos tus leads. Todas las cifras son estimaciones ilustrativas, no ofertas ni garantías."
+          },
+          {
+            "title": "Investigación normativa",
+            "body": "Reglas de alquiler de corta estancia a nivel de ciudad, siempre actualizadas, para saber si vale la pena ir tras una vivienda antes de llamar."
+          },
+          {
+            "title": "Informes de propiedad",
+            "body": "Puntuación de calidad del anuncio e informes de propiedad que dan a la conversación con el propietario algo concreto de lo que partir."
+          },
+          {
+            "title": "Recomendaciones confirmadas por personas",
+            "body": "Los análisis borrador se crean a partir de los datos del lead y una persona revisa cada uno: comprueba los datos, ve las cifras de venta y alquiler, recibe una segunda opinión opcional de IA y luego confirma o cambia la ruta con una razón por escrito."
+          }
+        ]
+      },
+      {
+        "name": "Operaciones",
+        "tagline": "Incorpora propietarios y mantén el negocio en marcha.",
+        "items": [
+          {
+            "title": "Incorporación y contratos",
+            "body": "Listas de incorporación, plantillas de contrato y flujos de DocuSign llevan al propietario del sí a la firma."
+          },
+          {
+            "title": "Portal del propietario",
+            "body": "Los propietarios ven el avance de su incorporación, sus documentos y sus estados de cuenta en un solo lugar."
+          },
+          {
+            "title": "Tareas, alertas y coordinación",
+            "body": "Tareas de seguimiento, alertas personales y coordinación de limpiezas evitan que algo dependa de que alguien se acuerde."
+          },
+          {
+            "title": "Propiedades gestionadas y estados de cuenta",
+            "body": "Los registros de propiedad y los estados de cuenta mensuales del propietario llevan las cuentas de cada propiedad que gestionas."
+          },
+          {
+            "title": "Rotación y registro de limpieza",
+            "body": "La programación de rotaciones y el registro de limpieza con fotos mantienen cada estancia lista."
+          }
+        ]
+      },
+      {
+        "name": "Supervisión y equipo",
+        "tagline": "Ve toda la operación y confía en las cifras.",
+        "items": [
+          {
+            "title": "Resumen Ejecutivo",
+            "body": "Cada panel abre a las personas que hay detrás de la cifra, para que puedas actuar sobre ella."
+          },
+          {
+            "title": "KPI Monitor",
+            "body": "Comprueba cada cifra del panel con la base de datos y señala un recuento que no coincide, en lugar de fiarse de él."
+          },
+          {
+            "title": "Estado del sistema",
+            "body": "Una página de estado en vivo muestra si la plataforma y sus fuentes de datos funcionan bien."
+          },
+          {
+            "title": "Team Chat",
+            "body": "Mantén a tu equipo en sintonía sin salir de la plataforma."
+          },
+          {
+            "title": "Rendimiento y coaching de agentes",
+            "body": "Mira cómo le va a cada agente y dónde ayudaría el coaching."
+          },
+          {
+            "title": "Contratación asistida por IA",
+            "body": "Las entrevistas estructuradas de candidatos con IA y la inteligencia de entrevista te ayudan a encontrar a quién merece una conversación humana."
+          }
+        ]
+      },
+      {
+        "name": "AVA, tu asistente",
+        "tagline": "Nadie de tu equipo se queda atascado.",
+        "items": [
+          {
+            "title": "Respuestas sobre cada pantalla",
+            "body": "AVA responde a partir de tu centro de ayuda aprobado y de las notas que añade tu propio equipo, y te dice con claridad cuando no sabe algo."
+          },
+          {
+            "title": "Te muestra el camino",
+            "body": "Pregúntale dónde está algo y abre la página, la señala en el menú o te guía por una categoría completa del menú, elemento por elemento."
+          },
+          {
+            "title": "Encuentra y cuenta tus leads",
+            "body": "Busca leads, revisa seguimientos, recibe un resumen diario y consulta recuentos por etapa, fuente, estado o resultado de skip trace, según tu rol."
+          },
+          {
+            "title": "Actúa solo con tu aprobación",
+            "body": "Puede preparar un seguimiento o un cambio de etapa, pero nada cambia hasta que lo apruebes, y solo informa de que está hecho cuando ya se guardó."
+          },
+          {
+            "title": "Habla y escucha",
+            "body": "Activa las respuestas habladas y conversa, o di «Hey AVA». Los subtítulos y escribir siempre funcionan."
+          }
+        ]
+      }
     ],
-    ctaTitle: 'Velo en tu propio mercado', ctaBody: 'Cuéntanos cómo encuentras e incorporas propietarios hoy y te mostraremos dónde encaja AVYRO.',
+    "ctaTitle": "Velo en tu propio mercado",
+    "ctaBody": "Cuéntanos cómo encuentras e incorporas propietarios hoy y te mostraremos dónde encaja AVYRO.",
+    "dualTitle": "Análisis de ruta dual: cuatro respuestas posibles",
+    "dualIntro": "Cada propiedad se compara de dos maneras, una venta y un alquiler temporal, verificando primero la elegibilidad para alquilar. La ruta recomendada es una de estas cuatro, y una persona la confirma.",
+    "dualLink": "Lee la metodología y un ejemplo detallado",
+    "complianceTitle": "El cumplimiento es parte del producto, no un añadido",
+    "complianceIntro": "El propio producto aplica estas reglas, así que no dependen de que alguien se acuerde.",
+    "compliance": [
+      "Los textos solo salen entre las 9 a. m. y las 8 p. m. en la zona horaria del propietario.",
+      "STOP, la baja y «no contactar» terminan una secuencia y cancelan todo lo que estaba pendiente de enviar.",
+      "Nadie recibe dos textos en la misma ventana, y los teléfonos fijos y los números no válidos se descartan primero.",
+      "Los correos de lanzamiento programados llevan un enlace de baja que funciona, el pie obligatorio y una dirección postal. Un mensaje que incumpliría una regla se bloquea, no se envía.",
+      "Los textos requieren un consentimiento registrado, con su fecha, su origen y el texto exacto que se mostró.",
+      "Una persona aprueba cada mensaje de lanzamiento programado, y el envío sigue bloqueado hasta completar una lista de verificación de cumplimiento."
+    ],
+    "rolesTitle": "Qué ve cada persona",
+    "roles": [
+      {
+        "title": "Administradores y propietarios de la cuenta",
+        "body": "Ajustes, aprobaciones, el Resumen Ejecutivo, el KPI Monitor, el estado del sistema y las colas de revisión y aprobación."
+      },
+      {
+        "title": "Agentes",
+        "body": "Sus leads, el tablero de pipeline y el mapa, las tareas de seguimiento y la comunicación, con AVA para responder dudas y abrir páginas."
+      },
+      {
+        "title": "Propietarios de las viviendas",
+        "body": "Un portal con el avance de la incorporación, los documentos y los estados de cuenta."
+      }
+    ],
+    "accessTitle": "Planes, acceso e integraciones",
+    "accessBody": "Los planes escalan según usuarios, carteras, leads mensuales y uso de IA. Enterprise añade consolidación multimercado, roles personalizados, registros de auditoría, SSO, acceso a la API e integraciones personalizadas. La firma electrónica funciona con DocuSign.",
+    "plansLink": "Comparar planes",
+    "salesLink": "Habla con ventas sobre Enterprise",
+    "faqTitle": "Preguntas sobre el producto"
   },
   how: {
     "kicker": "Cómo funciona",
@@ -641,37 +954,190 @@ const es: PagesCopy = {
 
 const fr: PagesCopy = {
   product: {
-    kicker: 'Produit', h1: 'Acquérez des propriétaires. Gérez les opérations. Grandissez en confiance.',
-    sub: "AVYRO AI n'est pas un channel manager. C'est la couche de croissance, d'intelligence et d'exploitation des entreprises de location saisonnière : les outils qui vous aident à trouver, qualifier, intégrer et gérer des biens.",
-    demo: 'Demander une démo', how: 'Voir le fonctionnement',
-    pillars: [
-      { name: 'Acquisition', tagline: 'Trouvez les propriétaires qui valent un appel, et contactez-les comme il se doit.', items: [
-        { title: 'Notation des leads', body: "Chaque lead reçoit une note issue de signaux sur le bien, le marché et l'engagement, pour que votre équipe commence par les meilleures opportunités." },
-        { title: 'Propriétaires et téléphones vérifiés', body: 'Les données du propriétaire et du contact sont enrichies et vérifiées ; les lignes fixes et les mauvais numéros sont écartés avant tout SMS.' },
-        { title: 'Campagnes SMS et e-mail conformes', body: "Règles d'audience, heures de silence, gestion des désinscriptions et fenêtre anti-répétition sont intégrées. Les réponses sont lues et acheminées, et les appels peuvent être planifiés par SMS." },
-        { title: 'Mise en relation Co-Host', body: 'Associez les annonces Airbnb et Vrbo aux propriétaires qui se trouvent derrière, grâce aux registres publics de licences.' },
-        { title: 'Vues pipeline et carte', body: 'Voyez chaque lead avancer dans vos étapes sur un tableau et sur une carte, avec attributions et relances au même endroit.' },
-      ] },
-      { name: 'Intelligence', tagline: 'Abordez chaque conversation préparé.', items: [
-        { title: 'Estimations de revenus', body: "Une estimation par bien de ce qu'un logement pourrait rapporter en location saisonnière gérée, d'après les données de marché de sa zone." },
-        { title: 'Analyse en parcours dual', body: "Comparez une vente et une location temporaire pour un bien, l'éligibilité à la location courte durée étant vérifiée d'abord. Une personne confirme le parcours recommandé : Vente + Revenus temporaires, Louer pendant la préparation de la vente, Vente seule ou Sortie d'investisseur. Votre tableau de bord montre les résultats et l'éligibilité à la location sur l'ensemble de vos leads. Tous les chiffres sont des estimations illustratives, pas des offres ni des garanties." },
-        { title: 'Veille réglementaire', body: "Règles de location courte durée au niveau de la ville, tenues à jour, pour savoir si un bien vaut la peine d'être poursuivi avant d'appeler." },
-        { title: 'Rapports sur les biens', body: "Notation de la qualité de l'annonce et rapports sur les biens qui donnent à la conversation avec le propriétaire un point de départ concret." },
-      ] },
-      { name: 'Opérations', tagline: "Intégrez les propriétaires et gardez l'activité en marche.", items: [
-        { title: 'Intégration et contrats', body: "Listes d'intégration, modèles de contrat et flux DocuSign mènent un propriétaire du oui à la signature." },
-        { title: 'Portail propriétaire', body: "Les propriétaires voient l'avancement de leur intégration, leurs documents et leurs relevés au même endroit." },
-        { title: 'Tâches, alertes et coordination', body: "Tâches de suivi, alertes personnelles et coordination des interventions de ménage : rien n'attend qu'une personne s'en souvienne." },
-      ] },
-      { name: 'AVA, votre assistante', tagline: "Personne dans votre équipe ne reste bloqué.", items: [
-        { title: 'Des réponses sur chaque écran', body: "AVA répond à partir de votre centre d'aide approuvé et des notes ajoutées par votre équipe, et vous dit clairement quand elle ne sait pas." },
-        { title: 'Elle vous montre le chemin', body: "Demandez où se trouve quelque chose : elle ouvre la page, la désigne dans le menu ou vous guide dans toute une catégorie du menu, élément par élément." },
-        { title: 'Elle trouve et compte vos leads', body: "Recherchez des leads, vérifiez les relances, recevez un point quotidien et consultez des totaux par étape, source, état ou résultat de skip trace, selon votre rôle." },
-        { title: "Elle n'agit qu'avec votre accord", body: "Elle peut préparer une relance ou un changement d'étape, mais rien ne change tant que vous n'approuvez pas, et elle ne signale l'action comme faite qu'une fois enregistrée." },
-        { title: 'Elle parle et écoute', body: 'Activez les réponses vocales et discutez, ou dites « Hey AVA ». Les sous-titres et la saisie fonctionnent toujours.' },
-      ] },
+    "kicker": "Produit",
+    "h1": "Acquérez des propriétaires. Gérez les opérations. Grandissez en confiance.",
+    "sub": "AVYRO AI n'est pas un channel manager. C'est la couche de croissance, d'intelligence et d'exploitation des entreprises de location saisonnière : les outils qui vous aident à trouver, qualifier, intégrer et gérer des biens.",
+    "demo": "Demander une démo",
+    "how": "Voir le fonctionnement",
+    "pillars": [
+      {
+        "name": "Acquisition",
+        "tagline": "Trouvez les propriétaires qui valent un appel, et contactez-les comme il se doit.",
+        "items": [
+          {
+            "title": "Notation des leads",
+            "body": "Chaque lead reçoit une note issue de signaux sur le bien, le marché et l'engagement, pour que votre équipe commence par les meilleures opportunités."
+          },
+          {
+            "title": "Propriétaires et téléphones vérifiés",
+            "body": "Les données du propriétaire et du contact sont enrichies et vérifiées ; les lignes fixes et les mauvais numéros sont écartés avant tout SMS."
+          },
+          {
+            "title": "Campagnes SMS et e-mail conformes",
+            "body": "Règles d'audience, heures de silence, gestion des désinscriptions et fenêtre anti-répétition sont intégrées. Les réponses sont lues et acheminées, et les appels peuvent être planifiés par SMS."
+          },
+          {
+            "title": "Mise en relation Co-Host",
+            "body": "Associez les annonces Airbnb et Vrbo aux propriétaires qui se trouvent derrière, grâce aux registres publics de licences."
+          },
+          {
+            "title": "Vues pipeline et carte",
+            "body": "Voyez chaque lead avancer dans vos étapes sur un tableau et sur une carte, avec attributions et relances au même endroit."
+          },
+          {
+            "title": "Niveaux de leads haut de gamme",
+            "body": "Des niveaux haut de gamme adaptés au marché et des vues rapides montrent quels logements de valeur poursuivre en premier, et lesquels sont prêts à recevoir un SMS maintenant."
+          },
+          {
+            "title": "Skip tracing et enrichissement",
+            "body": "Les noms, numéros de téléphone et adresses des propriétaires sont retrouvés et vérifiés à partir de vos sources de données activées, et le résultat est enregistré sur chaque lead. Tous les leads ne peuvent pas être retrouvés, et l'application l'indique."
+          }
+        ]
+      },
+      {
+        "name": "Intelligence",
+        "tagline": "Abordez chaque conversation préparé.",
+        "items": [
+          {
+            "title": "Estimations de revenus",
+            "body": "Une estimation par bien de ce qu'un logement pourrait rapporter en location saisonnière gérée, d'après les données de marché de sa zone."
+          },
+          {
+            "title": "Analyse en parcours dual",
+            "body": "Comparez une vente et une location temporaire pour un bien, l'éligibilité à la location courte durée étant vérifiée d'abord. Une personne confirme le parcours recommandé : Vente + Revenus temporaires, Louer pendant la préparation de la vente, Vente seule ou Sortie d'investisseur. Votre tableau de bord montre les résultats et l'éligibilité à la location sur l'ensemble de vos leads. Tous les chiffres sont des estimations illustratives, pas des offres ni des garanties."
+          },
+          {
+            "title": "Veille réglementaire",
+            "body": "Règles de location courte durée au niveau de la ville, tenues à jour, pour savoir si un bien vaut la peine d'être poursuivi avant d'appeler."
+          },
+          {
+            "title": "Rapports sur les biens",
+            "body": "Notation de la qualité de l'annonce et rapports sur les biens qui donnent à la conversation avec le propriétaire un point de départ concret."
+          },
+          {
+            "title": "Recommandations confirmées par des personnes",
+            "body": "Les analyses brouillon sont construites à partir des données du lead et une personne examine chacune : vérifier les données, voir les chiffres de vente et de location, obtenir un second avis IA facultatif, puis confirmer ou modifier le parcours avec une raison écrite."
+          }
+        ]
+      },
+      {
+        "name": "Opérations",
+        "tagline": "Intégrez les propriétaires et gardez l'activité en marche.",
+        "items": [
+          {
+            "title": "Intégration et contrats",
+            "body": "Listes d'intégration, modèles de contrat et flux DocuSign mènent un propriétaire du oui à la signature."
+          },
+          {
+            "title": "Portail propriétaire",
+            "body": "Les propriétaires voient l'avancement de leur intégration, leurs documents et leurs relevés au même endroit."
+          },
+          {
+            "title": "Tâches, alertes et coordination",
+            "body": "Tâches de suivi, alertes personnelles et coordination des interventions de ménage : rien n'attend qu'une personne s'en souvienne."
+          },
+          {
+            "title": "Biens gérés et relevés propriétaires",
+            "body": "Les fiches de biens et les relevés mensuels des propriétaires tiennent les comptes de chaque bien que vous gérez."
+          },
+          {
+            "title": "Rotations et pointage du ménage",
+            "body": "La planification des rotations et le pointage du ménage avec photos gardent chaque séjour prêt."
+          }
+        ]
+      },
+      {
+        "name": "Supervision et équipe",
+        "tagline": "Voyez toute l'activité et fiez-vous aux chiffres.",
+        "items": [
+          {
+            "title": "Vue d'ensemble exécutive",
+            "body": "Chaque panneau ouvre sur les personnes derrière le chiffre, pour que vous puissiez agir dessus."
+          },
+          {
+            "title": "KPI Monitor",
+            "body": "Vérifie chaque chiffre du tableau de bord avec la base de données et signale un total qui ne correspond pas, au lieu de s'y fier."
+          },
+          {
+            "title": "État du système",
+            "body": "Une page d'état en direct indique si la plateforme et ses flux de données sont en bonne santé."
+          },
+          {
+            "title": "Team Chat",
+            "body": "Gardez votre équipe alignée sans quitter la plateforme."
+          },
+          {
+            "title": "Performance et coaching des agents",
+            "body": "Voyez comment va chaque agent et où un coaching serait utile."
+          },
+          {
+            "title": "Recrutement assisté par IA",
+            "body": "Des entretiens structurés avec des candidats menés par l'IA et l'intelligence d'entretien vous aident à trouver qui mérite une conversation humaine."
+          }
+        ]
+      },
+      {
+        "name": "AVA, votre assistante",
+        "tagline": "Personne dans votre équipe ne reste bloqué.",
+        "items": [
+          {
+            "title": "Des réponses sur chaque écran",
+            "body": "AVA répond à partir de votre centre d'aide approuvé et des notes ajoutées par votre équipe, et vous dit clairement quand elle ne sait pas."
+          },
+          {
+            "title": "Elle vous montre le chemin",
+            "body": "Demandez où se trouve quelque chose : elle ouvre la page, la désigne dans le menu ou vous guide dans toute une catégorie du menu, élément par élément."
+          },
+          {
+            "title": "Elle trouve et compte vos leads",
+            "body": "Recherchez des leads, vérifiez les relances, recevez un point quotidien et consultez des totaux par étape, source, état ou résultat de skip trace, selon votre rôle."
+          },
+          {
+            "title": "Elle n'agit qu'avec votre accord",
+            "body": "Elle peut préparer une relance ou un changement d'étape, mais rien ne change tant que vous n'approuvez pas, et elle ne signale l'action comme faite qu'une fois enregistrée."
+          },
+          {
+            "title": "Elle parle et écoute",
+            "body": "Activez les réponses vocales et discutez, ou dites « Hey AVA ». Les sous-titres et la saisie fonctionnent toujours."
+          }
+        ]
+      }
     ],
-    ctaTitle: 'Voyez-le sur votre propre marché', ctaBody: "Dites-nous comment vous trouvez et intégrez des propriétaires aujourd'hui, et nous vous montrerons où AVYRO s'intègre.",
+    "ctaTitle": "Voyez-le sur votre propre marché",
+    "ctaBody": "Dites-nous comment vous trouvez et intégrez des propriétaires aujourd'hui, et nous vous montrerons où AVYRO s'intègre.",
+    "dualTitle": "Analyse en parcours dual : quatre réponses possibles",
+    "dualIntro": "Chaque bien est comparé de deux façons, une vente et une location temporaire, l'éligibilité à la location étant vérifiée d'abord. Le parcours recommandé est l'un de ces quatre, et une personne le confirme.",
+    "dualLink": "Lire la méthodologie et un exemple détaillé",
+    "complianceTitle": "La conformité fait partie du produit, elle n'est pas ajoutée après coup",
+    "complianceIntro": "Le produit applique lui-même ces règles : elles ne dépendent pas de la mémoire de quelqu'un.",
+    "compliance": [
+      "Les SMS ne partent qu'entre 9 h et 20 h, dans le fuseau horaire du propriétaire.",
+      "STOP, la désinscription et « ne pas contacter » mettent fin à une séquence et annulent tout ce qui attendait d'être envoyé.",
+      "Personne ne reçoit deux SMS dans la même fenêtre, et les lignes fixes et numéros invalides sont écartés d'abord.",
+      "Les e-mails de lancement programmés portent un lien de désinscription fonctionnel, le pied de page obligatoire et une adresse postale. Un message qui enfreindrait une règle est bloqué, pas envoyé.",
+      "Les SMS exigent un consentement enregistré, avec sa date, sa source et le texte exact présenté.",
+      "Une personne approuve chaque message de lancement programmé, et l'envoi reste bloqué tant qu'une liste de conformité n'est pas complète."
+    ],
+    "rolesTitle": "Ce que voit chaque personne",
+    "roles": [
+      {
+        "title": "Administrateurs et propriétaires du compte",
+        "body": "Paramètres, approbations, la Vue d'ensemble exécutive, le KPI Monitor, l'état du système, et les files de revue et d'approbation."
+      },
+      {
+        "title": "Agents",
+        "body": "Leurs leads, le tableau de pipeline et la carte, les tâches de suivi et la prospection, avec AVA pour répondre aux questions et ouvrir des pages."
+      },
+      {
+        "title": "Propriétaires des logements",
+        "body": "Un portail avec l'avancement de l'intégration, les documents et les relevés."
+      }
+    ],
+    "accessTitle": "Offres, accès et intégrations",
+    "accessBody": "Les offres évoluent selon les utilisateurs, les portefeuilles, les leads mensuels et l'usage de l'IA. Enterprise ajoute la consolidation multi-marchés, des rôles personnalisés, des journaux d'audit, le SSO, l'accès à l'API et des intégrations personnalisées. La signature électronique passe par DocuSign.",
+    "plansLink": "Comparer les offres",
+    "salesLink": "Parler aux ventes d'Enterprise",
+    "faqTitle": "Questions sur le produit"
   },
   how: {
     "kicker": "Fonctionnement",
@@ -941,37 +1407,190 @@ const fr: PagesCopy = {
 
 const zh: PagesCopy = {
   product: {
-    kicker: '产品', h1: '获取房东。运营管理。自信扩张。',
-    sub: 'AVYRO AI 不是渠道管理器。它是度假租赁业务的增长、智能和运营层：帮助您发现、筛选、接入并运营房产的工具。',
-    demo: '预约演示', how: '了解工作原理',
-    pillars: [
-      { name: '获客', tagline: '找到值得联系的房东，并以正确的方式触达。', items: [
-        { title: '线索评分', body: '每条线索都会根据房产、市场和互动信号获得评分，让您的团队从最佳机会开始。' },
-        { title: '已验证的房东和电话', body: '房东和联系人数据经过补全和核查，座机和无效号码会在发送短信之前被剔除。' },
-        { title: '合规的短信和邮件活动', body: '受众规则、静默时段、退订处理和防重复窗口均已内置。回复会被阅读并分派，通话时间也可通过短信预约。' },
-        { title: 'Co-Host 匹配', body: '通过公开的许可证记录，把 Airbnb 和 Vrbo 房源匹配到背后的房东。' },
-        { title: '管道与地图视图', body: '在看板和地图上查看每条线索在各阶段的流转，分配和跟进集中在一处。' },
-      ] },
-      { name: '智能', tagline: '每次沟通都有备而来。', items: [
-        { title: '收入估算', body: '按房产估算一套房屋作为托管度假租赁可能带来的收入，使用其所在区域的市场数据。' },
-        { title: '双路径分析', body: '对同一房产比较出售与临时租赁，并优先核查短租资格。由人工确认推荐路径：出售 + 临时收入、准备出售期间出租、仅出售或投资者退出。您的仪表板会显示所有线索的结果和租赁资格。所有数字均为示意性估算，不是报价或保证。' },
-        { title: '法规研究', body: '城市级别的短租规则，持续更新，让您在打电话之前就知道一套房子值不值得跟进。' },
-        { title: '房产报告', body: '房源质量评分和房产报告，为与房东的沟通提供具体的切入点。' },
-      ] },
-      { name: '运营', tagline: '接入房东，让业务持续运转。', items: [
-        { title: '接入与协议', body: '接入清单、合同模板和 DocuSign 流程，带房东从同意走到签约。' },
-        { title: '房东门户', body: '房东可在一处查看接入进度、文件和账单。' },
-        { title: '任务、提醒与协调', body: '跟进任务、个人提醒和保洁工作协调，让事情不必依赖某个人去记住。' },
-      ] },
-      { name: 'AVA，您的助手', tagline: '团队里没有人会卡住。', items: [
-        { title: '解答每个页面的问题', body: 'AVA 根据您批准的帮助中心和团队添加的备注作答，不知道时会明确告诉您。' },
-        { title: '为您指路', body: '问她某个功能在哪里，她会打开页面、在菜单中指出，或带您逐项浏览整个菜单分类。' },
-        { title: '查找并统计线索', body: '按您的角色权限搜索线索、检查跟进、获取每日简报，并按阶段、来源、州或 skip trace 结果查看数量。' },
-        { title: '只在您批准后行动', body: '她可以准备一次跟进或阶段变更，但在您批准之前不会有任何改动，且只有保存之后才会报告已完成。' },
-        { title: '能说也能听', body: '开启语音回复即可对话，或说「Hey AVA」。字幕和键入始终可用。' },
-      ] },
+    "kicker": "产品",
+    "h1": "获取房东。运营管理。自信扩张。",
+    "sub": "AVYRO AI 不是渠道管理器。它是度假租赁业务的增长、智能和运营层：帮助您发现、筛选、接入并运营房产的工具。",
+    "demo": "预约演示",
+    "how": "了解工作原理",
+    "pillars": [
+      {
+        "name": "获客",
+        "tagline": "找到值得联系的房东，并以正确的方式触达。",
+        "items": [
+          {
+            "title": "线索评分",
+            "body": "每条线索都会根据房产、市场和互动信号获得评分，让您的团队从最佳机会开始。"
+          },
+          {
+            "title": "已验证的房东和电话",
+            "body": "房东和联系人数据经过补全和核查，座机和无效号码会在发送短信之前被剔除。"
+          },
+          {
+            "title": "合规的短信和邮件活动",
+            "body": "受众规则、静默时段、退订处理和防重复窗口均已内置。回复会被阅读并分派，通话时间也可通过短信预约。"
+          },
+          {
+            "title": "Co-Host 匹配",
+            "body": "通过公开的许可证记录，把 Airbnb 和 Vrbo 房源匹配到背后的房东。"
+          },
+          {
+            "title": "管道与地图视图",
+            "body": "在看板和地图上查看每条线索在各阶段的流转，分配和跟进集中在一处。"
+          },
+          {
+            "title": "高端线索分级",
+            "body": "结合市场的高端分级和快捷视图，显示应优先跟进哪些高价值房屋，以及哪些现在就可以发短信。"
+          },
+          {
+            "title": "Skip trace 与信息补全",
+            "body": "房东姓名、电话和地址会根据您启用的数据源进行追踪和核查，结果记录在每条线索上。并非每条线索都能被追踪到，应用会如实说明。"
+          }
+        ]
+      },
+      {
+        "name": "智能",
+        "tagline": "每次沟通都有备而来。",
+        "items": [
+          {
+            "title": "收入估算",
+            "body": "按房产估算一套房屋作为托管度假租赁可能带来的收入，使用其所在区域的市场数据。"
+          },
+          {
+            "title": "双路径分析",
+            "body": "对同一房产比较出售与临时租赁，并优先核查短租资格。由人工确认推荐路径：出售 + 临时收入、准备出售期间出租、仅出售或投资者退出。您的仪表板会显示所有线索的结果和租赁资格。所有数字均为示意性估算，不是报价或保证。"
+          },
+          {
+            "title": "法规研究",
+            "body": "城市级别的短租规则，持续更新，让您在打电话之前就知道一套房子值不值得跟进。"
+          },
+          {
+            "title": "房产报告",
+            "body": "房源质量评分和房产报告，为与房东的沟通提供具体的切入点。"
+          },
+          {
+            "title": "由人工确认的推荐",
+            "body": "草稿分析由线索数据生成，每一条都由人工审核：检查输入、查看出售和租赁数字、可选获取 AI 的第二意见，然后确认，或附上书面理由改选其他路径。"
+          }
+        ]
+      },
+      {
+        "name": "运营",
+        "tagline": "接入房东，让业务持续运转。",
+        "items": [
+          {
+            "title": "接入与协议",
+            "body": "接入清单、合同模板和 DocuSign 流程，带房东从同意走到签约。"
+          },
+          {
+            "title": "房东门户",
+            "body": "房东可在一处查看接入进度、文件和账单。"
+          },
+          {
+            "title": "任务、提醒与协调",
+            "body": "跟进任务、个人提醒和保洁工作协调，让事情不必依赖某个人去记住。"
+          },
+          {
+            "title": "托管房产与房东账单",
+            "body": "房产记录和每月房东账单，为您托管的每处房产记账。"
+          },
+          {
+            "title": "换客与保洁签到",
+            "body": "换客排期和带照片的保洁签到，让每次入住都准备就绪。"
+          }
+        ]
+      },
+      {
+        "name": "监督与团队",
+        "tagline": "看清整个运营，信任每个数字。",
+        "items": [
+          {
+            "title": "高管总览",
+            "body": "每个面板都能点开数字背后的人，让数字成为可以据此行动的依据。"
+          },
+          {
+            "title": "KPI Monitor",
+            "body": "将每个仪表板数字与数据库核对，发现统计不一致就会标记，而不是轻信。"
+          },
+          {
+            "title": "系统状态",
+            "body": "实时状态页显示平台及其数据源是否运行正常。"
+          },
+          {
+            "title": "Team Chat",
+            "body": "无需离开平台，就能让团队成员保持同步。"
+          },
+          {
+            "title": "经纪人表现与辅导",
+            "body": "查看每位经纪人的表现，以及哪里需要辅导。"
+          },
+          {
+            "title": "AI 辅助招聘",
+            "body": "结构化的 AI 候选人面试和面试洞察，帮助您找出值得进行真人沟通的人选。"
+          }
+        ]
+      },
+      {
+        "name": "AVA，您的助手",
+        "tagline": "团队里没有人会卡住。",
+        "items": [
+          {
+            "title": "解答每个页面的问题",
+            "body": "AVA 根据您批准的帮助中心和团队添加的备注作答，不知道时会明确告诉您。"
+          },
+          {
+            "title": "为您指路",
+            "body": "问她某个功能在哪里，她会打开页面、在菜单中指出，或带您逐项浏览整个菜单分类。"
+          },
+          {
+            "title": "查找并统计线索",
+            "body": "按您的角色权限搜索线索、检查跟进、获取每日简报，并按阶段、来源、州或 skip trace 结果查看数量。"
+          },
+          {
+            "title": "只在您批准后行动",
+            "body": "她可以准备一次跟进或阶段变更，但在您批准之前不会有任何改动，且只有保存之后才会报告已完成。"
+          },
+          {
+            "title": "能说也能听",
+            "body": "开启语音回复即可对话，或说「Hey AVA」。字幕和键入始终可用。"
+          }
+        ]
+      }
     ],
-    ctaTitle: '在您自己的市场上体验', ctaBody: '告诉我们您目前如何寻找和接入房东，我们将向您展示 AVYRO 的用武之地。',
+    "ctaTitle": "在您自己的市场上体验",
+    "ctaBody": "告诉我们您目前如何寻找和接入房东，我们将向您展示 AVYRO 的用武之地。",
+    "dualTitle": "双路径分析：四种可能的答案",
+    "dualIntro": "每处房产都会以两种方式比较：出售与临时租赁，并优先核查租赁资格。推荐路径是这四种之一，并由人工确认。",
+    "dualLink": "阅读方法说明和示例演算",
+    "complianceTitle": "合规是产品的一部分，而不是事后补上",
+    "complianceIntro": "这些规则由产品自身执行，不依赖于某个人记得去做。",
+    "compliance": [
+      "短信只会在房东所在时区的上午 9 点到晚上 8 点之间发出。",
+      "STOP、退订和「请勿联系」会终止序列，并取消所有待发送的内容。",
+      "同一时段内不会向同一个人发两次短信，座机和无效号码会先被剔除。",
+      "定时的启动邮件带有可用的退订链接、必需的页脚和邮寄地址。会违反规则的消息会被拦截，而不是发出。",
+      "短信需要有记录的同意，包括其日期、来源和所展示的确切文字。",
+      "每条定时启动消息都由人工批准，在合规清单完成之前禁止发送。"
+    ],
+    "rolesTitle": "每个人看到什么",
+    "roles": [
+      {
+        "title": "管理员和账户所有者",
+        "body": "设置、审批、高管总览、KPI Monitor、系统状态，以及审核和审批队列。"
+      },
+      {
+        "title": "经纪人",
+        "body": "他们的线索、管道看板和地图、跟进任务和触达，并有 AVA 解答问题和打开页面。"
+      },
+      {
+        "title": "房东",
+        "body": "一个显示接入进度、文件和账单的门户。"
+      }
+    ],
+    "accessTitle": "套餐、访问权限与集成",
+    "accessBody": "套餐按用户数、房产组合数、每月线索量和 AI 使用量扩展。Enterprise 增加多市场汇总、自定义角色、审计日志、SSO、API 访问和定制集成。电子签名通过 DocuSign 完成。",
+    "plansLink": "比较套餐",
+    "salesLink": "就 Enterprise 联系销售",
+    "faqTitle": "产品常见问题"
   },
   how: {
     "kicker": "工作原理",
