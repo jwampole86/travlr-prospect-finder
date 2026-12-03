@@ -22,7 +22,7 @@ export const STAGE_LABEL: Record<Stage, string> = {
   outcome: 'Outcome',
 };
 
-export const CONSENT_PURPOSES = ['estimate_followup', 'seller_consultation', 'long_term_management', 'str_management', 'readiness_services', 'partner_sharing'] as const;
+export const CONSENT_PURPOSES = ['estimate_followup', 'seller_consultation', 'long_term_management', 'str_management', 'readiness_services', 'partner_sharing', 'dual_path_outreach'] as const;
 export type ConsentPurpose = (typeof CONSENT_PURPOSES)[number];
 
 export const CONSENT_PURPOSE_LABEL: Record<ConsentPurpose, string> = {
@@ -32,6 +32,7 @@ export const CONSENT_PURPOSE_LABEL: Record<ConsentPurpose, string> = {
   str_management: 'Short-term rental management',
   readiness_services: 'Readiness services',
   partner_sharing: 'Share details with a partner',
+  dual_path_outreach: 'Dual-path analysis emails and texts',
 };
 
 /** The permission each service needs before an owner can be routed to it. */

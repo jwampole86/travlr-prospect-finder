@@ -37,6 +37,9 @@ vi.mock('@/lib/seller/api', () => ({
   fail: (message: string, status = 400, extra: Record<string, unknown> = {}) => new Response(JSON.stringify({ error: message, ...extra }), { status }),
 }));
 
+const moved = vi.fn(async (..._a: unknown[]) => false);
+vi.mock('@/lib/dualAnalysis/campaignService', () => ({ onAnalysisConfirmed: (...a: unknown[]) => moved(...a) }));
+
 import { POST as confirmRoute } from './confirm/route';
 import { POST as draftsRoute } from './drafts/route';
 import { GET as queueRoute } from './queue/route';
@@ -51,6 +54,7 @@ const pending = () => buildDualAnalysis(sellEarnInput);
 const goodLead = { id: 'l1', price: 820_000, price_type: 'sale', regulation_status: 'Allowed', estimated_adr: 285, estimated_occupancy: 62, estimated_gross_monthly: 5_300, estimated_net_monthly: 2_970 };
 
 beforeEach(() => {
+  moved.mockClear();
   writes.length = 0;
   Object.assign(state, { selectRows: [], single: { id: 'l1', dual_analysis: pending(), dual_path: null }, count: 0, updateRows: [{ id: 'l1' }], denied: false, actor: { user: { id: 'u1', email: 'admin@avyropro.ai' } } });
 });
@@ -65,6 +69,17 @@ describe('POST /api/dual-analysis/confirm', () => {
     const row = writes[0].row as Record<string, unknown>;
     expect(row).toMatchObject({ dual_path: 'sell_earn', dual_path_reviewed_by: 'admin@avyropro.ai' });
     expect(writes[0].filters).toContain('is(dual_path)');
+  });
+
+  it('moves a lead from sequence 1 to sequence 2 once its analysis is confirmed, and still confirms if that fails', async () => {
+    moved.mockResolvedValueOnce(true);
+    const res = await confirm(post('confirm', { leadId: 'l1' }));
+    expect(moved).toHaveBeenCalledWith(db, expect.objectContaining({ leadId: 'l1', path: 'sell_earn', by: 'admin@avyropro.ai' }));
+    expect((await json(res)).movedToSequence2).toBe(true);
+    moved.mockRejectedValueOnce(new Error('boom'));
+    const again = await confirm(post('confirm', { leadId: 'l1' }));
+    expect(again.status).toBe(200);
+    expect((await json(again)).movedToSequence2).toBe(false);
   });
 
   it('refuses the request when the caller is not an admin', async () => {

@@ -3,6 +3,7 @@ import { fail, sellerContext } from '@/lib/seller/api';
 import { buildFromInputs, parseInputs } from '@/lib/dualAnalysis/draft';
 import { leadColumns, markReviewed, type DualAnalysisRecord } from '@/lib/dualAnalysis/leadDualAnalysis';
 import type { DualPath } from '@/lib/dualAnalysis/pathRecommendation';
+import { onAnalysisConfirmed } from '@/lib/dualAnalysis/campaignService';
 
 const PATHS: DualPath[] = ['sell_only', 'sell_earn', 'rent_then_list', 'investor_exit'];
 const MIN_REASON = 10;
@@ -59,5 +60,7 @@ export async function POST(req: NextRequest) {
   const { data: rows, error: saveError } = await update.select('id');
   if (saveError) return fail(saveError.message, 500);
   if (!rows || rows.length === 0) return fail('This analysis was already confirmed.', 409);
-  return NextResponse.json({ record: reviewed, dualPath: reviewed.review.finalPath });
+  // A lead already in sequence 1 moves to sequence 2. This is best-effort: the confirmation is saved either way.
+  const movedToSequence2 = await onAnalysisConfirmed(ctx.db, { orgId: ctx.orgId, leadId, path: finalPath, by: reviewer }).catch(() => false);
+  return NextResponse.json({ record: reviewed, dualPath: reviewed.review.finalPath, movedToSequence2 });
 }

@@ -555,6 +555,8 @@
    "dual",
    "path",
    "review",
+   "launch",
+   "sequences",
    "sms",
    "campaign",
    "analytics",
@@ -562,10 +564,7 @@
    "threads",
    "bulk",
    "outreach",
-   "composer",
-   "bulk",
-   "email",
-   "outreach"
+   "composer"
   ],
   "steps": [
    {
@@ -599,6 +598,11 @@
     "say": "Dual-Path Review. Confirm the sale-versus-rental path for each lead"
    },
    {
+    "id": "campaign-sequences",
+    "anchor": "nav-campaign-sequences",
+    "say": "Launch Sequences. Approve the scheduled launch emails and texts"
+   },
+   {
     "id": "sms-campaign-analytics",
     "anchor": "nav-sms-campaign-analytics",
     "say": "SMS Campaign Analytics. Texting results by campaign"
@@ -612,11 +616,6 @@
     "id": "bulk-outreach",
     "anchor": "nav-bulk-outreach",
     "say": "Bulk Outreach Composer. Send to many leads at once"
-   },
-   {
-    "id": "bulk-email-outreach",
-    "anchor": "nav-bulk-email-outreach",
-    "say": "Bulk Email Outreach. Bulk email with tracking"
    }
   ]
  },
@@ -634,6 +633,9 @@
    "navigate",
    "sidebar",
    "where",
+   "outreach",
+   "bulk",
+   "email",
    "outreach",
    "email",
    "campaigns",
@@ -657,6 +659,11 @@
    "links"
   ],
   "steps": [
+   {
+    "id": "bulk-email-outreach",
+    "anchor": "nav-bulk-email-outreach",
+    "say": "Bulk Email Outreach. Bulk email with tracking"
+   },
    {
     "id": "email-campaigns",
     "anchor": "nav-email-campaigns",

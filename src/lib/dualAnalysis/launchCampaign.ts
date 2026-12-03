@@ -355,27 +355,34 @@ export interface SmsLeadState {
   lastEmailEngagementAt: Date | null;
 }
 
-export interface SmsDecision { send: boolean; reasons: string[] }
+export interface SmsDecision {
+  send: boolean;
+  reasons: string[];
+  /** True when every reason will clear by itself (quiet hours, a recent text, the 30-day limit, a recent email open), so the step should wait rather than be dropped. */
+  retryable: boolean;
+}
 
 /**
  * Whether a text may go to this lead now. Consent must be recorded with its time, source and exact wording. A text tied to an analysis the
  * owner asked for ("transactional") is exempt from the 30-day cap and the email-engagement hold, never from consent, quiet hours, opt-outs or suppression.
  */
 export function smsDecision(s: SmsLeadState, kind: 'marketing' | 'transactional', now: Date): SmsDecision {
-  const reasons: string[] = [];
+  const permanent: string[] = [];
+  const transient: string[] = [];
   const c = s.consent;
-  if (!c || !c.granted) reasons.push('No SMS consent on record.');
-  else if (!c.at || !c.source?.trim() || !c.disclosure?.trim()) reasons.push('SMS consent is missing its date, source or the exact disclosure shown.');
-  if (s.optedOut) reasons.push('The lead opted out of texts.');
-  if (s.status !== 'active') reasons.push(`Lead status is ${s.status.replace(/_/g, ' ')}.`);
-  if (s.replied) reasons.push('The lead has replied, so automated messages stop.');
-  if (!s.inSendWindow) reasons.push('Outside the 9am to 8pm window in the lead’s time zone.');
-  if (s.lastSmsAt && now.getTime() - s.lastSmsAt.getTime() < SMS_RULES.minHoursBetweenTexts * 3_600_000) reasons.push('A text was sent in the last 24 hours.');
+  if (!c || !c.granted) permanent.push('No SMS consent on record.');
+  else if (!c.at || !c.source?.trim() || !c.disclosure?.trim()) permanent.push('SMS consent is missing its date, source or the exact disclosure shown.');
+  if (s.optedOut) permanent.push('The lead opted out of texts.');
+  if (s.status !== 'active') permanent.push(`Lead status is ${s.status.replace(/_/g, ' ')}.`);
+  if (s.replied) permanent.push('The lead has replied, so automated messages stop.');
+  if (!s.inSendWindow) transient.push('Outside the 9am to 8pm window in the lead’s time zone.');
+  if (s.lastSmsAt && now.getTime() - s.lastSmsAt.getTime() < SMS_RULES.minHoursBetweenTexts * 3_600_000) transient.push('A text was sent in the last 24 hours.');
   if (kind === 'marketing') {
-    if (s.smsSentLast30Days >= SMS_RULES.maxPer30Days) reasons.push(`The ${SMS_RULES.maxPer30Days}-texts-per-30-days limit is reached.`);
-    if (s.lastEmailEngagementAt && now.getTime() - s.lastEmailEngagementAt.getTime() < SMS_RULES.emailEngagementQuietHours * 3_600_000) reasons.push('The lead opened or clicked an email in the last 24 hours.');
+    if (s.smsSentLast30Days >= SMS_RULES.maxPer30Days) transient.push(`The ${SMS_RULES.maxPer30Days}-texts-per-30-days limit is reached.`);
+    if (s.lastEmailEngagementAt && now.getTime() - s.lastEmailEngagementAt.getTime() < SMS_RULES.emailEngagementQuietHours * 3_600_000) transient.push('The lead opened or clicked an email in the last 24 hours.');
   }
-  return { send: reasons.length === 0, reasons };
+  const reasons = [...permanent, ...transient];
+  return { send: reasons.length === 0, reasons, retryable: permanent.length === 0 };
 }
 
 export interface SmsTriggerState {

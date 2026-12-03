@@ -203,7 +203,7 @@ describe('SMS rules', () => {
   };
 
   it('allows a text for a consented, active lead inside the window', () => {
-    expect(smsDecision(ok, 'marketing', now)).toEqual({ send: true, reasons: [] });
+    expect(smsDecision(ok, 'marketing', now)).toEqual({ send: true, reasons: [], retryable: true });
   });
 
   it.each([
@@ -223,6 +223,16 @@ describe('SMS rules', () => {
     const d = smsDecision({ ...ok, ...over } as SmsLeadState, 'marketing', now);
     expect(d.send).toBe(false);
     expect(d.reasons.join(' ')).toMatch(reason);
+  });
+
+  it('marks quiet hours, a recent text, the cap and an email open as temporary, and consent, opt-outs, status and replies as permanent', () => {
+    for (const over of [{ inSendWindow: false }, { smsSentLast30Days: SMS_RULES.maxPer30Days }, { lastSmsAt: new Date(now.getTime() - 3_600_000) }, { lastEmailEngagementAt: new Date(now.getTime() - 3_600_000) }]) {
+      expect(smsDecision({ ...ok, ...over } as SmsLeadState, 'marketing', now)).toMatchObject({ send: false, retryable: true });
+    }
+    for (const over of [{ consent: null }, { optedOut: true }, { status: 'converted' as const }, { replied: true }, { consent: { granted: true } }]) {
+      expect(smsDecision({ ...ok, ...over } as SmsLeadState, 'marketing', now)).toMatchObject({ send: false, retryable: false });
+    }
+    expect(smsDecision({ ...ok, inSendWindow: false, optedOut: true }, 'marketing', now).retryable).toBe(false);
   });
 
   it('lets a requested analysis text past the cap and the email hold, but never past consent, quiet hours or opt-outs', () => {

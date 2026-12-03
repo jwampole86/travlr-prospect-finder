@@ -130,6 +130,7 @@ const ADMIN_ONLY_ROUTES = [
   '/cohost',
   '/seller-pipeline',
   '/dual-review',
+  '/campaign-sequences',
   '/follow-up-sequences',
   '/outreach-tracking',
   '/score-simulator',

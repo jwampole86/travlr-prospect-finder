@@ -151,11 +151,15 @@ export async function POST(req: NextRequest) {
     const allLeads: Lead[] = [];
     for (let i = 0; i < leadIds.length; i += 100) {
       const chunk = leadIds.slice(i, i + 100);
-      const { data: chunkLeads } = await supabase
-        .from('leads')
-        .select('id, email, contact_name, address, city, state, price, price_type, beds, baths, source, stage, email_opt_in, do_not_contact, portfolio')
-        .in('id', chunk);
-      if (chunkLeads) allLeads.push(...(chunkLeads as Lead[]));
+      // The lead's address is owner_email: leads has no "email" or "do_not_contact" column. Do-not-contact lives on the enrichment record.
+      const [{ data: chunkLeads }, { data: enrichments }] = await Promise.all([
+        supabase.from('leads').select('id, owner_email, contact_name, address, city, state, price, price_type, beds, baths, source, stage, email_opt_in, portfolio').in('id', chunk),
+        supabase.from('lead_enrichments').select('lead_id, do_not_contact').in('lead_id', chunk),
+      ]);
+      const blocked = new Set((enrichments ?? []).filter(e => e.do_not_contact === true).map(e => String(e.lead_id)));
+      if (chunkLeads) {
+        allLeads.push(...(chunkLeads as Array<Lead & { owner_email: string | null }>).map(({ owner_email, ...rest }) => ({ ...rest, email: owner_email ?? null, do_not_contact: blocked.has(rest.id) }) as Lead));
+      }
     }
 
     // Compliance filter

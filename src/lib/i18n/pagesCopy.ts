@@ -286,13 +286,14 @@ const en: PagesCopy = {
           "Co-Host matching, a live pipeline board and map, onboarding and e-signature",
           "Owner portal, tasks, alerts, the Executive Overview and KPI Monitor",
           "AVA, the built-in assistant",
-          "Dual-path analysis with a review screen where a person confirms each lead's path, and the dashboard view of outcomes and rental eligibility"
+          "Dual-path analysis with a review screen where a person confirms each lead's path, and the dashboard view of outcomes and rental eligibility",
+          "Scheduled launch email and text sequences, with a person approving each message and sending blocked until a compliance checklist is complete"
         ]
       },
       {
         "label": "Planned",
         "items": [
-          "Scheduled, automatic sending of the launch email and text sequences"
+          "Sending the launch sequences without a person approving each message, once the approval step has proven itself"
         ]
       },
       {
@@ -585,13 +586,14 @@ const es: PagesCopy = {
           "Emparejamiento de Co-Host, tablero de pipeline y mapa en vivo, incorporación y firma electrónica",
           "Portal del propietario, tareas, alertas, Resumen Ejecutivo y KPI Monitor",
           "AVA, el asistente integrado",
-          "Análisis de ruta dual con una pantalla de revisión donde una persona confirma la ruta de cada lead, y la vista en el panel de resultados y elegibilidad para alquilar"
+          "Análisis de ruta dual con una pantalla de revisión donde una persona confirma la ruta de cada lead, y la vista en el panel de resultados y elegibilidad para alquilar",
+          "Secuencias de lanzamiento programadas por correo y texto, con una persona que aprueba cada mensaje y con el envío bloqueado hasta completar una lista de cumplimiento"
         ]
       },
       {
         "label": "Planificado",
         "items": [
-          "Envío programado y automático de las secuencias de lanzamiento por correo y texto"
+          "Enviar las secuencias de lanzamiento sin que una persona apruebe cada mensaje, cuando el paso de aprobación haya demostrado su valor"
         ]
       },
       {
@@ -884,13 +886,14 @@ const fr: PagesCopy = {
           "Mise en relation Co-Host, tableau de pipeline et carte en direct, intégration et signature électronique",
           "Portail propriétaire, tâches, alertes, Vue d'ensemble exécutive et KPI Monitor",
           "AVA, l'assistante intégrée",
-          "Analyse en parcours dual avec un écran de revue où une personne confirme le parcours de chaque lead, et vue des résultats et de l'éligibilité à la location sur le tableau de bord"
+          "Analyse en parcours dual avec un écran de revue où une personne confirme le parcours de chaque lead, et vue des résultats et de l'éligibilité à la location sur le tableau de bord",
+          "Séquences de lancement programmées par e-mail et SMS, avec une personne qui approuve chaque message et un envoi bloqué tant qu'une liste de conformité n'est pas complète"
         ]
       },
       {
         "label": "Prévu",
         "items": [
-          "L'envoi programmé et automatique des séquences de lancement par e-mail et SMS"
+          "Envoyer les séquences de lancement sans qu'une personne approuve chaque message, une fois l'étape d'approbation éprouvée"
         ]
       },
       {
@@ -1183,13 +1186,14 @@ const zh: PagesCopy = {
           "Co-Host 匹配、实时管道看板和地图、接入和电子签名",
           "房东门户、任务、提醒、高管总览和 KPI Monitor",
           "内置助手 AVA",
-          "双路径分析，配有由人工逐条确认线索路径的审核页面，以及仪表板上的结果和租赁资格视图"
+          "双路径分析，配有由人工逐条确认线索路径的审核页面，以及仪表板上的结果和租赁资格视图",
+          "定时的启动邮件和短信序列：每条消息由人工批准，且在合规清单完成之前禁止发送"
         ]
       },
       {
         "label": "计划中",
         "items": [
-          "启动邮件和短信序列的定时自动发送"
+          "待审批环节证明可靠后，无需逐条人工批准即可发送启动序列"
         ]
       },
       {

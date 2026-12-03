@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-03-509a5643",
+  "version": "2026-12-03-cf1a909e",
   "generatedFrom": [
     "src/app/help-center/page.tsx",
     "src/components/OnboardingTourEngine.tsx",
@@ -1643,7 +1643,6 @@
       "title": "What are the dual-analysis email and text templates, and when do they go out?",
       "route": "/email-templates",
       "keywords": [
-        "a/b test",
         "agent referral campaign",
         "analysis delivery",
         "campaign naming",
@@ -1668,7 +1667,7 @@
         "utm",
         "what stops a sequence"
       ],
-      "answer": "There is a launch set of dual-analysis templates. Core sequence: Initial Dual-Path Outreach (email and text), Analysis Delivery (email and a short text), No-Response Follow-Up 1 at day 3 (email and text), Follow-Up 2 at day 7 (email, with an illustrative example), and a Final Check-In at day 13 (email and text). Path nurture emails exist for Sell + Earn, Sell only, Stays/management (Rent while preparing) and Investor exit, chosen from the confirmed path. There are also a call or meeting confirmation and the text opt-out confirmation. Every email ends with a shared footer (illustrative-estimate disclaimer, licensed partner brokerage language, how to stop emails and texts) and every text ends with Reply STOP to opt out. The follow-ups stop when the owner replies, books a call, opts out, is marked do-not-contact, or is sent the analysis. Templates that quote sale and rental numbers are only sent to a lead whose analysis a person has confirmed. They are not in the Email Templates list or the text template list yet, and the bulk email route sends them only when asked for a dual template by name, so nothing goes out by accident. The launch campaign is a second, fuller set built on top of these (the original set stays available for one-off use). It has three English-only sequences. They are built and tested but not set to send on their own yet. Sequence 1 (owner outreach): emails on days 0, 3, 7 and 14. Sequence 2 starts only after a person confirms the dual analysis: analysis-ready email at once, a path-specific email on day 2, common questions on day 5, a check-in on day 10. Sequence 3 is an email-only agent referral series on days 0, 5 and 12. A reply, a booked call, an opt-out or a conversion stops a sequence. Main emails have A/B/C subject lines; campaigns are named like NAVEO-Seq2-Path-SellEarn-Email2-B and links carry UTM tags. Texts need recorded consent, go 9am to 8pm local time, at most 4 per lead per 30 days, and never within 24 hours of another text or an email open. Every email needs the compliance footer and a postal address.",
+      "answer": "There is a launch set of dual-analysis templates. Core sequence: Initial Dual-Path Outreach (email and text), Analysis Delivery (email and a short text), No-Response Follow-Up 1 at day 3 (email and text), Follow-Up 2 at day 7 (email, with an illustrative example), and a Final Check-In at day 13 (email and text). Path nurture emails exist for Sell + Earn, Sell only, Stays/management (Rent while preparing) and Investor exit, chosen from the confirmed path. There are also a call or meeting confirmation and the text opt-out confirmation. Every email ends with a shared footer (illustrative-estimate disclaimer, licensed partner brokerage language, how to stop emails and texts) and every text ends with Reply STOP to opt out. The follow-ups stop when the owner replies, books a call, opts out, is marked do-not-contact, or is sent the analysis. Templates that quote sale and rental numbers are only sent to a lead whose analysis a person has confirmed. They are not in the Email Templates list or the text template list yet, and the bulk email route sends them only when asked for a dual template by name, so nothing goes out by accident. The launch campaign is a second, fuller set built on top of these (the original set stays available for one-off use). It has three English-only sequences. They run from the Launch Sequences page (Sidebar): enroll leads, the scheduler queues each due email or text, and a person approves every message. Sending stays blocked until the launch checklist is complete, and texts also need recorded consent. Sequence 1 (owner outreach): emails on days 0, 3, 7 and 14. Sequence 2 starts only after a person confirms the dual analysis: analysis-ready email at once, a path-specific email on day 2, common questions on day 5, a check-in on day 10. Sequence 3 is an email-only agent referral series on days 0, 5 and 12. A reply, a booked call, an opt-out or a conversion stops a sequence. Main emails have A/B/C subject lines; campaigns are named like NAVEO-Seq2-Path-SellEarn-Email2-B and links carry UTM tags. Texts need recorded consent, go 9am to 8pm local time, at most 4 per lead per 30 days, and never within 24 hours of another text or an email open. Every email needs the compliance footer and a postal address.",
       "source": "Dual analysis templates",
       "kind": "guide"
     },
@@ -3080,6 +3079,21 @@
       "answer": "Dual-Path Review: Confirm the sale-versus-rental path for each lead Find it in the Outreach menu, at /dual-review. Available to admins and owners.",
       "source": "Menu: Dual-Path Review",
       "route": "/dual-review",
+      "kind": "page"
+    },
+    {
+      "id": "page-launch-sequences-campaign-sequences",
+      "title": "Where is Launch Sequences and what is it for?",
+      "keywords": [
+        "Launch Sequences",
+        "Launch",
+        "Sequences",
+        "campaign-sequences",
+        "Outreach"
+      ],
+      "answer": "Launch Sequences: Approve the scheduled launch emails and texts Find it in the Outreach menu, at /campaign-sequences. Available to admins and owners.",
+      "source": "Menu: Launch Sequences",
+      "route": "/campaign-sequences",
       "kind": "page"
     },
     {
@@ -4860,6 +4874,7 @@
         "Co-Host Pipeline",
         "Seller & Owner Services",
         "Dual-Path Review",
+        "Launch Sequences",
         "SMS Campaign Analytics",
         "Inbound Threads",
         "Bulk Outreach Composer",
@@ -4874,7 +4889,7 @@
         "Alerts Inbox",
         "Info-Request Links"
       ],
-      "answer": "The Outreach menu for admins and owners has 29 pages: Email Templates (Branded outreach emails); Auth Email Templates (Sign-in and invite emails); Message Templates (Reusable SMS and email messages); Template Editor (Create and edit templates); Template Ratings (Which templates agents rate best); Template AI Suggestions (AI rewrites to lift replies); Cadence Engine (Build multi-step outreach cadences); Cadence Performance (Reply and conversion by cadence); Cadence AI Insights (AI tips to improve cadences); Escalated Leads (Leads needing a human follow-up); Follow-Up Sequences (Automated follow-up steps); SMS Delivery (Delivery status for every text); Campaigns (Plan and launch campaigns); Co-Host Pipeline (Co-host prospects and offers); Seller & Owner Services (Seller replies, permissions and partners); Dual-Path Review (Confirm the sale-versus-rental path for each lead); SMS Campaign Analytics (Texting results by campaign); Inbound Threads (Replies from homeowners); Bulk Outreach Composer (Send to many leads at once); Bulk Email Outreach (Bulk email with tracking); Email Campaigns (Email campaign builder); SMS Cadence Templates (Text templates for cadences); Delivery KPIs (Delivery, bounce and opt-out rates); Outreach History (Every message sent to a lead); Outreach Tracking (Opens, clicks and replies); Retry Queue (Failed sends waiting to retry); Alert Hub (System and outreach alerts); Alerts Inbox (Your unread alerts); Info-Request Links (Homeowner info-request links).",
+      "answer": "The Outreach menu for admins and owners has 30 pages: Email Templates (Branded outreach emails); Auth Email Templates (Sign-in and invite emails); Message Templates (Reusable SMS and email messages); Template Editor (Create and edit templates); Template Ratings (Which templates agents rate best); Template AI Suggestions (AI rewrites to lift replies); Cadence Engine (Build multi-step outreach cadences); Cadence Performance (Reply and conversion by cadence); Cadence AI Insights (AI tips to improve cadences); Escalated Leads (Leads needing a human follow-up); Follow-Up Sequences (Automated follow-up steps); SMS Delivery (Delivery status for every text); Campaigns (Plan and launch campaigns); Co-Host Pipeline (Co-host prospects and offers); Seller & Owner Services (Seller replies, permissions and partners); Dual-Path Review (Confirm the sale-versus-rental path for each lead); Launch Sequences (Approve the scheduled launch emails and texts); SMS Campaign Analytics (Texting results by campaign); Inbound Threads (Replies from homeowners); Bulk Outreach Composer (Send to many leads at once); Bulk Email Outreach (Bulk email with tracking); Email Campaigns (Email campaign builder); SMS Cadence Templates (Text templates for cadences); Delivery KPIs (Delivery, bounce and opt-out rates); Outreach History (Every message sent to a lead); Outreach Tracking (Opens, clicks and replies); Retry Queue (Failed sends waiting to retry); Alert Hub (System and outreach alerts); Alerts Inbox (Your unread alerts); Info-Request Links (Homeowner info-request links).",
       "source": "Menu: Outreach",
       "kind": "menu"
     },
@@ -5043,7 +5058,7 @@
         "overview",
         "admins and owners"
       ],
-      "answer": "Admins and owners see 9 menu categories on the left: Core (10), Leads & Pipeline (14), Property Operations (2), Data & Sync (19), Outreach (29), Calls (21), Analytics & Reports (21), Agents & Team (18), Tools & Admin (25). Each category opens to show its pages. I can open any page for you and point at it in the menu, or walk you through a whole category.",
+      "answer": "Admins and owners see 9 menu categories on the left: Core (10), Leads & Pipeline (14), Property Operations (2), Data & Sync (19), Outreach (30), Calls (21), Analytics & Reports (21), Agents & Team (18), Tools & Admin (25). Each category opens to show its pages. I can open any page for you and point at it in the menu, or walk you through a whole category.",
       "source": "Menu overview",
       "kind": "menu"
     },
