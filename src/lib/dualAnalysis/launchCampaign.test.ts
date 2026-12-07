@@ -60,6 +60,12 @@ describe('campaign steps', () => {
     }
   });
 
+  it('sets preview text for every seq4-seq7 email variant so inbox snippets never fall back to body copy', () => {
+    for (const s of CAMPAIGN_STEPS.filter(s => s.channel === 'email' && ['seq4', 'seq5', 'seq6', 'seq7'].includes(s.sequence))) {
+      for (const v of variantsOf(s)) expect(s.variants[v]?.previewText, `${s.id}-${v}`).toBeTruthy();
+    }
+  });
+
   it('only change the subject on emails, and keep STOP on every text variant', () => {
     for (const s of CAMPAIGN_STEPS) for (const v of variantsOf(s)) {
       const copy = s.variants[v]!;
@@ -136,6 +142,15 @@ describe('renderLaunchStep', () => {
         if (s.channel === 'email') expect(out.body).toContain('1 Main St, Denver, CO 80202');
       }
     }
+  });
+
+  it('renders the sample-email preview text and leaves SMS preview empty', () => {
+    const email = CAMPAIGN_STEPS.find(s => s.id === 's5-email-1')!;
+    const out = renderLaunchStep(email, 'A', ctx(reviewed()), links);
+    expect(out.ok && out.previewText).toBe('Your confirmed sample for this property is ready.');
+
+    const sms = CAMPAIGN_STEPS.find(s => s.id === 's7-sms-welcome')!;
+    expect(sms.variants.A).not.toHaveProperty('previewText');
   });
 
   it('puts the analysis numbers and the tracked link into the analysis email', () => {

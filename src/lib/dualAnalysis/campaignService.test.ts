@@ -489,6 +489,19 @@ describe('approveBatch', () => {
 });
 
 describe('sendTestEmail', () => {
+  it.each([
+    ['s4-email-1', 'Sale net and temporary rental net, calculated separately, eligibility first.'],
+    ['s5-email-1', 'Your confirmed sample for this property is ready.'],
+    ['s7-email-1', 'Sale net and rental net for this address, side by side.'],
+  ])('passes the %s preview into the provider HTML', async (stepId, preview) => {
+    await completeSettings();
+    const result = await sendTestEmail(db as never, { orgId: null, to: 'me@avyropro.ai', stepId, variant: 'A' });
+    expect(result.ok).toBe(true);
+    const arg = send.mock.calls[0][0];
+    expect(arg.html).toContain(`<div style="display:none!important;max-height:0;overflow:hidden;opacity:0;">${preview}</div>`);
+    expect(arg.text).not.toContain(preview);
+  });
+
   it('sends a clearly marked sample to the given address, and never touches a lead or the log', async () => {
     await completeSettings();
     const r = await sendTestEmail(db as never, { orgId: null, to: 'me@avyropro.ai', stepId: 's2-email-1', variant: 'B' });

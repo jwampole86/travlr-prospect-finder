@@ -28,7 +28,7 @@ const AUDIENCE_ROWS: Array<[string, string]> = [
   ['unsubscribed', 'Unsubscribed (never contacted)'],
   ['sms_consented', 'Have recorded permission for texts'],
 ];
-const EMAIL_STEPS = CAMPAIGN_STEPS.filter((s) => s.channel === 'email' && s.sequence !== 'seq3' && s.enabledAtLaunch);
+const EMAIL_STEPS = CAMPAIGN_STEPS.filter((s) => s.channel === 'email' && s.enabledAtLaunch);
 
 interface Props {
   preflight: PreflightData | null;

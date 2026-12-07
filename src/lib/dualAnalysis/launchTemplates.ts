@@ -25,6 +25,31 @@ Sale estimate: {{saleMid}} (range {{saleRange}})
 Temporary rental net (base case): {{rentalNet}}
 Eligibility: {{eligibility}}`;
 
+/** The methodology in brief, for early emails. It follows pathRecommendation.ts and leadDualAnalysis.ts, so change it only when those rules change. */
+const METHOD = `How the numbers are built:
+  - Eligibility comes first: Eligible, Conditional (with a written condition) or Not eligible. If a home is not eligible, no rental number is shown.
+  - Sale and rental are calculated separately. Sale: estimated value range, less typical selling costs. Rental: occupancy x nights x average daily rate, less operating costs and any one-time setup cost, over the actual sale window.
+  - A rental window under 60 days gets an automatic 5-point occupancy haircut.
+  - Every rental is re-run four ways: lower bookings and rates (occupancy -10 pts, rate -10%), higher costs (+8 pts of revenue), a sale window one month shorter, and an upside case.
+  - One of four paths is suggested (Sell only, Sell + Earn, Rent while preparing to list, Investor exit) with the reason and a confidence level. A person confirms it before anything is sent to an owner.`;
+
+const ESTIMATES = 'These are illustrative estimates, not offers, appraisals or guarantees.';
+
+/** The analysis block for a partner's own sample property. Only filled from a person-confirmed analysis. */
+const PARTNER_SUMMARY = `SALE
+  Estimated value range: {{saleRange}}
+  Estimated net after typical selling costs: {{saleNet}}
+
+TEMPORARY RENTAL ({{rentalWindow}} window)
+  Eligibility: {{eligibility}}
+  Estimated net temporary income: {{rentalNet}}
+  If bookings and rates come in lower: {{conservativeNet}}
+
+Suggested path: {{path}}
+{{pathRationale}}
+
+Assumptions: {{assumptions}}`;
+
 export const LAUNCH_TEMPLATES: DualTemplate[] = [
   // ── Sequence 1: initial dual-path outreach (owner leads) ───────────────────
   email({
@@ -248,6 +273,287 @@ Either way, no pressure. Let me know if a conversation makes sense: {{secondaryU
   sms({
     id: 'launch-s3-sms-1', name: 'Launch S3 SMS: Agent follow-up (off at launch)', step: 'follow_up_1', needsAnalysis: false, audience: 'agent',
     body: `Hi {{contactName}}, {{senderName}} from {{brand}}, following up on my dual-path partnership note. Open to a quick call? ${STOP}`,
+  }),
+
+  // ── Sequence 4: partner outreach (agents, owner-brokers, managers, brokers and teams) ─────────────────────────
+  email({
+    id: 'launch-s4-email-1', name: 'Launch S4 E1: Dual-path introduction for agents and managers', step: 'initial', needsAnalysis: false, audience: 'agent',
+    subject: 'Sell vs. rent for your owners, eligibility first',
+    body: `Hi {{contactName}},
+
+When one of your owners starts talking about selling, what happens to the rental income while the home is listed?
+
+{{brand}} answers that for each property: a sale estimate and a temporary rental estimate, calculated separately and shown side by side, with one suggested path and the reason for it. Eligibility is checked first, which matters in regulated mountain markets like Summit County.
+
+${METHOD}
+
+${ESTIMATES}
+
+I'd like to run one of your properties as a free sample. 15 minutes: {{secondaryUrl}}
+Full methodology: {{methodologyUrl}}`,
+  }),
+  email({
+    id: 'launch-s4-email-2', name: 'Launch S4 E2: What the numbers mean', step: 'follow_up_1', needsAnalysis: false, audience: 'agent',
+    subject: 'What the numbers mean (and what they don\u2019t)',
+    body: `Hi {{contactName}},
+
+A short follow-up so you can judge the analysis for yourself:
+
+  - Sale net is what an owner might keep after typical selling costs. It is an estimate, not a price or an appraisal.
+  - Rental net is projected temporary income during the sale window, after operating costs and setup. It is not a guarantee of bookings.
+  - The lower-bookings case shows what is left if occupancy and rates come in below plan. If it is still positive, the rental holds up under pressure.
+  - The suggested path is a starting point for a conversation with the owner, with a confidence level that tells you how much review it needs.
+
+You confirm every recommendation, and can change any assumption, before anything goes to an owner. A different path can be chosen, with a recorded reason.
+
+Methodology: {{methodologyUrl}}
+Want a sample on one of your properties? {{ctaUrl}}`,
+  }),
+  email({
+    id: 'launch-s4-email-3', name: 'Launch S4 E3: One property, both paths (sample offer)', step: 'follow_up_2', needsAnalysis: false, audience: 'agent',
+    subject: 'Free sample: one property, both paths',
+    body: `Hi {{contactName}},
+
+Here is a simple way to see it on your own book. Name up to three properties you manage or list. For each one I'll send:
+
+  - a sale estimate and a temporary rental estimate, eligibility first
+  - the four stress cases on the rental
+  - the suggested path with its reason
+
+I review and confirm each one before it reaches you, then walk you through the results in 20 minutes. We do not contact any owner on your behalf.
+
+Request the sample: {{ctaUrl}}
+Or book the walkthrough: {{secondaryUrl}}`,
+  }),
+  email({
+    id: 'launch-s4-email-4', name: 'Launch S4 E4: Design-partner pilot', step: 'final_check_in', needsAnalysis: false, audience: 'agent',
+    subject: 'Design-partner spots for Colorado mountain teams',
+    body: `Hi {{contactName}},
+
+I'm working with a small number of Colorado mountain teams on a short pilot at a discounted rate. In return I ask for honest feedback every two weeks and, only with your approval, permission to write up the results as a case study.
+
+If one management agreement or one listing is influenced by an analysis, that can cover many months of the plan. I'd rather you test that on your own owners than take my word for it.
+
+If that sounds useful, reply "pilot" or pick a time: {{secondaryUrl}}
+If the timing is wrong, no problem.`,
+  }),
+  email({
+    id: 'launch-s4-email-5', name: 'Launch S4 E5: Nurture - three questions for the next owner conversation', step: 'nurture', needsAnalysis: false, audience: 'agent',
+    subject: 'Three questions to ask before the next owner conversation',
+    body: `Hi {{contactName}},
+
+Not a pitch, just something you can use. When an owner asks whether to sell or keep renting, three questions sort most of the conversation:
+
+  1. Is short-term rental actually allowed for this home, and is anything conditional (association, license, approval)?
+  2. What would the rental net over the real sale window, not a full year?
+  3. What happens to that number if bookings and rates come in lower?
+
+The dual-path analysis answers those three and shows the suggested path next to them. If you'd like to see it on a property of yours, the free sample is still open: {{ctaUrl}}`,
+  }),
+  email({
+    id: 'launch-s4-email-6', name: 'Launch S4 E6: Nurture - light check-in', step: 'nurture', needsAnalysis: false, audience: 'agent',
+    subject: 'Still relevant for your owners?',
+    body: `Hi {{contactName}},
+
+A light check-in. If sell-versus-rent questions are coming up with your owners this season, I can run a free sample on one property and walk you through it.
+
+If not, reply "later" and I'll check in down the road. Methodology is here whenever you want it: {{methodologyUrl}}
+
+Book 15 minutes: {{secondaryUrl}}`,
+  }),
+  sms({
+    id: 'launch-s4-sms-welcome', name: 'Launch S4 SMS: Opt-in welcome (consent required)', step: 'initial', needsAnalysis: false, audience: 'agent',
+    body: `{{brand}}: you're signed up for texts about dual-path analysis. Msg frequency varies. Msg & data rates may apply. Reply HELP for help. ${STOP}`,
+  }),
+  sms({
+    id: 'launch-s4-sms-reminder', name: 'Launch S4 SMS: Meeting reminder (consent required)', step: 'meeting_confirmation', needsAnalysis: false, audience: 'agent',
+    body: `Hi {{contactName}}, {{senderName}} from {{brand}}: reminder about our call tomorrow. Need to change it? Just reply. ${STOP}`,
+  }),
+
+  // ── Sequence 5: partner sample delivery and path follow-up ─────────────────────────────────────────────────
+  email({
+    id: 'launch-s5-email-1', name: 'Launch S5 E1: Sample analysis delivered', step: 'analysis_delivery', needsAnalysis: true, audience: 'agent',
+    subject: 'Your sample dual-path analysis is ready',
+    body: `Hi {{contactName}},
+
+Here is the sample analysis for {{address}}. I reviewed and confirmed it before sending.
+
+${PARTNER_SUMMARY}
+
+Change any assumption and the suggested path updates, so please test it against what you know about the owner. ${ESTIMATES}
+
+Walk through it together: {{secondaryUrl}}
+How the numbers are built: {{methodologyUrl}}`,
+  }),
+  email({
+    id: 'launch-s5-email-2-sell-earn', name: 'Launch S5 E2: Sell + Earn for partners', step: 'nurture', needsAnalysis: true, audience: 'agent', path: 'sell_earn',
+    subject: 'Using a Sell + Earn result with your owner',
+    body: `Hi {{contactName}},
+
+The sample for {{address}} came back Sell + Earn: temporary rental income while the home is prepared for sale.
+
+For this property the rental is estimated at {{rentalNet}} net over a {{rentalWindow}} window, against an estimated sale net of {{saleNet}}, and {{conservativeNet}} if bookings and rates come in lower.
+
+With an owner, the useful framing is the calendar: where showings and bookings can share the window, and who hands the property over and when. Eligibility here is: {{eligibility}}.
+
+Talk it through: {{secondaryUrl}}`,
+  }),
+  email({
+    id: 'launch-s5-email-2-rent-then-list', name: 'Launch S5 E2: Rent while preparing for partners', step: 'nurture', needsAnalysis: true, audience: 'agent', path: 'rent_then_list',
+    subject: 'Using a Rent-while-preparing result with your owner',
+    body: `Hi {{contactName}},
+
+The sample for {{address}} came back Rent while preparing to list: the owner is not ready to list yet, or the timeline is long, and a booking window exists before showings begin.
+
+The rental is estimated at {{rentalNet}} net over a {{rentalWindow}} window, and {{conservativeNet}} in the lower-bookings case. The sale estimate stays alongside it at {{saleNet}} net, so the owner can see what waiting costs or earns.
+
+Eligibility here is: {{eligibility}}.
+
+Talk it through: {{secondaryUrl}}`,
+  }),
+  email({
+    id: 'launch-s5-email-2-sell-only', name: 'Launch S5 E2: Sell only for partners', step: 'nurture', needsAnalysis: true, audience: 'agent', path: 'sell_only',
+    subject: 'When the answer is Sell only',
+    body: `Hi {{contactName}},
+
+The sample for {{address}} came back Sell only. The reason: {{pathRationale}}
+
+That is a useful result too. It tells the owner, with the rental eligibility and numbers shown, that a clean sale is the stronger move, and the estimated sale net is {{saleNet}}. Eligibility here is: {{eligibility}}.
+
+Talk it through: {{secondaryUrl}}`,
+  }),
+  email({
+    id: 'launch-s5-email-2-investor-exit', name: 'Launch S5 E2: Investor exit for partners', step: 'nurture', needsAnalysis: true, audience: 'agent', path: 'investor_exit',
+    subject: 'Using an Investor exit result with your owner',
+    body: `Hi {{contactName}},
+
+The sample for {{address}} came back Investor exit. The reason: {{pathRationale}}
+
+This path assumes full performance data can be shared with a buyer. The sale estimate is {{saleNet}} net, and the rental view shows {{rentalNet}} over a {{rentalWindow}} window. Eligibility here is: {{eligibility}}.
+
+Talk it through: {{secondaryUrl}}`,
+  }),
+  email({
+    id: 'launch-s5-email-3', name: 'Launch S5 E3: Sample follow-up', step: 'follow_up_1', needsAnalysis: false, audience: 'agent',
+    subject: 'Did the sample match what you expected?',
+    body: `Hi {{contactName}},
+
+Following up on the sample analysis. The most useful feedback is where it differs from your own read of the property: eligibility, the sale window or the rental assumptions.
+
+If you'd like to run a few more owners, or talk about a short design-partner pilot, pick a time: {{secondaryUrl}}
+
+How the numbers are built: {{methodologyUrl}}`,
+  }),
+
+  // ── Sequence 6: STR insurance advisors and brokers ─────────────────────────────────────────────────────────
+  email({
+    id: 'launch-s6-email-1', name: 'Launch S6 E1: Insurance advisor introduction', step: 'initial', needsAnalysis: false, audience: 'agent',
+    subject: 'A complement to your short-term rental book',
+    body: `Hi {{contactName}},
+
+I'm reaching out because you work with short-term rental owners in Colorado mountain markets.
+
+{{brand}} helps owners who are weighing a sale compare two things side by side: what a sale could net and what a temporary rental could earn, with eligibility checked first. Some of those owners will end up on a rental path and will need the right coverage.
+
+I'd like to learn how you work with owners at that decision point and whether a partnership makes sense. We do not sell insurance or give coverage advice, and nothing about an owner would be shared with anyone until terms are agreed and have been reviewed.
+
+15 minutes? {{secondaryUrl}}`,
+  }),
+  email({
+    id: 'launch-s6-email-2', name: 'Launch S6 E2: What the owner has seen', step: 'follow_up_1', needsAnalysis: false, audience: 'agent',
+    subject: 'What an owner sees in a dual-path analysis',
+    body: `Hi {{contactName}},
+
+So you know exactly what an owner would have in hand, here is how the analysis works:
+
+${METHOD}
+
+${ESTIMATES}
+
+Where coverage questions come up is usually the rental path and the short rental window while a home is on the market. That is a conversation for you and the owner. We stay out of it.
+
+Methodology: {{methodologyUrl}}
+Happy to talk through it: {{secondaryUrl}}`,
+  }),
+  email({
+    id: 'launch-s6-email-3', name: 'Launch S6 E3: Insurance advisor close', step: 'final_check_in', needsAnalysis: false, audience: 'agent',
+    subject: 'Complementary, not competing',
+    body: `Hi {{contactName}},
+
+One last note. The aim is to be complementary: owners get a clearer view of sell versus rent, and rental owners get pointed to specialists like you. Any partnership would start with a conversation and written terms, reviewed by both sides.
+
+If it's useful, pick a time: {{secondaryUrl}}. If not, no problem, and thank you for your time.`,
+  }),
+  email({
+    id: 'launch-s6-email-4', name: 'Launch S6 E4: Insurance advisor nurture', step: 'nurture', needsAnalysis: false, audience: 'agent',
+    subject: 'Checking in on Colorado mountain owners',
+    body: `Hi {{contactName}},
+
+A light check-in. If you'd like to see the analysis on an example property before deciding anything, I can send one that is clearly labeled as illustrative.
+
+Methodology: {{methodologyUrl}}
+Or a short call: {{secondaryUrl}}`,
+  }),
+
+  // ── Sequence 7: hosts and individual STR operators ─────────────────────────────────────────────────────────
+  email({
+    id: 'launch-s7-email-1', name: 'Launch S7 E1: Host introduction', step: 'initial', needsAnalysis: false, audience: 'owner',
+    subject: 'Keep hosting {{address}} or sell? See both',
+    body: `Hi {{contactName}},
+
+If you host {{address}}, you already know what the rental earns. The harder question is what a sale would net and what hosting adds while you sell.
+
+We show both side by side, with eligibility checked first.
+
+${METHOD}
+
+${ESTIMATES}
+
+Would you like a free analysis for {{address}}?
+
+Get my dual analysis: {{ctaUrl}}`,
+  }),
+  email({
+    id: 'launch-s7-email-2', name: 'Launch S7 E2: Stress tests for hosts', step: 'follow_up_1', needsAnalysis: false, audience: 'owner',
+    subject: 'What a slow season does to the number',
+    body: `Hi {{contactName}},
+
+A rental estimate that only works in the best case is not much help. So for {{address}} we would show the rental four more ways: lower bookings and rates, higher operating costs, a sale window one month shorter, and an upside case. A window under 60 days also takes an automatic occupancy haircut.
+
+If the rental only works in the best case, the analysis says so and leans toward Sell only.
+
+Get my dual analysis: {{ctaUrl}}
+How it's calculated: {{methodologyUrl}}`,
+  }),
+  email({
+    id: 'launch-s7-email-3', name: 'Launch S7 E3: Eligibility first for hosts', step: 'follow_up_2', needsAnalysis: false, audience: 'owner',
+    subject: 'Is {{address}} allowed to rent, and on what condition?',
+    body: `Hi {{contactName}},
+
+Before any rental number, we check eligibility: Eligible, Conditional or Not eligible. A Conditional result comes with a written condition, such as an approval or license, and can't be confirmed without it.
+
+That check often changes what is worth modeling in a regulated market. Want me to run it on {{address}}?
+
+Run my dual analysis: {{ctaUrl}}`,
+  }),
+  email({
+    id: 'launch-s7-email-4', name: 'Launch S7 E4: Final note for hosts', step: 'final_check_in', needsAnalysis: false, audience: 'owner',
+    subject: 'Last note on {{address}}',
+    body: `Hi {{contactName}},
+
+I'll keep this short. If you'd still like the sale estimate and rental numbers for {{address}} side by side, I can send a free dual analysis. A person on our team confirms it before it is sent.
+
+If the timing isn't right, reply "later" and I'll follow up down the road.
+
+Get my dual analysis: {{ctaUrl}}`,
+  }),
+  sms({
+    id: 'launch-s7-sms-welcome', name: 'Launch S7 SMS: Opt-in welcome (consent required)', step: 'initial', needsAnalysis: false, audience: 'owner',
+    body: `{{brand}}: you're signed up for texts about your dual-path analysis. Msg frequency varies. Msg & data rates may apply. Reply HELP for help. ${STOP}`,
+  }),
+  sms({
+    id: 'launch-s7-sms-1', name: 'Launch S7 SMS 1: Host follow-up (consent required)', step: 'follow_up_1', needsAnalysis: false, audience: 'owner',
+    body: `Hi {{contactName}}, {{brand}} here. Want sale and rental numbers for {{address}} side by side, eligibility first? Reply YES. ${STOP}`,
   }),
 ];
 

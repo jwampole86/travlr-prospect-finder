@@ -59,7 +59,7 @@ export interface RunnerItem {
   variant: Variant;
   action: ItemAction;
   reasons: string[];
-  rendered?: { subject?: string; body: string; campaignName: string };
+  rendered?: { subject?: string; previewText?: string; body: string; campaignName: string };
 }
 
 export interface Evaluation {
@@ -130,7 +130,7 @@ export function evaluateEnrollment(opts: {
 
     const out = opts.render(step, variant);
     if (!out.ok) { hold(out.errors.some(e => SETTINGS_PROBLEM.test(e)) ? 'wait' : 'blocked', out.errors); continue; }
-    items.push({ step, variant, action: 'queue', reasons: [], rendered: { subject: out.subject, body: out.body, campaignName: out.campaignName } });
+    items.push({ step, variant, action: 'queue', reasons: [], rendered: { subject: out.subject, previewText: out.previewText, body: out.body, campaignName: out.campaignName } });
   }
 
   const settled = new Set([...handledStepIds, ...items.filter(i => i.action !== 'wait').map(i => i.step.id)]);

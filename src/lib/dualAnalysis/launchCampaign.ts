@@ -9,15 +9,17 @@ import { renderDualTemplate, type DualChannel, type RenderContext, type RenderRe
  * Nothing here sends anything: it decides what is due and renders it, and refuses to produce a message that would break a rule.
  */
 
-export type SequenceId = 'seq1' | 'seq2' | 'seq3';
+export type SequenceId = 'seq1' | 'seq2' | 'seq3' | 'seq4' | 'seq5' | 'seq6' | 'seq7';
 export type Variant = 'A' | 'B' | 'C';
 export type StopEvent = 'replied' | 'call_booked' | 'analysis_requested' | 'analysis_sent' | 'opted_out' | 'do_not_contact' | 'converted';
 
 /** A step that is gated by something other than elapsed time. */
-export type SmsTrigger = 'unopened_48h' | 'quiet_5d_after_first_sms' | 'analysis_complete' | 'no_click_48h' | 'action_needed' | 'agent_no_reply_5d';
+export type SmsTrigger = 'unopened_48h' | 'quiet_5d_after_first_sms' | 'analysis_complete' | 'no_click_48h' | 'action_needed' | 'agent_no_reply_5d' | 'sms_opt_in' | 'meeting_reminder';
 
 export interface VariantCopy {
   subject?: string;
+  /** Optional email preview/preheader override for this A/B/C variant. */
+  previewText?: string;
   /** Text messages only. An email body carries its own sign-off and footer, so email variants change the subject line alone. */
   body?: string;
 }
@@ -73,6 +75,30 @@ export const SEQUENCES: Record<SequenceId, CampaignSequence> = {
     goal: 'Engage Colorado agents and teams about referring clients who want clearer options.',
     entry: 'An agent or partner is added to the referral list.',
     stopEvents: ['replied', 'call_booked', 'opted_out', 'do_not_contact', 'converted'],
+  },
+  seq4: {
+    id: 'seq4', name: 'Agents, owner-brokers and managers: acquisition', audience: 'agent',
+    goal: 'Introduce the method, offer the free One property, both paths sample, then a design-partner pilot. Also used for brokers and teams.',
+    entry: 'A prospect is added to the partner list. Sent by hand: not scheduled yet.',
+    stopEvents: ['replied', 'call_booked', 'opted_out', 'do_not_contact', 'converted'],
+  },
+  seq5: {
+    id: 'seq5', name: 'Partner sample delivery', audience: 'agent',
+    goal: 'Deliver a person-confirmed sample analysis on one of the partner\u2019s properties and book the walkthrough.',
+    entry: 'A person has confirmed a sample analysis for the partner. Sent by hand: not scheduled yet.',
+    stopEvents: ['replied', 'call_booked', 'opted_out', 'do_not_contact', 'converted'],
+  },
+  seq6: {
+    id: 'seq6', name: 'STR insurance advisors', audience: 'agent',
+    goal: 'Start a conversation about a partnership. No fee or referral terms until a lawyer has reviewed them.',
+    entry: 'An advisor is added to the partner list. Sent by hand: not scheduled yet.',
+    stopEvents: ['replied', 'call_booked', 'opted_out', 'do_not_contact', 'converted'],
+  },
+  seq7: {
+    id: 'seq7', name: 'Hosts and individual STR operators', audience: 'owner',
+    goal: 'Offer a free dual analysis to hosts weighing a sale.',
+    entry: 'A host lead is marked Ready for Outreach. Sent by hand: not scheduled yet.',
+    stopEvents: ['replied', 'call_booked', 'analysis_requested', 'opted_out', 'do_not_contact', 'converted'],
   },
 };
 
@@ -164,6 +190,117 @@ export const CAMPAIGN_STEPS: CampaignStep[] = [
     B: { subject: 'Dual-path tool + YouTube guest idea' },
   }, { note: 'Last step. The sequence ends here.' }),
   sms('seq3', 's3-sms-1', 'launch-s3-sms-1', 5 * DAY, 'Seq3-Agent-SMS', 'agent-followup', 'agent_no_reply_5d', { A: {} }, { enabledAtLaunch: false, note: 'Off at launch: keep agent outreach email-only unless volume is high.' }),
+  // ── Sequence 4: agents, owner-brokers, managers, brokers and teams ─────────
+  mail('seq4', 's4-email-1', 'launch-s4-email-1', 0, 'Seq4-Acquire-Email1', 'acquire-intro', {
+    A: { subject: 'Sell vs. rent for your owners, eligibility first', previewText: 'Sale net and temporary rental net, calculated separately, eligibility first.' },
+    B: { subject: 'When an owner asks: sell, or keep renting?', previewText: 'One clear answer when an owner asks about selling.' },
+    C: { subject: 'Sale net and rental net, side by side', previewText: 'Both numbers, side by side, with eligibility checked first.' },
+  }),
+  mail('seq4', 's4-email-2', 'launch-s4-email-2', 3 * DAY, 'Seq4-Acquire-Email2', 'acquire-numbers', {
+    A: { subject: 'What the numbers mean (and what they don\u2019t)', previewText: 'How to read the numbers — and what they are not.' },
+    B: { subject: 'How to read a dual-path analysis', previewText: 'Sale net, rental net, and the lower-bookings case.' },
+    C: { subject: 'Sale net, rental net and the lower-bookings case', previewText: 'What the estimates mean (and what they don’t).' },
+  }),
+  mail('seq4', 's4-email-3', 'launch-s4-email-3', 7 * DAY, 'Seq4-Acquire-Email3', 'acquire-sample', {
+    A: { subject: 'Free sample: one property, both paths', previewText: 'Name up to three properties. We’ll confirm the analysis before you see it.' },
+    B: { subject: 'Name up to three properties', previewText: 'Up to 3 properties. No owner contact.' },
+    C: { subject: 'See it on one of your own owners', previewText: 'See it on one of your own owners.' },
+  }),
+  mail('seq4', 's4-email-4', 'launch-s4-email-4', 14 * DAY, 'Seq4-Acquire-Email4', 'acquire-pilot', {
+    A: { subject: 'Design-partner spots for Colorado mountain teams', previewText: 'Short discounted pilot for Colorado mountain teams.' },
+    B: { subject: 'A short pilot, at a discount', previewText: 'A short pilot in exchange for feedback.' },
+    C: { subject: 'Would a pilot be useful this season?', previewText: 'Would a pilot be useful this season?' },
+  }, { note: 'Last step of the first-touch sequence.' }),
+  mail('seq4', 's4-email-5', 'launch-s4-email-5', 30 * DAY, 'Seq4-Nurture-Email1', 'nurture-questions', {
+    A: { subject: 'Three questions to ask before the next owner conversation', previewText: 'Three questions that clarify most sell-vs-rent conversations.' },
+    B: { subject: 'A quick way to frame sell vs. rent', previewText: 'A quick way to frame the next owner conversation.' },
+    C: { subject: 'Three questions worth asking before you list.', previewText: 'Three questions worth asking before you list.' },
+  }, { note: 'Nurture: for people who engaged but did not book.' }),
+  mail('seq4', 's4-email-6', 'launch-s4-email-6', 60 * DAY, 'Seq4-Nurture-Email2', 'nurture-checkin', {
+    A: { subject: 'Still relevant for your owners?', previewText: 'Quick check-in if owners are asking about selling this season.' },
+    B: { subject: 'A light check-in', previewText: 'Light check-in — sample still available.' },
+    C: { subject: 'Still relevant for your owners this season?', previewText: 'Still relevant for your owners?' },
+  }, { note: 'Nurture. The sequence ends here.' }),
+  sms('seq4', 's4-sms-welcome', 'launch-s4-sms-welcome', 0, 'Seq4-OptIn-SMS', 'optin-welcome', 'sms_opt_in', { A: {} }, { enabledAtLaunch: false, note: 'Off at launch: send only after a recorded opt-in. Sent by hand.' }),
+  sms('seq4', 's4-sms-reminder', 'launch-s4-sms-reminder', 0, 'Seq4-Reminder-SMS', 'meeting-reminder', 'meeting_reminder', { A: {} }, { enabledAtLaunch: false, note: 'Off at launch: booked calls only, with consent. Sent by hand.' }),
+
+  // ── Sequence 5: partner sample delivery ────────────────────────────────────
+  mail('seq5', 's5-email-1', 'launch-s5-email-1', 0, 'Seq5-Sample-Email1', 'sample-delivery', {
+    A: { subject: 'Your sample dual-path analysis is ready', previewText: 'Your confirmed sample for this property is ready.' },
+    B: { subject: 'One property, both paths: your sample', previewText: 'One property, both paths — confirmed and ready.' },
+    C: { subject: 'Your sample for {{address}}', previewText: 'Your sample analysis for {{address}} is ready.' },
+  }),
+  mail('seq5', 's5-email-2-sell-earn', 'launch-s5-email-2-sell-earn', 2 * DAY, 'Seq5-Path-SellEarn', 'sample-sell-earn', {
+    A: { subject: 'Using a Sell + Earn result with your owner', previewText: 'How to frame the calendar and handover with the owner.' },
+    B: { subject: 'Sell + Earn: framing the calendar', previewText: 'Sell + Earn: where showings and bookings can share the window.' },
+    C: { subject: 'Temporary rental income while the home is prepared for sale', previewText: 'Temporary rental income while the home is prepared for sale.' },
+  }, { pathBranch: 'sell_earn' }),
+  mail('seq5', 's5-email-2-rent-then-list', 'launch-s5-email-2-rent-then-list', 2 * DAY, 'Seq5-Path-RentThenList', 'sample-rent-then-list', {
+    A: { subject: 'Using a Rent-while-preparing result with your owner', previewText: 'What the waiting period earns or costs.' },
+    B: { subject: 'Rent while preparing: what waiting costs or earns', previewText: 'Rent while preparing: the owner isn’t ready to list yet.' },
+    C: { subject: 'What the owner earns (or loses) by waiting', previewText: 'What the owner earns (or loses) by waiting.' },
+  }, { pathBranch: 'rent_then_list' }),
+  mail('seq5', 's5-email-2-sell-only', 'launch-s5-email-2-sell-only', 2 * DAY, 'Seq5-Path-SellOnly', 'sample-sell-only', {
+    A: { subject: 'When the answer is Sell only', previewText: 'When a clean sale is the stronger result.' },
+    B: { subject: 'A Sell only result is still a useful result', previewText: 'A Sell only result is still a useful result.' },
+    C: { subject: 'The rental doesn’t clear the bar — here’s why', previewText: 'The rental doesn’t clear the bar — here’s why.' },
+  }, { pathBranch: 'sell_only' }),
+  mail('seq5', 's5-email-2-investor-exit', 'launch-s5-email-2-investor-exit', 2 * DAY, 'Seq5-Path-InvestorExit', 'sample-investor-exit', {
+    A: { subject: 'Using an Investor exit result with your owner', previewText: 'What an investor buyer will want to see.' },
+    B: { subject: 'Investor exit: what a buyer will want to see', previewText: 'Investor exit: full performance data can be shared.' },
+    C: { subject: 'The property is stronger as an income asset', previewText: 'The property is stronger as an income asset.' },
+  }, { pathBranch: 'investor_exit' }),
+  mail('seq5', 's5-email-3', 'launch-s5-email-3', 5 * DAY, 'Seq5-Followup-Email3', 'sample-followup', {
+    A: { subject: 'Did the sample match what you expected?', previewText: 'Where the sample matched or differed from your own read.' },
+    B: { subject: 'Where did the sample differ from your read?', previewText: 'Did the numbers match what you expected?' },
+    C: { subject: 'Feedback on eligibility, window, or assumptions', previewText: 'Feedback on eligibility, window, or assumptions.' },
+  }, { note: 'Last step. The sequence ends here.' }),
+
+  // ── Sequence 6: STR insurance advisors ─────────────────────────────────────
+  mail('seq6', 's6-email-1', 'launch-s6-email-1', 0, 'Seq6-Insurance-Email1', 'insurance-intro', {
+    A: { subject: 'A complement to your short-term rental book', previewText: 'Owners at the sell-or-rent decision who may need coverage guidance.' },
+    B: { subject: 'Colorado mountain STR owners at the sell-or-rent decision', previewText: 'Colorado mountain STR owners weighing a sale.' },
+    C: { subject: 'Idea for advisors who work with STR owners', previewText: 'A complement to your short-term rental book.' },
+  }),
+  mail('seq6', 's6-email-2', 'launch-s6-email-2', 5 * DAY, 'Seq6-Insurance-Email2', 'insurance-method', {
+    A: { subject: 'What an owner sees in a dual-path analysis', previewText: 'Exactly what the owner sees in the dual-path analysis.' },
+    B: { subject: 'How the sale-vs-rental numbers are built', previewText: 'How the sale-vs-rental numbers are built.' },
+    C: { subject: 'Eligibility first, then both nets side by side', previewText: 'Eligibility first, then both nets side by side.' },
+  }),
+  mail('seq6', 's6-email-3', 'launch-s6-email-3', 12 * DAY, 'Seq6-Insurance-Email3', 'insurance-close', {
+    A: { subject: 'Complementary, not competing', previewText: 'Complementary role, not competing.' },
+    B: { subject: 'Worth a 15-minute call?', previewText: 'Worth a 15-minute call?' },
+    C: { subject: 'We stay out of coverage advice', previewText: 'We stay out of coverage advice.' },
+  }),
+  mail('seq6', 's6-email-4', 'launch-s6-email-4', 40 * DAY, 'Seq6-Insurance-Nurture', 'insurance-nurture', {
+    A: { subject: 'Checking in on Colorado mountain owners', previewText: 'Illustrative example available if useful.' },
+    B: { subject: 'An illustrative example, if useful', previewText: 'An example property if you’d like to see one.' },
+    C: { subject: 'Light check-in on Colorado mountain owners', previewText: 'Light check-in on Colorado mountain owners.' },
+  }, { note: 'Nurture. The sequence ends here.' }),
+
+  // ── Sequence 7: hosts and individual STR operators ─────────────────────────
+  mail('seq7', 's7-email-1', 'launch-s7-email-1', 0, 'Seq7-Host-Email1', 'host-intro', {
+    A: { subject: 'Keep hosting {{address}} or sell? See both', previewText: 'Sale net and rental net for this address, side by side.' },
+    B: { subject: 'What {{address}} could net as a sale vs. a rental', previewText: 'What {{address}} could net as a sale vs. a rental.' },
+    C: { subject: 'Hosting income and sale value in one analysis', previewText: 'Hosting income and sale value in one analysis.' },
+  }),
+  mail('seq7', 's7-email-2', 'launch-s7-email-2', 3 * DAY, 'Seq7-Host-Email2', 'host-stress', {
+    A: { subject: 'What a slow season does to the number', previewText: 'What happens to the rental number if bookings and rates come in lower.' },
+    B: { subject: 'Is the rental still worth it if bookings dip?', previewText: 'Is the rental still worth it if bookings dip?' },
+    C: { subject: 'Four stress cases on the rental estimate', previewText: 'Four stress cases on the rental estimate.' },
+  }),
+  mail('seq7', 's7-email-3', 'launch-s7-email-3', 7 * DAY, 'Seq7-Host-Email3', 'host-eligibility', {
+    A: { subject: 'Is {{address}} allowed to rent, and on what condition?', previewText: 'Eligibility is checked before any rental figure is shown.' },
+    B: { subject: 'Eligibility comes before any rental number', previewText: 'Is short-term rental even allowed while selling?' },
+    C: { subject: 'Eligibility first — especially in regulated markets', previewText: 'Eligibility first — especially in regulated markets.' },
+  }),
+  mail('seq7', 's7-email-4', 'launch-s7-email-4', 14 * DAY, 'Seq7-Host-Email4', 'host-final', {
+    A: { subject: 'Last note on {{address}}', previewText: 'Free dual-path analysis still available if the timing is right.' },
+    B: { subject: 'Still want both numbers?', previewText: 'Still want both numbers for {{address}}?' },
+    C: { subject: 'Last note — free analysis if the timing is right', previewText: 'Last note — free analysis if the timing is right.' },
+  }, { note: 'Last step. The sequence ends here.' }),
+  sms('seq7', 's7-sms-welcome', 'launch-s7-sms-welcome', 0, 'Seq7-OptIn-SMS', 'host-optin', 'sms_opt_in', { A: {} }, { enabledAtLaunch: false, note: 'Off at launch: send only after a recorded opt-in. Sent by hand.' }),
+  sms('seq7', 's7-sms-1', 'launch-s7-sms-1', 3 * DAY, 'Seq7-Host-SMS1', 'host-followup', 'unopened_48h', { A: {} }, { enabledAtLaunch: false, note: 'Off at launch: consented hosts only.' }),
 ];
 
 export const CAMPAIGN_STEPS_BY_ID: Record<string, CampaignStep> = Object.fromEntries(CAMPAIGN_STEPS.map(s => [s.id, s]));
@@ -230,7 +367,7 @@ export function renderLaunchStep(step: CampaignStep, variant: Variant, ctx: Rend
   if (step.channel === 'email' && !links.postalAddress?.trim()) errors.push('A physical postal address is required in every email.');
 
   const extra: Record<string, string> = { ...ctx.extra };
-  const usesLink = (name: string) => `${copy.subject ?? template.subject ?? ''}\n${copy.body ?? template.body}`.includes(`{{${name}}}`);
+  const usesLink = (name: string) => `${copy.subject ?? template.subject ?? ''}\n${copy.previewText ?? template.previewText ?? ''}\n${copy.body ?? template.body}`.includes(`{{${name}}}`);
   for (const [name, base] of [['ctaUrl', links.ctaUrl], ['secondaryUrl', links.secondaryUrl]] as const) {
     if (!usesLink(name)) continue;
     if (!base) { errors.push(`This step needs ${name}.`); continue; }
@@ -242,8 +379,9 @@ export function renderLaunchStep(step: CampaignStep, variant: Variant, ctx: Rend
   if (errors.length > 0) return { ok: false, errors };
 
   const subject = copy.subject ?? template.subject;
+  const previewText = copy.previewText ?? template.previewText;
   const body = copy.body ?? template.body;
-  const merged = { ...template, subject, body, needsAnalysis: template.needsAnalysis || usesDualAnalysis(`${subject ?? ''}\n${body}`) };
+  const merged = { ...template, subject, previewText, body, needsAnalysis: template.needsAnalysis || usesDualAnalysis(`${subject ?? ''}\n${previewText ?? ''}\n${body}`) };
   const out = renderDualTemplate(merged, { ...ctx, extra });
   return out.ok ? { ...out, campaignName: campaignName(step, variant), tags: [`seq-${step.sequence.slice(3)}`, `step-${step.id}`] } : out;
 }
@@ -416,6 +554,9 @@ export function smsTriggerMet(trigger: SmsTrigger, s: SmsTriggerState): boolean 
       return ((s.leadScore ?? 0) >= 75 || !!s.actionNeeded) && quiet;
     }
     case 'agent_no_reply_5d': return (hoursSince(s.agentEmailSentAt, s.now) ?? -1) >= 120 && !s.agentReplied;
+    // Sent by hand (opt-in confirmation, booked-call reminder), never by the scheduler.
+    case 'sms_opt_in':
+    case 'meeting_reminder': return false;
   }
 }
 

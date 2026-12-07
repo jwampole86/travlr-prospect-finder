@@ -3,11 +3,15 @@ import { buildCampaignEmail } from './campaignEmail';
 import { DEFAULT_SETTINGS, SETTING_COLUMNS, parseSettingsPatch, readinessFor } from './campaignSettings';
 
 describe('buildCampaignEmail', () => {
-  const { html, text } = buildCampaignEmail('Hi Dana,\n\nSee https://avyropro.ai/a?x=1&y=2.\n\n<script>alert(1)</script> & more', 'https://avyropro.ai/api/cadence/unsubscribe?token=abc');
+  const { html, text } = buildCampaignEmail('Hi Dana,\n\nSee https://avyropro.ai/a?x=1&y=2.\n\n<script>alert(1)</script> & more', 'https://avyropro.ai/api/cadence/unsubscribe?token=abc', 'Sale net and rental net, eligibility first.');
 
   it('puts a working unsubscribe link in both the html and the plain text', () => {
     expect(html).toContain('<a href="https://avyropro.ai/api/cadence/unsubscribe?token=abc"');
     expect(text.endsWith('Unsubscribe: https://avyropro.ai/api/cadence/unsubscribe?token=abc')).toBe(true);
+  });
+
+  it('adds escaped hidden preview text', () => {
+    expect(html).toContain('Sale net and rental net, eligibility first.');
   });
 
   it('escapes anything that looks like markup', () => {

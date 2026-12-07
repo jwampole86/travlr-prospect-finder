@@ -39,6 +39,8 @@ export interface DualTemplate {
   /** Days after the initial outreach, for the no-response sequence. */
   offsetDays?: number;
   subject?: string;
+  /** Optional inbox preview/preheader text for email templates. */
+  previewText?: string;
   body: string;
 }
 
@@ -269,7 +271,7 @@ export interface RenderContext {
 }
 
 export type RenderResult =
-  | { ok: true; subject?: string; body: string; warnings: string[] }
+  | { ok: true; subject?: string; previewText?: string; body: string; warnings: string[] }
   | { ok: false; errors: string[] };
 
 const NEUTRAL_BLURB = "we're actively growing our footprint across the western and eastern US";
@@ -285,7 +287,7 @@ export function renderDualTemplate(t: DualTemplate, ctx: RenderContext): RenderR
   const warnings: string[] = [];
   const address = ctx.address?.trim();
   const senderName = ctx.senderName?.trim();
-  const needsAddress = t.audience !== 'agent';
+  const needsAddress = t.audience !== 'agent' || t.needsAnalysis;
   if (needsAddress && !address) errors.push('Property address is required.');
   if (!senderName) errors.push('Sender name is required.');
   if (t.needsAnalysis && !isSendable(ctx.record)) errors.push('The dual analysis has not been reviewed and confirmed by a person.');
@@ -313,12 +315,13 @@ export function renderDualTemplate(t: DualTemplate, ctx: RenderContext): RenderR
 
   const body = fill(t.body);
   const subject = t.subject ? fill(t.subject) : undefined;
-  const left = [...new Set(`${subject ?? ''}\n${body}`.match(/\{\{[^}]*\}\}/g) ?? [])];
+  const previewText = t.previewText ? fill(t.previewText) : undefined;
+  const left = [...new Set(`${subject ?? ''}\n${previewText ?? ''}\n${body}`.match(/\{\{[^}]*\}\}/g) ?? [])];
   if (left.length > 0) return { ok: false, errors: [`Unfilled fields: ${left.join(', ')}`] };
 
   if (t.channel === 'sms') {
     if (t.step !== 'opt_out_confirmation' && !STOP_PATTERN.test(body)) return { ok: false, errors: ['Text is missing the STOP opt-out language.'] };
     if (body.length > SMS_SEGMENT_WARN) warnings.push(`Text is ${body.length} characters and will send as more than 2 segments.`);
   }
-  return { ok: true, subject, body, warnings };
+  return { ok: true, subject, previewText, body, warnings };
 }

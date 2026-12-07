@@ -18,11 +18,15 @@ function linkify(escaped: string): string {
   });
 }
 
-export function buildCampaignEmail(body: string, unsubscribeUrl: string): { html: string; text: string } {
+export function buildCampaignEmail(body: string, unsubscribeUrl: string, previewText?: string): { html: string; text: string } {
+  const preheader = previewText?.trim()
+    ? `<div style="display:none!important;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(previewText.trim())}</div>`
+    : '';
   const html = `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="font-family:Georgia,serif;max-width:600px;margin:0 auto;padding:32px 24px;color:#1a1a1a;line-height:1.7;font-size:15px;">
+  ${preheader}
   <div style="white-space:pre-wrap;">${linkify(escapeHtml(body))}</div>
   <hr style="border:none;border-top:1px solid #e5e7eb;margin:32px 0;">
   <p style="font-size:12px;color:#6b7280;"><a href="${escapeHtml(unsubscribeUrl)}" style="color:#6b7280;">Unsubscribe</a></p>

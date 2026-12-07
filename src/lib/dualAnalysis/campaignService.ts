@@ -271,7 +271,7 @@ export async function runTick(db: Db, opts: { orgId: string | null; now?: Date; 
       const campaignName = item.rendered?.campaignName ?? `NAVEO-${item.step.nameKey}-${item.variant}`;
       const { error } = await db.from('campaign_messages').insert({
         enrollment_id: e.id, lead_id: e.lead_id, step_id: item.step.id, variant: item.variant, channel: item.step.channel, campaign_name: campaignName,
-        status: item.action === 'queue' ? 'pending_approval' : 'blocked', subject: item.rendered?.subject ?? null, body: item.rendered?.body ?? null, reasons: item.reasons,
+        status: item.action === 'queue' ? 'pending_approval' : 'blocked', subject: item.rendered?.subject ?? null, preview_text: item.rendered?.previewText ?? null, body: item.rendered?.body ?? null, reasons: item.reasons,
         due_at: new Date(enrollment.startedAt.getTime() + item.step.delayMinutes * 60_000).toISOString(), ...(e.organization_id ? { organization_id: e.organization_id } : {}),
       });
       if (error && !/duplicate key/i.test(error.message)) throw new Error(error.message);
@@ -334,7 +334,8 @@ export async function approveMessage(db: Db, opts: { id: string; orgId: string |
       const { data: tokenRow } = await db.from('email_unsubscribe_tokens').insert({ lead_id: enrollment.lead_id }).select('token').single();
       if (!tokenRow?.token) throw new Error('Could not create an unsubscribe link, so the email was not sent.');
       const unsubscribeUrl = `${BRAND.appUrl}/api/cadence/unsubscribe?token=${(tokenRow as Row).token}`;
-      const { html, text } = buildCampaignEmail(body, unsubscribeUrl);
+      const previewText = typeof m.preview_text === 'string' ? m.preview_text : undefined;
+      const { html, text } = buildCampaignEmail(body, unsubscribeUrl, previewText);
       const brand = outreachBrandFor(String(snap.row.price_type ?? ''));
       const sent = await getResendClient().emails.send({
         from: getResendFrom(brand.name), to: [to], subject, html, text, headers: { 'List-Unsubscribe': `<${unsubscribeUrl}>` },
@@ -435,7 +436,7 @@ export async function sendTestEmail(db: Db, opts: { orgId: string | null; to: st
   const out = renderLaunchStep(step, opts.variant, { contactName: 'Dana', address: '12 Alpine Way, Breckenridge, CO (sample)', senderName: settings.senderName || 'Your name', brand: OUTREACH_BRANDS.homes, record: sample }, linksFor(settings, step.sequence));
   if (!out.ok) return { ok: false, errors: out.errors };
   const subject = `[TEST] ${out.subject ?? ''}`;
-  const { html, text } = buildCampaignEmail(`This is a test with an invented sample property. Nothing was sent to a lead.\n\n${out.body}`, `${BRAND.appUrl}/api/cadence/unsubscribe?token=test-message`);
+  const { html, text } = buildCampaignEmail(`This is a test with an invented sample property. Nothing was sent to a lead.\n\n${out.body}`, `${BRAND.appUrl}/api/cadence/unsubscribe?token=test-message`, out.previewText);
   try {
     const sent = await getResendClient().emails.send({ from: getResendFrom(OUTREACH_BRANDS.homes.name), to: [opts.to], subject, html, text, tags: [{ name: 'campaign', value: `TEST-${out.campaignName}`.slice(0, 256) }] });
     if (sent.error) return { ok: false, errors: [sent.error.message] };
