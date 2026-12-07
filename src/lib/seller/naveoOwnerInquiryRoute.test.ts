@@ -24,9 +24,10 @@ const call = (body: unknown) => POST({ method: 'POST', nextUrl: { pathname: '/ap
 describe('owner inquiry intake', () => {
   beforeEach(() => { inserted.length = 0; recordConsent.mockClear(); recordSellerSignal.mockReset().mockResolvedValue({ opportunity: { id: 'opp-1' }, created: true }); });
 
-  it('opts an owner in only when they asked for the analysis themselves', async () => {
+  it('does not treat a request for an analysis as a marketing opt-in', async () => {
     await call({ email: 'a@b.co', property_location: 'Las Vegas, NV' });
-    expect(inserted[0]).toMatchObject({ price_type: 'rent', email_opt_in: true, lead_source_type: 'self_submitted', owner_email: 'a@b.co' });
+    expect(inserted[0]).toMatchObject({ price_type: 'rent', email_opt_in: false, lead_source_type: 'self_submitted', owner_email: 'a@b.co' });
+    expect(inserted[0].email_opt_in_at).toBeUndefined();
     expect(recordSellerSignal.mock.calls[0][1].intent.level).toBe('explicit');
   });
 
@@ -51,6 +52,7 @@ describe('owner inquiry intake', () => {
     await call({ email: 'a@b.co', follow_up_consent: true });
     expect(recordConsent).toHaveBeenCalledTimes(1);
     expect(recordConsent.mock.calls[0][1]).toMatchObject({ purpose: 'estimate_followup', granted: true, email: 'a@b.co' });
+    expect(inserted[1]).toMatchObject({ email_opt_in: false });
     await call({ email: 'c@d.co', referred: true, follow_up_consent: true });
     expect(recordConsent).toHaveBeenCalledTimes(1);
   });

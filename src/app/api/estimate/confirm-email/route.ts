@@ -25,7 +25,11 @@ export async function POST(req: NextRequest) {
   if (sub.validation?.email_confirmed_at) return NextResponse.json({ ok: true, already: true });
   const now = new Date().toISOString();
   const validation = { ...(sub.validation ?? {}), email_confirmed_at: now, email_confirmed_via: 'report_link' };
-  await db.from('leads').update({ landing_page_submission: { ...sub, validation }, email_opt_in: true }).eq('id', lead.id);
+  const { error } = await db.from('leads').update({ landing_page_submission: { ...sub, validation } }).eq('id', lead.id);
+  if (error) {
+    console.error('Could not record homeowner email confirmation', error);
+    return NextResponse.json({ error: 'Could not record email confirmation.' }, { status: 500 });
+  }
 
   await db.from('lead_activity_log').insert({
     lead_id: lead.id, activity_type: 'homeowner_email_confirmed',

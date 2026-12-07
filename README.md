@@ -73,6 +73,30 @@ Build the application for production:
   npm run build
   ```
 
+## NAVEO inquiry email permissions
+
+NAVEO Homes seller submissions and NAVEO Stays owner inquiries do not grant marketing permission.
+The optional rental follow-up choice is recorded separately. Opening an estimate report confirms
+email receipt; it does not subscribe the recipient or reverse an existing opt-out.
+
+Migration `20261207180000_naveo_implicit_email_consent_review.sql` conservatively turns off
+the old email flag for records whose opt-in source is the NAVEO seller form, Stays owner form,
+or estimate landing page.
+It preserves the previous source and timestamp in the service-role-only
+`naveo_implicit_email_consent_review` table for review. Other sources are not corrected by this
+migration. Review independent consent evidence before making
+any future subscription decisions. Run migrations and deploy the application before relying on
+these changes; existing per-lead unsubscribe handling does not protect a unified audience.
+
+The cadence sender uses the same email flag and will block those records. Do not treat it as a
+transactional inquiry reply channel. After running `20261207190000_naveo_inquiry_receipts.sql`,
+staff with access to a self-submitted NAVEO seller or owner lead can preview and manually send
+one fixed inquiry acknowledgement from its AVYRO lead profile. It is not scheduled, does not
+send marketing, and does not change subscription status. Failed or uncertain sends require staff
+to check the email provider before further action. Referred leads and do-not-contact leads are
+ineligible. Separate NAVEO Homes and Stays marketing audiences, unsubscribe handling, and
+campaign delivery are not configured by this change.
+
 ## 📚 Learn More
 
 To learn more about Next.js, take a look at the following resources:

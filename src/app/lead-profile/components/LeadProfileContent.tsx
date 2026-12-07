@@ -25,6 +25,7 @@ import PropertyRecordPanel from './PropertyRecordPanel';
 import PartnerMatchPanel from './PartnerMatchPanel';
 import EarnWhileYouWaitPanel from './EarnWhileYouWaitPanel';
 import LeadPicker from './LeadPicker';
+import InquiryReceipt from './InquiryReceipt';
 
 import { useAuth } from '@/contexts/AuthContext';
 import { activityService } from '@/lib/services/activityService';
@@ -1264,6 +1265,8 @@ export default function LeadProfileContent({ leadId }: { leadId: string | null }
 
             {/* Left column (2/3) */}
             <div className="col-span-2 flex flex-col gap-5">
+
+              <InquiryReceipt key={lead.id} leadId={lead.id} />
 
               {/* ── Outreach Message Section ── */}
               <div className="bg-gradient-to-br from-primary/5 to-primary/10 border border-primary/20 rounded-xl p-5">

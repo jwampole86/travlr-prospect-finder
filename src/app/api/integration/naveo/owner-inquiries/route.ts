@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
       source: 'Direct', cadence_step: 0, sms_opt_in: inq.smsConsent, ...(inq.smsConsent ? { sms_opt_in_at: now } : {}),
       ...(inq.referred
         ? { lead_source_type: 'sync_imported', lead_status_tag: 'Referred — Permission Needed', email_opt_in: false, opt_in_source: 'naveo_stays_owner_referral', contact_info_source: 'referral' }
-        : { lead_source_type: 'self_submitted', lead_status_tag: 'Warm — Contact Confirmed', stage: 'nurturing', email_opt_in: true, email_opt_in_at: now, opt_in_source: 'naveo_stays_owner_form', contact_info_source: 'self_submitted' }),
+        : { lead_source_type: 'self_submitted', lead_status_tag: 'Warm — Contact Confirmed', stage: 'nurturing', email_opt_in: false, opt_in_source: 'naveo_stays_owner_form', contact_info_source: 'self_submitted' }),
       notes, created_at: now, updated_at: now,
     }).select('id').single();
     if (error || !data) return NextResponse.json({ error: 'could_not_create_lead' }, { status: 500 });
