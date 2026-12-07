@@ -8,6 +8,7 @@ import { validIntegrationKey } from '@/lib/media/integrationKey';
 const ALLOWED: Array<{ methods: string[]; path: RegExp }> = [
   { methods: ['POST'], path: /^\/api\/integration\/naveo\/leads$/ },
   { methods: ['POST'], path: /^\/api\/integration\/naveo\/owner-inquiries$/ },
+  { methods: ['POST'], path: /^\/api\/integration\/naveo\/contacts$/ },
   { methods: ['GET'], path: /^\/api\/integration\/naveo\/listings$/ },
   { methods: ['GET'], path: /^\/api\/integration\/naveo\/stays\/listings$/ },
   { methods: ['GET'], path: /^\/api\/integration\/naveo\/stays\/listings\/[A-Za-z0-9_-]{1,64}$/ },

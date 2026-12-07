@@ -97,6 +97,27 @@ to check the email provider before further action. Referred leads and do-not-con
 ineligible. Separate NAVEO Homes and Stays marketing audiences, unsubscribe handling, and
 campaign delivery are not configured by this change.
 
+### NAVEO audience intake (application not live)
+
+The NAVEO audience migration creates separate Homes and Stays CRM contacts and submission
+records. The migration `20261207200000_naveo_contact_audiences.sql` has been applied to the
+linked database, as has `20261207210000_naveo_contact_retry_integrity.sql` to reject changed
+payloads on submission retries. The application changes are not deployed. The NAVEO LIVE early-access form
+and Stays guest, destination and Rewards waitlists have local gateways for this intake.
+They require the AVYRO update, Base44 functions, and site updates to be deployed together;
+publishing a form first will make its
+submission fail. Configure `AVYRO_BASE_URL` and `NAVEO_INTEGRATION_KEY` in each Base44 app.
+
+Optional marketing choices are recorded as **pending**, not campaign-ready. An existing
+unsubscribed status is not changed by another submission. No historical contacts are imported.
+The local form and API changes record the actual brand-specific consent wording shown, including
+the translated Stays wording. Retry identifiers only protect AVYRO contact writes; they do not
+provide a durable cross-system outbox or guarantee the Base44 inquiry was saved.
+The NAVEO audiences tab is read-only and shows at most 100 recent contacts per brand. Some Homes
+inquiry forms have local integration work, but remaining inquiry forms, confirmation and
+resubscription, unsubscribe links, and a campaign sender are not complete. Do not deploy the forms
+until those workflows and end-to-end retries are ready; do not send campaigns using the existing lead tools.
+
 ## 📚 Learn More
 
 To learn more about Next.js, take a look at the following resources:

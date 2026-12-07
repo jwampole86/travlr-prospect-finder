@@ -13,6 +13,8 @@ describe('naveoSellerAccess', () => {
     expect(naveoSellerAccess('POST', '/api/integration/naveo/leads', KEY, env)).not.toBeNull();
     expect(naveoSellerAccess('GET', '/api/integration/naveo/listings', KEY, env)).not.toBeNull();
     expect(naveoSellerAccess('POST', '/api/integration/naveo/owner-inquiries', KEY, env)).not.toBeNull();
+    expect(naveoSellerAccess('POST', '/api/integration/naveo/contacts', KEY, env)).not.toBeNull();
+    expect(naveoSellerAccess('GET', '/api/integration/naveo/contacts', KEY, env)).toBeNull();
     expect(naveoSellerAccess('GET', '/api/integration/naveo/stays/listings', KEY, env)).not.toBeNull();
     expect(naveoSellerAccess('GET', '/api/integration/naveo/stays/listings/abc-123/availability', KEY, env)).not.toBeNull();
     expect(naveoSellerAccess('POST', '/api/integration/naveo/stays/bookings', KEY, env)).not.toBeNull();
