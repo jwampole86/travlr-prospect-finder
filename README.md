@@ -118,6 +118,14 @@ inquiry forms have local integration work, but remaining inquiry forms, confirma
 resubscription, unsubscribe links, and a campaign sender are not complete. Do not deploy the forms
 until those workflows and end-to-end retries are ready; do not send campaigns using the existing lead tools.
 
+The local `20261207220000_naveo_consent_tokens.sql` migration adds a service-role-only
+token state machine, but is not deployed or connected to email or public pages. It supports
+expiring single-use confirmations and brand-specific unsubscribe, invalidating pending
+confirmations when someone unsubscribes. Future callers must generate cryptographically random
+tokens, store only their SHA-256 hashes, and use an explicit confirmation action rather than
+subscribing on a link-preview GET. It does not itself send emails or provide the complete
+unsubscribe and resubscription workflows.
+
 ## 📚 Learn More
 
 To learn more about Next.js, take a look at the following resources:
